@@ -73,7 +73,7 @@ jobs:
           file "$GITHUB_WORKSPACE/store-screenshots"/*.png
       - name: Upload native screenshots
         if: always()
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: original-bible-native-screenshots
           path: store-screenshots/*.png
