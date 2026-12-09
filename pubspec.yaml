@@ -4,13 +4,21 @@ publish_to: 'none'
 version: 1.0.8+31
 
 environment:
-  sdk: ^3.10.7
+  # material_ui 1.13 (the Material library the SDK now points at) needs Dart
+  # 3.13 and Flutter 3.47; go_router 18 and flutter_riverpod 3.5 build on it.
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # Material and Cupertino moved out of the Flutter SDK (flutter/material.dart
+  # is deprecated after 3.47). Pinned explicitly because the router and
+  # Riverpod already build against them.
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.0.0
   # Over-the-air code push. A release build packages a Shorebird updater only
   # when the build is produced by the Shorebird CLI (`shorebird release`, see
   # the OTA section in AGENTS.md); this package lets the app read patch state

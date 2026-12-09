@@ -62,12 +62,10 @@ class RecitationService {
   RecitationService({
     FlutterTts? tts,
     EmbeddedSpeechEngine? embeddedEngine,
-    EmbeddedAudioPlayer? player,
-    bool? enableEmbeddedVoices,
+    this._player,
+    this._enableEmbeddedVoices,
   }) : _tts = tts ?? FlutterTts(),
-       _embedded = embeddedEngine,
-       _player = player,
-       _enableEmbeddedVoices = enableEmbeddedVoices {
+       _embedded = embeddedEngine {
     _installUtteranceHandlers();
   }
 

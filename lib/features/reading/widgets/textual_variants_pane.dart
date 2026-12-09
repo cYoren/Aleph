@@ -9,7 +9,7 @@
 /// every one of them is noise, not depth.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/textual_variant.dart';

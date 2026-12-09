@@ -2,7 +2,7 @@
 /// and a long sentence can be folded away so the shape of the clause survives.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:original_bible/data/models/real_syntax_node.dart';
 import 'package:original_bible/features/reading/widgets/real_syntax_tree_view.dart';

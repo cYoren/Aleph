@@ -112,8 +112,8 @@ class AlphabetReference {
   const AlphabetReference({
     required this.hebrew,
     required this.greek,
-    required Map<String, String> hints,
-  }) : _hints = hints;
+    required this._hints,
+  });
 
   AlphabetChart chart(SourceAlphabet alphabet) =>
       alphabet == SourceAlphabet.hebrew ? hebrew : greek;

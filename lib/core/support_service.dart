@@ -79,8 +79,7 @@ class SupportState {
 }
 
 class SupportService extends ChangeNotifier {
-  SupportService({InAppPurchase? purchasePlatform})
-    : _purchasePlatform = purchasePlatform;
+  SupportService({this._purchasePlatform});
 
   /// Injected in tests so the flow can be exercised without a store.
   InAppPurchase? _purchasePlatform;
