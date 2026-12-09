@@ -180,7 +180,23 @@ class RecitationNotifier extends StateNotifier<RecitationState> {
     }
 
     // A single word is easier to catch a little under normal pace.
-    await _service.configure(languageCode: language, rate: 0.7);
+    //
+    // The device voice speaks one word correctly; the bundled Greek model is
+    // only usable at verse length (see [RecitationService.hasDeviceVoice]).
+    // When the device has no voice for the language, one word through the
+    // bundled model is seconds of nonsense, so say the voice is missing
+    // instead of playing it.
+    if (!await _service.hasDeviceVoice(language)) {
+      if (!mounted || generation != _generation) return false;
+      state = state.copyWith(failure: VoiceAvailability.voiceMissing);
+      return false;
+    }
+    if (!mounted || generation != _generation) return false;
+    await _service.configure(
+      languageCode: language,
+      rate: 1.0,
+      preferDevice: true,
+    );
     if (!mounted || generation != _generation) return false;
     return _service.speak(prepareForSpeech(text, isHebrew: isHebrew));
   }
