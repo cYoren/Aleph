@@ -27,7 +27,7 @@ dependencies:
   intl: any
   
   # Navigation
-  go_router: ^14.6.3
+  go_router: ^18.2.0
   
   # State Management
   flutter_riverpod: ^2.6.1
