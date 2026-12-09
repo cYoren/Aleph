@@ -48,7 +48,7 @@ class _TextualVariantsPaneState extends ConsumerState<TextualVariantsPane> {
             widget.verse,
           )),
         )
-        .valueOrNull;
+        .value;
     if (variants == null || variants.isEmpty) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context)!;

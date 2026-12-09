@@ -69,7 +69,7 @@ class _SensesSectionState extends ConsumerState<SensesSection> {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final senses = ref.watch(lexiconSensesProvider(widget.lexiconKey));
-    final rows = layoutSenses(senses.valueOrNull ?? const []);
+    final rows = layoutSenses(senses.value ?? const []);
 
     // No table, or an entry the dictionary left as prose: nothing to show, and
     // the sheet's existing paragraph already covers it.
@@ -187,11 +187,11 @@ class RootSection extends ConsumerWidget {
     if (!isHebrew) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final root = ref.watch(lexiconRootProvider(lexiconKey)).valueOrNull;
+    final root = ref.watch(lexiconRootProvider(lexiconKey)).value;
     if (root == null || root.root.isEmpty) return const SizedBox.shrink();
 
     final membersAsync = ref.watch(rootMembersProvider(root.twot));
-    final members = membersAsync.valueOrNull ?? const [];
+    final members = membersAsync.value ?? const [];
     final memberCount = members.length;
 
     return Padding(
@@ -294,7 +294,7 @@ class _AttestedFormsSectionState extends ConsumerState<AttestedFormsSection> {
     final groupsAsync = ref.watch(
       attestedFormsProvider((widget.lemma, widget.isHebrew)),
     );
-    final groups = groupsAsync.valueOrNull ?? const <ParadigmGroup>[];
+    final groups = groupsAsync.value ?? const <ParadigmGroup>[];
     if (groups.isEmpty) return const SizedBox.shrink();
 
     final visibleGroups = _expanded ? groups : groups.take(_previewGroups);
@@ -536,7 +536,7 @@ class ParticipantSection extends ConsumerWidget {
                                 .watch(
                                   lexiconsForStrongsProvider(row.strongs!),
                                 )
-                                .valueOrNull?[row.strongs!]
+                                .value?[row.strongs!]
                                 ?.gloss ??
                             '',
                         maxLines: 1,

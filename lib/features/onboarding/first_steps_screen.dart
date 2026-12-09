@@ -306,7 +306,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
 
   Widget _buildLetters(AppLocalizations l10n, ColorScheme colorScheme) {
     final referenceAsync = ref.watch(alphabetReferenceProvider);
-    final reference = referenceAsync.valueOrNull;
+    final reference = referenceAsync.value;
     final chart = reference?.chart(_alphabet);
 
     return Column(
@@ -343,10 +343,10 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
   /// letter looks like in the wild.
   Widget _buildWord(AppLocalizations l10n, ColorScheme colorScheme) {
     final referenceAsync = ref.watch(alphabetReferenceProvider);
-    final reference = referenceAsync.valueOrNull;
+    final reference = referenceAsync.value;
     final chart = reference?.chart(_alphabet);
     final glosses =
-        ref.watch(alphabetExampleGlossesProvider).valueOrNull ??
+        ref.watch(alphabetExampleGlossesProvider).value ??
         const <String, String>{};
     final letter = chart?.letters.isEmpty ?? true
         ? null
@@ -414,7 +414,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
     ColorScheme colorScheme,
     AsyncValue<FirstVerseData> verseAsync,
   ) {
-    final data = verseAsync.valueOrNull;
+    final data = verseAsync.value;
     final words = data?.reviewWords ?? const <VocabularyDeckItem>[];
 
     return Column(

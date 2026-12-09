@@ -67,7 +67,7 @@ class SyntaxTreeScreen extends ConsumerWidget {
     // Human-readable reference for the app bar (falls back to the raw id).
     final resolvedRef = ref
         .watch(verseRefForIdProvider(verseReference))
-        .valueOrNull;
+        .value;
     String displayReference = verseReference;
     if (resolvedRef != null) {
       final book = ref.watch(bookByAbbreviationProvider(resolvedRef.$1));

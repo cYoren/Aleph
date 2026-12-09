@@ -985,7 +985,7 @@ class _MarkKnownButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final progress = ref.watch(selectedWordProgressProvider).valueOrNull;
+    final progress = ref.watch(selectedWordProgressProvider).value;
     final known =
         (progress?.masteryScore ?? 0) >= kReaderModeMasterySuppression;
 

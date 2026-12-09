@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../../data/models/verse.dart';
 import '../../providers/database_provider.dart';
 import '../../data/database/daos/bible_dao.dart';

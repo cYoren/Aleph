@@ -51,7 +51,7 @@ class _AlphabetScreenState extends ConsumerState<AlphabetScreen> {
           // Empty until the lexicon read resolves; the asset's English gloss
           // carries the row in the meantime rather than leaving a gap.
           final glosses =
-              ref.watch(alphabetExampleGlossesProvider).valueOrNull ??
+              ref.watch(alphabetExampleGlossesProvider).value ??
               const <String, String>{};
 
           return ListView(

@@ -258,7 +258,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
               label: Text(
                 ref
                         .watch(translationsProvider)
-                        .valueOrNull
+                        .value
                         ?.where((t) => t.id == settings.translation)
                         .firstOrNull
                         ?.abbreviation ??
@@ -548,7 +548,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                         isBookmarkedProvider(verse.id),
                       );
                       final isBookmarked =
-                          isBookmarkedAsync.valueOrNull ?? false;
+                          isBookmarkedAsync.value ?? false;
 
                       return IconButton(
                         icon: Icon(
@@ -878,7 +878,7 @@ class _CrossReferenceButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final counts = ref
         .watch(crossReferenceCountsForChapterProvider((bookId, chapter)))
-        .valueOrNull;
+        .value;
     final count = counts?[verseNumber] ?? 0;
 
     final icon = Icon(

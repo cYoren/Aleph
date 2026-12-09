@@ -23,7 +23,7 @@ class _NameMeaningScreenState extends ConsumerState<NameMeaningScreen> {
     final l10n = AppLocalizations.of(context)!;
     final namesAsync = ref.watch(bibleNamesProvider);
     final loaded = namesAsync.hasValue;
-    final all = namesAsync.valueOrNull ?? const [];
+    final all = namesAsync.value ?? const [];
     final matches = matchNames(all, _query);
 
     return Scaffold(
@@ -91,7 +91,7 @@ class _NameCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final language = Localizations.localeOf(context).languageCode;
-    final details = ref.watch(_nameDetailsProvider(entry.strongs)).valueOrNull;
+    final details = ref.watch(_nameDetailsProvider(entry.strongs)).value;
     final lexicon = details?.$1;
     final count = details?.$2 ?? 0;
     final meaning = l10n.nameMeans(typed, entry.meaningIn(language));

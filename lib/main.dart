@@ -14,6 +14,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:original_bible/shared/constants/app_identity.dart';
+
 import 'l10n/generated/app_localizations.dart';
 import '../app/router.dart';
 import 'core/review_reminder.dart';
@@ -46,7 +47,13 @@ Future<void> _runApp() async {
     onResume: () => UsageEvents.record(UsageEvent.appOpen),
   );
   UsageEvents.record(UsageEvent.appOpen);
-  runApp(const ProviderScope(child: OriginalBibleApp()));
+  // Riverpod 3 retries a failed provider up to ten times with a growing delay
+  // (200 ms to 6.4 s, ~30 s total). Everything here reads the bundled database
+  // or local prefs: a failure is a real problem worth showing at once, not a
+  // transient network blip, so keep the 2.x behaviour of surfacing it.
+  runApp(
+    ProviderScope(retry: (_, _) => null, child: const OriginalBibleApp()),
+  );
 }
 
 class OriginalBibleApp extends ConsumerWidget {
@@ -57,7 +64,7 @@ class OriginalBibleApp extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     ref.listen(translationsProvider, (previous, next) {
       if (!ref.read(settingsProvider).isLoaded) return;
-      final translations = next.valueOrNull;
+      final translations = next.value;
       if (translations == null || translations.isEmpty) return;
       final enabledIds = translations.map((t) => t.id).toSet();
       ref
@@ -67,7 +74,7 @@ class OriginalBibleApp extends ConsumerWidget {
 
     ref.listen<SettingsState>(settingsProvider, (previous, next) {
       if (!next.isLoaded) return;
-      final translations = ref.read(translationsProvider).valueOrNull;
+      final translations = ref.read(translationsProvider).value;
       if (translations == null || translations.isEmpty) return;
       final enabledIds = translations.map((t) => t.id).toSet();
       ref

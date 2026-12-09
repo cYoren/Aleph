@@ -36,14 +36,14 @@ class BookPathScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.pathTitle),
         actions: [
-          if ((pathAsync.valueOrNull?.stats.learningCoverage ?? 0) > 0)
+          if ((pathAsync.value?.stats.learningCoverage ?? 0) > 0)
             IconButton(
               tooltip: l10n.pathShare,
               icon: const Icon(Icons.ios_share),
               onPressed: () => _sharePath(
                 context,
-                pathAsync.valueOrNull!,
-                ref.read(bookNamesProvider).of(pathAsync.valueOrNull!.book),
+                pathAsync.value!,
+                ref.read(bookNamesProvider).of(pathAsync.value!.book),
               ),
             ),
           IconButton(
@@ -90,7 +90,7 @@ class _BookChooser extends ConsumerWidget {
         for (final bookId in kStarterPathBooks)
           Consumer(
             builder: (context, ref, _) {
-              final path = ref.watch(bookPathProvider(bookId)).valueOrNull;
+              final path = ref.watch(bookPathProvider(bookId)).value;
               if (path == null) return const SizedBox.shrink();
               return ListTile(
                 leading: CircleAvatar(
@@ -237,7 +237,7 @@ class PathHomeCard extends ConsumerWidget {
     final active = ref.watch(activePathProvider);
     final path = active == null
         ? null
-        : ref.watch(bookPathProvider(active)).valueOrNull;
+        : ref.watch(bookPathProvider(active)).value;
 
     final card = Card(
       elevation: 0,
