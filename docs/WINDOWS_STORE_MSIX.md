@@ -56,9 +56,10 @@ is four parts and must increase for every upload; `1.0.8+31` ships as
 - `sherpa_onnx` offline recitation is the primary audio path. Confirm the
   Windows build finds its voice model, and that the platform TTS fallback works
   when it does not.
-- `in_app_purchase` has no Windows implementation. Anything the Windows build
-  gates behind a purchase must be decided before the price is set: either sell
-  the app as a paid Store product, or add Store add-ons and the Windows
-  purchase API.
-- `flutter_local_notifications` and `in_app_review` have no Windows
-  implementation, and Shorebird OTA patches do not reach Windows builds.
+- `in_app_purchase` has no Windows implementation. Aleph's optional tips unlock
+  nothing; confirm that their unsupported Windows state is handled clearly.
+- `flutter_local_notifications` has a Windows implementation, but Aleph's
+  reminder setup does not initialize it or request Windows permission. Verify
+  that reminders are unavailable rather than presenting a broken switch.
+- `in_app_review` has no Windows implementation, and Shorebird OTA patches do
+  not reach Windows builds.
