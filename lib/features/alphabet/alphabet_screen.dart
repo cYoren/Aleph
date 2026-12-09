@@ -9,7 +9,7 @@ library;
 
 import '../../shared/widgets/empty_state.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/generated/app_localizations.dart';
@@ -51,7 +51,7 @@ class _AlphabetScreenState extends ConsumerState<AlphabetScreen> {
           // Empty until the lexicon read resolves; the asset's English gloss
           // carries the row in the meantime rather than leaving a gap.
           final glosses =
-              ref.watch(alphabetExampleGlossesProvider).valueOrNull ??
+              ref.watch(alphabetExampleGlossesProvider).value ??
               const <String, String>{};
 
           return ListView(

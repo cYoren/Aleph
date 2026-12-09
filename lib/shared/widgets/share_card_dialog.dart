@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -60,7 +60,9 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       final file = File('${(await getTemporaryDirectory()).path}/aleph.png');
       await file.writeAsBytes(bytes!.buffer.asUint8List());
-      await Share.shareXFiles([XFile(file.path)], text: widget.line);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], text: widget.line),
+      );
       UsageEvents.record(UsageEvent.cardShared);
     } finally {
       if (mounted) setState(() => _sharing = false);

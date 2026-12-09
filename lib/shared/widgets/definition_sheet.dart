@@ -1,5 +1,5 @@
 import 'empty_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -985,7 +985,7 @@ class _MarkKnownButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final progress = ref.watch(selectedWordProgressProvider).valueOrNull;
+    final progress = ref.watch(selectedWordProgressProvider).value;
     final known =
         (progress?.masteryScore ?? 0) >= kReaderModeMasterySuppression;
 

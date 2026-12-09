@@ -75,7 +75,7 @@ class BookNames {
 /// Book names for the currently selected app language.
 final bookNamesProvider = Provider<BookNames>((ref) {
   final language = ref.watch(settingsProvider.select((s) => s.appLanguage));
-  final table = ref.watch(bookNameTableProvider).valueOrNull ?? const {};
+  final table = ref.watch(bookNameTableProvider).value ?? const {};
 
   return BookNames(
     table[language] ?? const {},

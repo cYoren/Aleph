@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -258,7 +258,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
               label: Text(
                 ref
                         .watch(translationsProvider)
-                        .valueOrNull
+                        .value
                         ?.where((t) => t.id == settings.translation)
                         .firstOrNull
                         ?.abbreviation ??
@@ -548,7 +548,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                         isBookmarkedProvider(verse.id),
                       );
                       final isBookmarked =
-                          isBookmarkedAsync.valueOrNull ?? false;
+                          isBookmarkedAsync.value ?? false;
 
                       return IconButton(
                         icon: Icon(
@@ -708,7 +708,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                 title: Text(l10n.shareVerse),
                 onTap: () {
                   Navigator.pop(context);
-                  Share.share(verseText);
+                  SharePlus.instance.share(ShareParams(text: verseText));
                 },
               ),
               // Cinematic Export option
@@ -878,7 +878,7 @@ class _CrossReferenceButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final counts = ref
         .watch(crossReferenceCountsForChapterProvider((bookId, chapter)))
-        .valueOrNull;
+        .value;
     final count = counts?[verseNumber] ?? 0;
 
     final icon = Icon(

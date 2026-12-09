@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import '../data/models/bookmark.dart';
 import '../data/database/daos/user_data_dao.dart';
 import '../features/settings/settings_provider.dart';

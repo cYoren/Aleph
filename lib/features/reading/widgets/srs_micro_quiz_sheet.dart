@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 
@@ -63,7 +63,7 @@ class _SrsMicroQuizSheetState extends ConsumerState<SrsMicroQuizSheet> {
     final lexiconAsync = lookupKey == null
         ? const AsyncValue<LexiconEntry?>.data(null)
         : ref.watch(lexiconEntryProvider(lookupKey));
-    final secondaryGloss = _secondaryGloss(lexiconAsync.valueOrNull);
+    final secondaryGloss = _secondaryGloss(lexiconAsync.value);
 
     final fontFamily = widget.isOT ? 'EzraSIL' : 'Gentium';
     final transliteration = Transliterator.transliterate(

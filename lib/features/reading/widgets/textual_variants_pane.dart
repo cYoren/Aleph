@@ -9,7 +9,7 @@
 /// every one of them is noise, not depth.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/textual_variant.dart';
@@ -48,7 +48,7 @@ class _TextualVariantsPaneState extends ConsumerState<TextualVariantsPane> {
             widget.verse,
           )),
         )
-        .valueOrNull;
+        .value;
     if (variants == null || variants.isEmpty) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context)!;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/verse.dart';
 import '../../data/models/word.dart';
@@ -31,7 +31,7 @@ class VerseWithWords extends ConsumerWidget {
 
     // Reader mode: inline glosses for rare, not-yet-mastered words
     final readerGlosses = settings.readerModeEnabled
-        ? (ref.watch(readerGlossesProvider(verse.id)).valueOrNull ?? {})
+        ? (ref.watch(readerGlossesProvider(verse.id)).value ?? {})
         : const <int, String>{};
 
     final hebrewDisplay = settings.hebrewTextDisplay;
@@ -45,7 +45,7 @@ class VerseWithWords extends ConsumerWidget {
         }
 
         // Get transliterations (or empty map if still loading)
-        final transliterations = transliterationsAsync.valueOrNull ?? {};
+        final transliterations = transliterationsAsync.value ?? {};
 
         // The disjunctive accents divide a verse into nested phrases. Spacing
         // the text at those breaks is what turns a row of words into something

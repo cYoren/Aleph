@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -73,7 +73,9 @@ class _ExportComposerScreenState extends ConsumerState<ExportComposerScreen> {
       await file.writeAsBytes(pngBytes);
 
       // 3. Share it via system sheet
-      await Share.shareXFiles([XFile(file.path)], text: widget.translationText);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], text: widget.translationText),
+      );
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;

@@ -15,7 +15,7 @@
 ///    the page looks like paper under lamplight instead of a backlit screen.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Body font. Bundled with the app, so it works offline — `google_fonts`
 /// would fetch over the network and break the offline-first promise.

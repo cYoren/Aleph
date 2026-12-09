@@ -1,6 +1,7 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers/database_provider.dart';
@@ -179,7 +180,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: searchResults.when(
                 data: (verses) {
                   final wordResults =
-                      ref.watch(wordSearchResultsProvider).valueOrNull ??
+                      ref.watch(wordSearchResultsProvider).value ??
                       const <WordSearchResult>[];
                   if (verses.isEmpty && wordResults.isEmpty) {
                     return NoSearchResultsState(query: query);
