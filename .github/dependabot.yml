@@ -1,0 +1,46 @@
+version: 2
+updates:
+  # Dart/Flutter packages. One grouped pull request for minor and patch
+  # updates keeps review cheap; majors stay separate because the router,
+  # Riverpod and the notification plugin each need a migration.
+  - package-ecosystem: pub
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    cooldown:
+      default-days: 2
+    open-pull-requests-limit: 5
+    groups:
+      pub-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Held majors: each needs its own migration branch (see the dependency
+      # sweep PR). Remove an entry when that migration lands.
+      - dependency-name: flutter_local_notifications
+        update-types:
+          - version-update:semver-major
+
+  # GitHub Actions used by the release and simulator workflows.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    cooldown:
+      default-days: 2
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
