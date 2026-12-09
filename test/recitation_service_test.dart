@@ -166,4 +166,35 @@ void main() {
     engine.languageAvailable = true;
     expect(await service.availabilityFor('he-IL'), VoiceAvailability.ready);
   });
+
+  group('device voice for single words', () {
+    test('reports the device voice even when it was never configured', () async {
+      final service = await _configuredService();
+
+      expect(await service.hasDeviceVoice('el-GR'), isTrue);
+    });
+
+    test('reports no device voice when the engine has none', () async {
+      final service = await _configuredService();
+      engine.languageAvailable = false;
+
+      expect(await service.hasDeviceVoice('el-GR'), isFalse);
+    });
+
+    test('configure(preferDevice: true) does not prepare the bundled voice',
+        () async {
+      final service = await _configuredService();
+      engine.calls.clear();
+
+      await service.configure(
+        languageCode: 'el-GR',
+        rate: 1.0,
+        preferDevice: true,
+      );
+
+      // The device path is what gets configured: the plugin is told a language.
+      // A bundled voice would have skipped this call entirely.
+      expect(engine.calls, contains('setLanguage'));
+    });
+  });
 }

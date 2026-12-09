@@ -143,6 +143,31 @@ class RecitationService {
     }
   }
 
+  /// Whether a *device* voice exists for [languageCode], ignoring any bundled
+  /// voice that [availabilityFor] would prefer.
+  ///
+  /// Single words are the reason this exists: the bundled Greek VITS voice is
+  /// trained on verse-length input and rambles for seconds on one word
+  /// (measured 5.4 s of babble for “ναί.”, 5.7 s for “λόγος”), which a reader
+  /// hears as stuttering nonsense. The platform voice says one word correctly,
+  /// so word playback asks this first and falls back to the bundled voice only
+  /// when the device has no voice at all.
+  Future<bool> hasDeviceVoice(String languageCode) async {
+    if (_disposed) return false;
+    if (_resolved.containsKey(languageCode)) return true;
+    try {
+      final voice = await _findVoice(languageCode);
+      if (voice == null) return false;
+      _resolved[languageCode] = voice;
+      return true;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('RecitationService device voice probe failed: $e');
+      }
+      return false;
+    }
+  }
+
   /// Finds a tag the engine will speak [languageCode] with, or null.
   Future<String?> _findVoice(String languageCode) async {
     // The exact tag first: it is what a properly installed voice reports, and
@@ -182,12 +207,17 @@ class RecitationService {
   ///
   /// [rate] is a natural multiplier where 1.0 is an ordinary reading pace; it
   /// is mapped onto the platform's own scale on the device path.
+  ///
+  /// Set [preferDevice] to skip the bundled voice even when it is prepared.
+  /// Single-word playback uses it, because the bundled model is only usable at
+  /// verse length.
   Future<void> configure({
     required String languageCode,
     required double rate,
+    bool preferDevice = false,
   }) async {
     if (_disposed) return;
-    final bundled = _preparedBundledVoice;
+    final bundled = preferDevice ? null : _preparedBundledVoice;
     if (bundled != null && bundled.languageCode == languageCode) {
       // The bundled engine takes the multiplier as-is; nothing to set up.
       _bundledRate = rate;
