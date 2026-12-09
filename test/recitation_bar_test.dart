@@ -25,6 +25,7 @@ class _FakeRecitationService extends RecitationService {
   Future<void> configure({
     required String languageCode,
     required double rate,
+    bool preferDevice = false,
   }) async {}
 
   @override

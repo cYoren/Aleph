@@ -79,6 +79,7 @@ class _PreparingService extends RecitationService {
   Future<void> configure({
     required String languageCode,
     required double rate,
+    bool preferDevice = false,
   }) async {
     configurations++;
   }
