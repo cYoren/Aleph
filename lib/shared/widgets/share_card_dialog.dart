@@ -60,7 +60,9 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       final file = File('${(await getTemporaryDirectory()).path}/aleph.png');
       await file.writeAsBytes(bytes!.buffer.asUint8List());
-      await Share.shareXFiles([XFile(file.path)], text: widget.line);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], text: widget.line),
+      );
       UsageEvents.record(UsageEvent.cardShared);
     } finally {
       if (mounted) setState(() => _sharing = false);

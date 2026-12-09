@@ -708,7 +708,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                 title: Text(l10n.shareVerse),
                 onTap: () {
                   Navigator.pop(context);
-                  Share.share(verseText);
+                  SharePlus.instance.share(ShareParams(text: verseText));
                 },
               ),
               // Cinematic Export option
