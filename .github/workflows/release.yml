@@ -67,7 +67,7 @@ jobs:
         run: flutter build appbundle --release
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2.6.2
+        uses: softprops/action-gh-release@v3.0.5
         with:
           files: |
             build/app/outputs/flutter-apk/app-release.apk
