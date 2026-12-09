@@ -14,8 +14,6 @@ workflows:
         - 'actions/checkout@v4.4.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'subosito/flutter-action@v2.23.0'
-    '.github/workflows/lockfile-verify.yml':
-        - 'actions/checkout@v4.4.0'
     '.github/workflows/release.yml':
         - 'actions/checkout@v4.4.0'
         - 'actions/setup-java@v6.3.0'
