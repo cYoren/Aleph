@@ -1,7 +1,7 @@
 name: original_bible
 description: "Original Bible App - Hebrew/Greek Bible with translations"
 publish_to: 'none'
-version: 1.0.8+31
+version: 1.0.9+32
 
 environment:
   # material_ui 1.13 (the Material library the SDK now points at) needs Dart
