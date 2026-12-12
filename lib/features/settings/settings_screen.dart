@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../explain/explain_provider.dart';
 import '../../core/review_reminder.dart';
+import '../../core/support_service.dart';
 import '../../core/usage_events.dart';
 import 'support_sheet.dart';
 
@@ -379,15 +380,17 @@ class SettingsScreen extends ConsumerWidget {
 
           // Support Section. The one place money can be given, and it
           // unlocks nothing: it is a tip jar, not a paywall.
-          _buildSectionHeader(l10n.supportTitle, colorScheme),
-          ListTile(
-            leading: const Icon(Icons.favorite_outline),
-            title: Text(l10n.supportTitle),
-            subtitle: Text(l10n.supportNote),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showSupportSheet(context),
-          ),
-          const Divider(),
+          if (showTipJar) ...[
+            _buildSectionHeader(l10n.supportTitle, colorScheme),
+            ListTile(
+              leading: const Icon(Icons.favorite_outline),
+              title: Text(l10n.supportTitle),
+              subtitle: Text(l10n.supportNote),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showSupportSheet(context),
+            ),
+            const Divider(),
+          ],
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(MaterialLocalizations.of(context).licensesPageTitle),
