@@ -1,5 +1,22 @@
 # Original Bible - Full Release Summary
 
+## Platform parity (2026-12-12)
+
+Use `python3 scripts/store_parity.py` to check distribution against the source
+version. A nonzero exit means a mismatch or a failed lookup. Check build numbers
+separately. A Mac draft and a Play internal release do not count as mobile releases.
+
+The 1.0.9 (32) upload was macOS only. Use the same reviewed source for iOS,
+Android and macOS (candidate 1.0.9+33). Verify each artifact separately. The Mac
+draft needs native Mac screenshots. Capture the reader and word sheet on the
+exact candidate; do not repurpose the iPhone or iPad assets. Test offline startup
+after upgrading, opening a chapter, playing a word with a device voice, and
+playing a verse with the bundled Greek voice.
+
+The default candidate omits tips. Keep `ALEPH_TIPS` off until the three
+consumables are available on both mobile stores, have review screenshots and
+pass sandbox testing. Restore matching store copy before enabling the flag.
+
 ## Project Status
 
 Release candidate is valid only when all of these are true:

@@ -1,7 +1,7 @@
 name: original_bible
 description: "Original Bible App - Hebrew/Greek Bible with translations"
 publish_to: 'none'
-version: 1.0.9+32
+version: 1.0.9+33
 
 environment:
   # material_ui 1.13 (the Material library the SDK now points at) needs Dart
@@ -100,7 +100,7 @@ msix_config:
   publisher_display_name: Medhub
   identity_name: Medhub.AlephBible
   publisher: CN=40A67A59-1CA1-4580-B2FD-6432C3C48584
-  msix_version: 1.0.8.0
+  msix_version: 1.0.9.0
   logo_path: branding/app_icon.png
   capabilities: internetClient
   languages: en-us

@@ -10,6 +10,7 @@
 # ASC writes into the given version's draft, so nothing is public until that
 # version is submitted. Play listing text goes live once the edit commits.
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
 APP_ID="6758858816"                           # App Store Connect
 PACKAGE="com.originalbible.original_bible"    # Google Play
@@ -18,7 +19,6 @@ APPLY=false
 [[ "${1:-}" == "--apply" ]] && APPLY=true
 export GPLAY_NO_UPDATE=1
 
-cd "$(dirname "$0")/.."
 META=fastlane/metadata
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -55,7 +55,7 @@ SHOTS=screenshots/store
 for pair in "iphone:IPHONE_67" "ipad:IPAD_PRO_3GEN_129"; do
   dir="${pair%%:*}"; type="${pair##*:}"
   if $APPLY; then
-    asc screenshots upload --app "$APP_ID" --version "$VERSION" --path "$SHOTS/$dir" \
+    asc screenshots upload --app "$APP_ID" --platform IOS --version "$VERSION" --path "$SHOTS/$dir" \
       --device-type "$type" --replace --confirm > /dev/null
     echo "ASC: $dir screenshots replaced"
   else

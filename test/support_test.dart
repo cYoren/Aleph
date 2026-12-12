@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,6 +15,18 @@ import 'support/fake_support_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the tip jar needs store approval and a supported platform', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final platform in TargetPlatform.values) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(
+        showTipJar,
+        const bool.fromEnvironment('ALEPH_TIPS') &&
+            {TargetPlatform.iOS, TargetPlatform.android}.contains(platform),
+      );
+    }
+  });
 
   final prices = {
     'support_small': r'$2.99',
@@ -71,10 +84,11 @@ void main() {
     });
 
     test('tiers map to one product each, and only those products', () {
-      expect(
-        SupportTier.values.map((t) => t.productId).toSet(),
-        {'support_small', 'support_medium', 'support_large'},
-      );
+      expect(SupportTier.values.map((t) => t.productId).toSet(), {
+        'support_small',
+        'support_medium',
+        'support_large',
+      });
       expect(SupportTierX.fromProductId('support_medium'), SupportTier.medium);
       expect(SupportTierX.fromProductId('unlock'), isNull);
     });

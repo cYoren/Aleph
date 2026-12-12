@@ -1,3 +1,1 @@
-Fixed: Aleph no longer freezes for a few seconds the first time you open it after an update. The offline database now unpacks in the background instead of on the screen you are looking at.
-
-Also in this release: better crash reports, and the optional anonymous usage counts in Settings.
+When you play a single word, Aleph now uses the voice on your device.

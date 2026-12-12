@@ -308,6 +308,7 @@ python3 "$ROOT_DIR/scripts/test_translation_delivery.py" > /dev/null
 # unsymbolicated and no crash or app hang can be attributed (ALEPH-1, 7856177326).
 echo "Running iOS symbol-upload tests..."
 python3 "$ROOT_DIR/scripts/test_upload_ios_symbols.py" > /dev/null
+python3 "$ROOT_DIR/scripts/test_store_parity.py" > /dev/null
 
 # Long-form translated content (definition + extended_definition). This reports
 # per-language, per-field coverage and fails on genuine integrity problems

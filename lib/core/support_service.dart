@@ -16,6 +16,13 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'usage_events.dart';
 
+// Enable only after the consumables are available in both mobile stores.
+bool get showTipJar =>
+    const bool.fromEnvironment('ALEPH_TIPS') &&
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android);
+
 /// One tip, by how big it is.
 enum SupportTier { small, medium, large }
 
