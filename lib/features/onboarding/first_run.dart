@@ -16,6 +16,8 @@ const _launchKey = 'firstRunLaunchAt';
 const _lettersKey = 'firstRunLettersAt';
 const _verseKey = 'firstRunVerseAt';
 const _reviewKey = 'firstRunReviewAt';
+const _greekKey = 'firstRunGreek';
+const _skipKey = 'firstRunSkipped';
 
 class FirstRunState {
   /// First launch on this device. The clock starts here, not after onboarding.
@@ -23,6 +25,8 @@ class FirstRunState {
   final DateTime? lettersAt;
   final DateTime? verseAt;
   final DateTime? reviewAt;
+  final bool greek;
+  final bool skipped;
 
   /// False until the stored stamps have been read. The startup gate waits for
   /// this, otherwise a returning reader whose steps are long done is briefly
@@ -34,6 +38,8 @@ class FirstRunState {
     this.lettersAt,
     this.verseAt,
     this.reviewAt,
+    this.greek = false,
+    this.skipped = false,
     this.isLoaded = false,
   });
 
@@ -43,6 +49,7 @@ class FirstRunState {
   /// The whole on-ramp is behind the reader: the card on the home screen goes
   /// away for good.
   bool get isComplete => hasReadFirstVerse && hasReviewedFirstWords;
+  bool get showLesson => !isComplete && !skipped;
 
   /// Minutes from first launch to the first verse they could actually read.
   /// Null until that verse is behind them.
@@ -60,12 +67,16 @@ class FirstRunState {
     DateTime? lettersAt,
     DateTime? verseAt,
     DateTime? reviewAt,
+    bool? greek,
+    bool? skipped,
   }) {
     return FirstRunState(
       launchedAt: launchedAt ?? this.launchedAt,
       lettersAt: lettersAt ?? this.lettersAt,
       verseAt: verseAt ?? this.verseAt,
       reviewAt: reviewAt ?? this.reviewAt,
+      greek: greek ?? this.greek,
+      skipped: skipped ?? this.skipped,
       isLoaded: isLoaded,
     );
   }
@@ -91,8 +102,22 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
       lettersAt: _read(prefs, _lettersKey),
       verseAt: _read(prefs, _verseKey),
       reviewAt: _read(prefs, _reviewKey),
+      greek: prefs.getBool(_greekKey) ?? false,
+      skipped: prefs.getBool(_skipKey) ?? false,
       isLoaded: true,
     );
+  }
+
+  Future<void> chooseGreek(bool greek) async {
+    state = state.copyWith(greek: greek);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_greekKey, greek);
+  }
+
+  Future<void> skipLesson() async {
+    state = state.copyWith(skipped: true);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_skipKey, true);
   }
 
   DateTime? _read(SharedPreferences prefs, String key) {
@@ -144,8 +169,13 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
     await prefs.remove(_lettersKey);
     await prefs.remove(_verseKey);
     await prefs.remove(_reviewKey);
+    await prefs.remove(_skipKey);
     if (mounted) {
-      state = FirstRunState(launchedAt: state.launchedAt, isLoaded: true);
+      state = FirstRunState(
+        launchedAt: state.launchedAt,
+        greek: state.greek,
+        isLoaded: true,
+      );
     }
   }
 

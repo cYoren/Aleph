@@ -54,6 +54,23 @@ void main() {
   group('FirstRunNotifier', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
+    test(
+      'skipping and selecting Greek survive restart without faking progress',
+      () async {
+        final first = FirstRunNotifier();
+        await first.touchLaunch();
+        await first.chooseGreek(true);
+        await first.skipLesson();
+        final second = FirstRunNotifier();
+        await second.touchLaunch();
+        expect(second.state.showLesson, isFalse);
+        expect(second.state.isComplete, isFalse);
+        expect(second.state.greek, isTrue);
+        await second.restart();
+        expect(second.state.showLesson, isTrue);
+      },
+    );
+
     test('the first verse is stamped once and stays put', () async {
       final notifier = FirstRunNotifier();
       await notifier.touchLaunch();

@@ -11,6 +11,9 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../data/models/verse.dart';
 import 'recitation_service.dart';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'recitation_text.dart';
 
 /// How fast the voice reads, as a multiplier where 1.0 is an ordinary pace.
@@ -22,7 +25,7 @@ const List<double> kRecitationRates = [0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.25];
 
 /// Deliberately slower than speech: this is a text most users are still
 /// learning to read.
-const double kDefaultRecitationRate = 0.5;
+const double kDefaultRecitationRate = 0.8;
 
 /// What the player is doing.
 enum RecitationStatus { idle, preparing, playing, finished, failed }
@@ -95,7 +98,55 @@ class RecitationState {
 class RecitationNotifier extends StateNotifier<RecitationState> {
   RecitationNotifier(this._service) : super(const RecitationState());
 
+  SharedPreferences? _preferences;
+  bool _rateSelected = false;
+
+  Future<void>? _restoring;
+  Future<void> restorePreferences() => _restoring ??= _restore();
+
+  Future<void> _restore() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    _preferences = prefs;
+    await _service.restoreVoices(prefs, [
+      kGreekVoiceLanguage,
+      kHebrewVoiceLanguage,
+    ]);
+    if (!mounted) return;
+    if (_rateSelected) {
+      await prefs.setDouble('recitationRate', state.rate);
+      return;
+    }
+    final saved = prefs.getDouble('recitationRate');
+    if (saved != null && kRecitationRates.contains(saved)) {
+      state = state.copyWith(rate: saved);
+    }
+  }
+
   final RecitationService _service;
+
+  Future<bool> _configure(
+    String language,
+    int generation, {
+    bool word = false,
+  }) async {
+    try {
+      await _service.configure(
+        languageCode: language,
+        rate: state.rate,
+        preferDevice: word,
+      );
+      return mounted && generation == _generation;
+    } catch (_) {
+      if (mounted && generation == _generation) {
+        state = state.copyWith(
+          status: word ? RecitationStatus.idle : RecitationStatus.failed,
+          failure: VoiceAvailability.unsupported,
+        );
+      }
+      return false;
+    }
+  }
 
   /// Bumped on every stop or restart so an utterance finishing late cannot
   /// advance a run that has already been cancelled.
@@ -112,6 +163,7 @@ class RecitationNotifier extends StateNotifier<RecitationState> {
     final stopping = stop();
     final generation = _generation;
     await stopping;
+    await _restoring;
     if (!mounted || generation != _generation || verses.isEmpty) return;
     state = state.copyWith(
       status: RecitationStatus.preparing,
@@ -134,8 +186,7 @@ class RecitationNotifier extends StateNotifier<RecitationState> {
       return;
     }
 
-    await _service.configure(languageCode: language, rate: state.rate);
-    if (!mounted || generation != _generation) return;
+    if (!await _configure(language, generation)) return;
 
     final startIndex = startVerse == null
         ? 0
@@ -170,18 +221,11 @@ class RecitationNotifier extends StateNotifier<RecitationState> {
     final stopping = stop();
     final generation = _generation;
     await stopping;
+    await _restoring;
     if (!mounted || generation != _generation) return false;
     state = state.copyWith(clearFailure: true);
     final language = voiceLanguageFor(isHebrew: isHebrew);
-    final availability = await _service.availabilityFor(language);
-    if (!mounted || generation != _generation) return false;
-    if (availability != VoiceAvailability.ready) {
-      state = state.copyWith(failure: availability);
-      return false;
-    }
-
-    // A single word is easier to catch a little under normal pace.
-    //
+    // Avoid loading the chapter model just to pronounce a single word.
     // The device voice speaks one word correctly; the bundled Greek model is
     // only usable at verse length (see [RecitationService.hasDeviceVoice]).
     // When the device has no voice for the language, one word through the
@@ -193,13 +237,13 @@ class RecitationNotifier extends StateNotifier<RecitationState> {
       return false;
     }
     if (!mounted || generation != _generation) return false;
-    await _service.configure(
-      languageCode: language,
-      rate: 1.0,
-      preferDevice: true,
-    );
-    if (!mounted || generation != _generation) return false;
-    return _service.speak(prepareForSpeech(text, isHebrew: isHebrew));
+    if (!await _configure(language, generation, word: true)) return false;
+    final ok = await _service.speak(prepareForSpeech(text, isHebrew: isHebrew));
+    // A newer preview or a stop superseded this word; neither is an error.
+    if (mounted && generation == _generation && !ok) {
+      state = state.copyWith(failure: VoiceAvailability.unsupported);
+    }
+    return ok;
   }
 
   Future<void> stop() async {
@@ -211,13 +255,14 @@ class RecitationNotifier extends StateNotifier<RecitationState> {
 
   /// Changes the reading pace. Takes effect on the next verse.
   Future<void> setRate(double rate) async {
+    if (!kRecitationRates.contains(rate)) return;
+    _rateSelected = true;
     state = state.copyWith(rate: rate);
+    final save = _preferences?.setDouble('recitationRate', rate);
     if (state.isActive) {
-      await _service.configure(
-        languageCode: voiceLanguageFor(isHebrew: state.isHebrew),
-        rate: rate,
-      );
+      await _configure(voiceLanguageFor(isHebrew: state.isHebrew), _generation);
     }
+    await save;
   }
 
   @override
@@ -236,5 +281,6 @@ final recitationServiceProvider = Provider<RecitationService>((ref) {
 
 final recitationProvider =
     StateNotifierProvider<RecitationNotifier, RecitationState>((ref) {
-      return RecitationNotifier(ref.watch(recitationServiceProvider));
+      return RecitationNotifier(ref.watch(recitationServiceProvider))
+        ..restorePreferences();
     });

@@ -575,7 +575,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get practiceAgain => 'Practicar de nuevo';
+  String get undoKnown => 'Deshacer';
+
+  @override
+  String get practiceAgain => 'Volver a practicar';
 
   @override
   String get doneButton => 'Listo';
@@ -640,11 +643,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Espacia el texto hebreo en los acentos masoréticos, para leer el versículo en unidades de sentido y no palabra por palabra.';
 
   @override
+  String get autoVoice => 'Automática';
+
+  @override
   String get recitationVoiceTitle => 'Voz de lectura';
 
   @override
   String get recitationVoiceDesc =>
-      'Los capítulos se leen con voces integradas en la aplicación: sin descargas y sin internet. Griego moderno para el Nuevo Testamento. El hebreo lo lee la propia voz de tu dispositivo, porque aún no existe ninguna voz hebrea que tengamos permiso de incluir. Son tradiciones de lectura vivas, no una pronunciación antigua reconstruida.';
+      'Elige la velocidad y escucha una palabra. Tu dispositivo lee palabras sueltas y capítulos en hebreo. Los capítulos en griego pueden usar la voz de la app. La pronunciación es moderna en ambos idiomas.';
 
   @override
   String get voiceMissing =>
@@ -904,18 +910,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String pathWordsToGoal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count palabras para leer el 80 %',
-      one: '1 palabra para leer el 80 %',
-    );
-    return '$_temp0';
+    return 'Palabras que faltan para alcanzar el 80% del vocabulario: $count';
   }
 
   @override
   String pathCoverage(int percent, String book) {
-    return 'Ya puedes leer el $percent% de $book';
+    return 'Conoces el $percent% del vocabulario de $book';
   }
 
   @override
@@ -924,8 +924,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get readTab => 'Leer';
+
+  @override
+  String get learnTab => 'Aprender';
+
+  @override
+  String get guidedReading => 'Lectura guiada';
+
+  @override
+  String get guidedReadingHint =>
+      'Intenta leer un versículo en el original y luego consulta la traducción.';
+
+  @override
+  String get revealTranslation => 'Ver traducción';
+
+  @override
   String get pathGoalReached =>
-      'Ya puedes leer la mayor parte de este libro. ¡Ábrelo y disfruta!';
+      'Las palabras que conoces o estás aprendiendo cubren el 80% del vocabulario. Prueba a leer un pasaje.';
 
   @override
   String get pathLearnNext => 'Aprender las siguientes palabras';
@@ -957,10 +973,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya empezaste todas las palabras de este libro. ¡Sigue repasando!';
 
   @override
-  String get dailySessionStart => 'Tus 5 minutos de hoy';
+  String get noReviews =>
+      'No hay palabras pendientes. Prueba a leer un pasaje.';
 
   @override
-  String get dailySessionDone => 'Listo por hoy. ¡Hasta mañana!';
+  String sessionSummary(int count) {
+    return 'Palabras practicadas: $count';
+  }
+
+  @override
+  String get dailySessionStart => 'Tus 5 minutos de hoy';
 
   @override
   String streakDays(int count) {
@@ -1281,10 +1303,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se muestra en inglés; aún no hay traducción disponible.';
 
   @override
-  String get recitationVoiceHebrewGap =>
-      'El hebreo usa la voz de lectura de tu dispositivo. Aún no se ha validado una voz hebrea integrada para Aleph.';
-
-  @override
   String get contentLoadError =>
       'No se pudo cargar este contenido. Inténtalo de nuevo.';
 
@@ -1398,7 +1416,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get firstStepsLettersDesc =>
-      'Estas tres bastan para leer una palabra real. Toca una letra para oírla.';
+      'Toca el altavoz para escuchar una palabra que empieza con cada letra.';
 
   @override
   String get firstStepsWordTitle => 'Una palabra';

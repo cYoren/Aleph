@@ -63,35 +63,47 @@ class StreakNotifier extends StateNotifier<int> {
   }
 }
 
-/// Runs the session. Returns true when every card was answered.
-Future<bool> runDailySession(BuildContext context, WidgetRef ref) async {
+List<VocabularyDeckItem> dailyQueue(
+  List<VocabularyDeckItem> due,
+  Iterable<VocabularyDeckItem> next,
+) {
+  final reviews = due.take(_maxDue).toList();
+  final seen = due.map((item) => item.lexiconKey).toSet();
+  return [
+    ...reviews,
+    ...next.where((item) => seen.add(item.lexiconKey)).take(_maxNew),
+  ];
+}
+
+/// Null means interrupted. An empty session earns no streak.
+Future<int?> runDailySession(BuildContext context, WidgetRef ref) async {
   final srs = ref.read(srsDaoProvider);
   final due = await ref.refresh(dueVocabularyProvider.future);
+  if (!context.mounted) return null;
   final active = ref.read(activePathProvider);
   final path = active == null
       ? null
       : await ref.read(bookPathProvider(active).future);
 
-  final queue = <VocabularyDeckItem>[
-    ...due.take(_maxDue),
-    ...?path?.nextWords.take(_maxNew),
-  ];
+  final queue = dailyQueue(due, path?.nextWords ?? const []);
+  if (queue.isEmpty) return 0;
 
   for (final item in queue) {
-    if (!context.mounted) return false;
+    if (!context.mounted) return null;
     final before = await srs.getProgress(item.lexiconKey);
-    if (!context.mounted) return false;
+    if (!context.mounted) return null;
     await reviewDeckItem(context, item);
     final after = await srs.getProgress(item.lexiconKey);
     // Closing the sheet without answering leaves the record untouched.
     if (after == null || after.lastReviewedAt == before?.lastReviewedAt) {
-      return false;
+      return null;
     }
+    if (!context.mounted) return null;
+    ref.invalidate(dueVocabularyProvider);
+    if (active != null) ref.invalidate(bookPathProvider(active));
   }
 
   await ref.read(streakProvider.notifier).completeToday();
   UsageEvents.record(UsageEvent.dailySessionDone);
-  ref.invalidate(dueVocabularyProvider);
-  if (active != null) ref.invalidate(bookPathProvider(active));
-  return true;
+  return queue.length;
 }

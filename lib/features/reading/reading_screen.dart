@@ -16,6 +16,7 @@ import '../../shared/widgets/verse_with_words.dart';
 import '../../shared/widgets/loading_skeleton.dart';
 import '../../shared/widgets/empty_state.dart';
 import 'widgets/visual_context_overlay.dart';
+import 'widgets/verse_list.dart';
 import 'widgets/dynamic_translation_text.dart';
 import 'widgets/cross_references_sheet.dart';
 import 'widgets/textual_variants_pane.dart';
@@ -27,13 +28,22 @@ import '../../shared/utils/readable_width.dart';
 import '../../core/usage_events.dart';
 
 class ReadingScreen extends ConsumerStatefulWidget {
-  const ReadingScreen({super.key});
+  const ReadingScreen({super.key, this.practice = false});
+  final bool practice;
 
   @override
   ConsumerState<ReadingScreen> createState() => _ReadingScreenState();
 }
 
 class _ReadingScreenState extends ConsumerState<ReadingScreen> {
+  final _revealed = <String>{};
+
+  @override
+  void didUpdateWidget(ReadingScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.practice != oldWidget.practice) _revealed.clear();
+  }
+
   late PageController _pageController;
 
   /// Per-verse keys so the reader can scroll the verse being recited into
@@ -212,9 +222,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  '$bookTitle ${readingState.chapter}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                Flexible(
+                  child: Text(
+                    '$bookTitle ${readingState.chapter}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 const SizedBox(width: 4),
                 const Icon(Icons.arrow_drop_down, size: 24),
@@ -303,7 +316,17 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
           // Shown once, for anyone who tapped Skip during onboarding: the
           // three affordances that make the reader usable are otherwise not
           // discoverable on their own (long-press especially).
-          if (!settings.hasSeenReadingHint && readingState.verses.isNotEmpty)
+          if (widget.practice)
+            ListTile(
+              title: Text(l10n.guidedReading),
+              trailing: IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: () => context.go('/reading'),
+              ),
+            )
+          else if (!settings.hasSeenReadingHint &&
+              readingState.verses.isNotEmpty)
             _ReadingHintBanner(
               onDismiss: () =>
                   ref.read(settingsProvider.notifier).dismissReadingHint(),
@@ -391,33 +414,54 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
         }
       },
       child: VisualContextOverlay(
-        child: ListView.builder(
+        child: NotificationListener<ScrollEndNotification>(
           key: _verseListKey,
-          itemCount: readingState.verses.length,
-          padding: EdgeInsets.symmetric(
-            horizontal: readableGutter(context),
-            vertical: 8,
-          ),
-          itemBuilder: (context, index) {
-            final verse = readingState.verses[index];
-            final isBeingRecited = ref.watch(
-              recitationProvider.select(
-                (r) => r.isSpeaking(
-                  readingState.bookId,
-                  readingState.chapter,
-                  verse.verseNumber,
-                ),
-              ),
-            );
-            return _buildVerseCard(
-              verse,
-              readingState,
-              settings,
-              isOT,
-              colorScheme,
-              isBeingRecited: isBeingRecited,
-            );
+          onNotification: (notification) {
+            if (notification.depth == 0) {
+              final verse = _firstVisibleVerseNumber();
+              if (verse != null) {
+                ref
+                    .read(settingsProvider.notifier)
+                    .rememberVerse(
+                      readingState.bookId,
+                      readingState.chapter,
+                      verse,
+                    );
+              }
+            }
+            return false;
           },
+          child: VerseList(
+            key: ValueKey(readingState.verses),
+            start: readingState.verses.indexWhere(
+              (v) => v.verseNumber == settings.lastReadVerse,
+            ),
+            count: readingState.verses.length,
+            padding: EdgeInsets.symmetric(
+              horizontal: readableGutter(context),
+              vertical: 8,
+            ),
+            itemBuilder: (context, index) {
+              final verse = readingState.verses[index];
+              final isBeingRecited = ref.watch(
+                recitationProvider.select(
+                  (r) => r.isSpeaking(
+                    readingState.bookId,
+                    readingState.chapter,
+                    verse.verseNumber,
+                  ),
+                ),
+              );
+              return _buildVerseCard(
+                verse,
+                readingState,
+                settings,
+                isOT,
+                colorScheme,
+                isBeingRecited: isBeingRecited,
+              );
+            },
+          ),
         ),
       ),
     );
@@ -547,8 +591,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                       final isBookmarkedAsync = ref.watch(
                         isBookmarkedProvider(verse.id),
                       );
-                      final isBookmarked =
-                          isBookmarkedAsync.value ?? false;
+                      final isBookmarked = isBookmarkedAsync.value ?? false;
 
                       return IconButton(
                         icon: Icon(
@@ -594,12 +637,19 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: translationText != null && translationText.isNotEmpty
-                    ? DynamicTranslationText(
-                        verse: verse,
-                        translationText: translationText,
-                        isOT: isOT,
-                        fontSize: settings.fontSize,
-                      )
+                    ? widget.practice && !_revealed.contains(verse.id)
+                          ? OutlinedButton.icon(
+                              onPressed: () =>
+                                  setState(() => _revealed.add(verse.id)),
+                              icon: const Icon(Icons.translate),
+                              label: Text(l10n.revealTranslation),
+                            )
+                          : DynamicTranslationText(
+                              verse: verse,
+                              translationText: translationText,
+                              isOT: isOT,
+                              fontSize: settings.fontSize,
+                            )
                     : Text(
                         l10n.translationNotAvailable,
                         style: TextStyle(

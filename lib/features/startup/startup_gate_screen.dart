@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../features/onboarding/first_run.dart';
 import '../../features/settings/settings_provider.dart';
 
@@ -45,7 +46,7 @@ class _StartupGateScreenState extends ConsumerState<StartupGateScreen> {
     final nextRoute = (kDebugMode && _startRoute.isNotEmpty)
         ? _startRoute
         : (settings.hasCompletedOnboarding
-              ? (firstRun.isComplete ? '/' : '/start')
+              ? (firstRun.showLesson ? '/start' : '/')
               : '/language');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {

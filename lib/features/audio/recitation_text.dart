@@ -79,6 +79,10 @@ String prepareHebrewForSpeech(String text, {bool keepVowels = true}) {
 
   for (final codeUnit in withoutAccents.codeUnits) {
     switch (codeUnit) {
+      case kMetegOrSilluq:
+      case 0x05C4: // extraordinary upper and lower dots, not vowel points
+      case 0x05C5:
+        continue;
       case kSofPasuq:
         buffer.write('.');
       case kMaqaf:
@@ -111,8 +115,13 @@ String _collapseWhitespace(String text) =>
 /// ("λόγος,καὶ"). A speech engine then treats the pair as a single token and
 /// runs straight through the break instead of pausing, which flattens the
 /// phrasing of the whole verse.
-String _spaceAfterPunctuation(String text) =>
-    text.replaceAllMapped(RegExp(r'([,;·:.])(\S)'), (m) => '${m[1]} ${m[2]}');
+String _spaceAfterPunctuation(String text) => text
+    // Greek uses a semicolon for questions and a high dot for a pause.
+    // The bundled voice's token table uses ASCII punctuation.
+    .replaceAll(RegExp('[;\u037e]'), '?')
+    .replaceAll(RegExp('[·\u0387]'), ':')
+    .replaceAll(RegExp('[’᾿]'), "'")
+    .replaceAllMapped(RegExp(r'([,?:.])(\S)'), (m) => '${m[1]} ${m[2]}');
 
 /// Prepares one stretch of original-language text to be spoken.
 String prepareForSpeech(
@@ -123,7 +132,5 @@ String prepareForSpeech(
   if (text.isEmpty) return text;
   return isHebrew
       ? prepareHebrewForSpeech(text, keepVowels: keepHebrewVowels)
-      : _collapseWhitespace(
-          _spaceAfterPunctuation(toMonotonicGreek(text)),
-        );
+      : _collapseWhitespace(_spaceAfterPunctuation(toMonotonicGreek(text)));
 }

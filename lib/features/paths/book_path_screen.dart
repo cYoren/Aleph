@@ -1,4 +1,5 @@
 import '../../shared/widgets/empty_state.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -259,7 +260,7 @@ class PathHomeCard extends ConsumerWidget {
             : Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: LinearProgressIndicator(
-                  value: path.stats.learningCoverage,
+                  value: path.stats.knownCoverage,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -291,9 +292,19 @@ class PathHomeCard extends ConsumerWidget {
               label: Text(l10n.dailySessionStart),
               onPressed: () async {
                 final done = await runDailySession(context, ref);
-                if (done && context.mounted) {
+                if (done != null && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.dailySessionDone)),
+                    SnackBar(
+                      content: Text(
+                        done == 0 ? l10n.noReviews : l10n.sessionSummary(done),
+                      ),
+                      action: SnackBarAction(
+                        label: l10n.continueReading,
+                        onPressed: () {
+                          if (context.mounted) context.go('/reading');
+                        },
+                      ),
+                    ),
                   );
                 }
               },
@@ -308,9 +319,7 @@ class PathHomeCard extends ConsumerWidget {
 /// "I've learned 43% of the words in Ruth, in Hebrew" as a share card.
 Future<void> _sharePath(BuildContext context, BookPath path, String bookName) {
   final l10n = AppLocalizations.of(context)!;
-  // Words learned, not mastered: mastery takes weeks, and a card worth
-  // sharing should exist after the first session.
-  final percent = (path.stats.learningCoverage * 100).round();
+  final percent = (path.stats.knownCoverage * 100).round();
   return ShareCardDialog.show(
     context,
     glyph: path.isHebrew ? 'א' : 'Α',

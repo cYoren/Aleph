@@ -279,17 +279,22 @@ class _SpeakWordButtonState extends ConsumerState<SpeakWordButton> {
     setState(() => _speaking = false);
 
     if (!ok) {
+      final failure = ref.read(recitationProvider).failure;
+      if (failure == null) return;
+      final missing = failure == VoiceAvailability.voiceMissing;
       final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            l10n.voiceMissingFor(
-              widget.isHebrew ? l10n.hebrewLabel : l10n.greekLabel,
-            ),
+            !missing
+                ? l10n.recitationFailed
+                : l10n.voiceMissingFor(
+                    widget.isHebrew ? l10n.hebrewLabel : l10n.greekLabel,
+                  ),
           ),
           // Without this the message is a dead end: it names the missing voice
           // and leaves the reader to find the installer on their own.
-          action: canInstallVoices
+          action: missing && canInstallVoices
               ? SnackBarAction(
                   label: l10n.voiceInstall,
                   onPressed: openVoiceDownload,
@@ -307,7 +312,7 @@ class _SpeakWordButtonState extends ConsumerState<SpeakWordButton> {
         _speaking ? Icons.volume_up : Icons.volume_up_outlined,
         size: widget.size,
       ),
-      tooltip: AppLocalizations.of(context)!.hearItRead,
+      tooltip: '${AppLocalizations.of(context)!.hearItRead}: ${widget.text}',
       color: Theme.of(context).colorScheme.primary,
       onPressed: widget.text.trim().isEmpty ? null : _speak,
     );

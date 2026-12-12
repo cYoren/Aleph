@@ -28,7 +28,7 @@ void main() {
               '/reading',
               '/bookmarks',
               '/search',
-              '/settings',
+              '/learn',
             ])
               GoRoute(
                 path: route,
@@ -45,9 +45,8 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(scale)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
               child: child!,
             ),
           ),
@@ -61,10 +60,10 @@ void main() {
           find.byType(NavigationBar),
           size.width < 720 ? findsOneWidget : findsNothing,
         );
-        await tester.ensureVisible(find.text('Settings'));
-        await tester.tap(find.text('Settings'));
+        await tester.ensureVisible(find.text('Learn'));
+        await tester.tap(find.text('Learn'));
         await tester.pumpAndSettle();
-        expect(find.text('Destination /settings'), findsOneWidget);
+        expect(find.text('Destination /learn'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
       testWidgets('all languages remain reachable at $size scale $scale', (
@@ -95,9 +94,8 @@ void main() {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(scale)),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
                 child: child!,
               ),
             ),

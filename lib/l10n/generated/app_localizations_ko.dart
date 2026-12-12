@@ -557,7 +557,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get practiceAgain => '다시 연습';
+  String get undoKnown => '실행 취소';
+
+  @override
+  String get practiceAgain => '다시 연습하기';
 
   @override
   String get doneButton => '완료';
@@ -620,11 +623,14 @@ class AppLocalizationsKo extends AppLocalizations {
       '마소라 악센트에 따라 히브리어 본문을 띄어, 절을 단어 단위가 아니라 의미 단위로 읽게 합니다.';
 
   @override
+  String get autoVoice => '자동';
+
+  @override
   String get recitationVoiceTitle => '낭독 음성';
 
   @override
   String get recitationVoiceDesc =>
-      '각 장은 앱에 내장된 음성으로 낭독됩니다. 다운로드도 인터넷도 필요하지 않습니다. 신약은 현대 그리스어 음성입니다. 히브리어는 기기 자체의 음성으로 낭독됩니다. 저희가 포함할 수 있는 히브리어 음성이 아직 없기 때문입니다. 이는 재구성된 고대 발음이 아니라 살아 있는 낭독 전통입니다.';
+      '속도를 정하고 단어를 들어 보세요. 개별 단어와 히브리어 장은 기기 음성으로 읽어요. 그리스어 장은 앱 내장 음성으로도 읽을 수 있어요. 두 언어 모두 현대 발음을 사용해요.';
 
   @override
   String get voiceMissing =>
@@ -871,17 +877,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String pathWordsToGoal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 단어만 더 배우면 80% 읽기',
-    );
-    return '$_temp0';
+    return '어휘 80%까지 남은 단어: $count개';
   }
 
   @override
   String pathCoverage(int percent, String book) {
-    return '$book의 $percent%를 읽을 수 있어요';
+    return '$book 어휘의 $percent%를 알고 있어요';
   }
 
   @override
@@ -890,7 +891,22 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pathGoalReached => '이 책의 대부분을 읽을 수 있어요. 펼쳐서 읽어 보세요!';
+  String get readTab => '읽기';
+
+  @override
+  String get learnTab => '학습';
+
+  @override
+  String get guidedReading => '읽기 연습';
+
+  @override
+  String get guidedReadingHint => '먼저 한 절을 원문으로 읽고 번역을 확인하세요.';
+
+  @override
+  String get revealTranslation => '번역 보기';
+
+  @override
+  String get pathGoalReached => '알고 있거나 배우는 단어가 어휘의 80%를 차지해요. 본문을 읽어 보세요.';
 
   @override
   String get pathLearnNext => '다음 단어 배우기';
@@ -921,10 +937,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pathAllLearned => '이 책의 모든 단어를 시작했어요. 계속 복습하세요!';
 
   @override
-  String get dailySessionStart => '오늘의 5분';
+  String get noReviews => '복습할 단어가 없어요. 본문을 읽어 보세요.';
 
   @override
-  String get dailySessionDone => '오늘은 끝! 내일 만나요';
+  String sessionSummary(int count) {
+    return '연습한 단어: $count개';
+  }
+
+  @override
+  String get dailySessionStart => '오늘의 5분';
 
   @override
   String streakDays(int count) {
@@ -1239,10 +1260,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get contentSourceNote => '영어로 표시됨; 아직 번역이 없습니다.';
 
   @override
-  String get recitationVoiceHebrewGap =>
-      '히브리어는 기기의 음성 낭독 기능을 사용합니다. Aleph에 내장할 히브리어 음성은 아직 검증되지 않았습니다.';
-
-  @override
   String get contentLoadError => '이 콘텐츠를 불러오지 못했습니다. 다시 시도해 주세요.';
 
   @override
@@ -1349,8 +1366,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get firstStepsLettersTitle => '글자 세 개';
 
   @override
-  String get firstStepsLettersDesc =>
-      '이 세 글자면 실제 단어를 읽을 수 있습니다. 글자를 눌러 소리를 들어 보세요.';
+  String get firstStepsLettersDesc => '스피커를 눌러 각 글자로 시작하는 단어를 들어 보세요.';
 
   @override
   String get firstStepsWordTitle => '한 단어';

@@ -88,7 +88,9 @@ class _FakeBibleDao extends BibleDAO {
     int chapter,
     String translationId,
   ) async {
-    return {'GEN.1.1': 'In the beginning God created the heavens and the earth.'};
+    return {
+      'GEN.1.1': 'In the beginning God created the heavens and the earth.',
+    };
   }
 }
 
@@ -182,6 +184,11 @@ void main() {
     expect(find.text('Three letters'), findsOneWidget);
     expect(find.text('א'), findsWidgets);
     expect(find.textContaining('Alef'), findsOneWidget);
+    expect(find.byIcon(Icons.volume_up_outlined), findsOneWidget);
+    await tester.tap(find.text('Greek'));
+    await tester.pumpAndSettle();
+    expect(find.text('ἀγάπη'), findsOneWidget);
+    expect(find.text('אֱלֹהִים'), findsNothing);
   });
 
   testWidgets('the second step shows a real word with its meaning', (

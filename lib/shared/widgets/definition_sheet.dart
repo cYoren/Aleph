@@ -1,10 +1,16 @@
 import 'empty_state.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers/word_provider.dart';
 import '../../providers/database_provider.dart';
+import '../../data/models/srs_progress.dart';
+import '../../features/paths/book_path.dart';
+import '../../features/readability/readability_provider.dart';
+import '../../features/vocabulary/vocabulary_provider.dart';
 import '../utils/reader_mode.dart';
 import 'lexicon_depth_sections.dart';
 import '../../core/usage_events.dart';
@@ -43,7 +49,9 @@ class DefinitionSheet extends ConsumerWidget {
     final usageLookupKey = word.lexiconLookupKey;
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.45,
+      initialChildSize: MediaQuery.textScalerOf(context).scale(16) > 21
+          ? 0.85
+          : 0.58,
       minChildSize: 0.2,
       maxChildSize: 0.85,
       builder: (context, scrollController) {
@@ -116,7 +124,10 @@ class DefinitionSheet extends ConsumerWidget {
                       ),
                     ),
                     if (usageLookupKey != null)
-                      _MarkKnownButton(lexiconKey: usageLookupKey),
+                      _MarkKnownButton(
+                        key: ValueKey(usageLookupKey),
+                        lexiconKey: usageLookupKey,
+                      ),
                     SpeakWordButton(
                       text: word.displayText,
                       isHebrew: isHebrew,
@@ -124,6 +135,8 @@ class DefinitionSheet extends ConsumerWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
                       onPressed: () {
                         ref.read(selectedWordProvider.notifier).state = null;
                         Navigator.of(context).pop();
@@ -182,21 +195,6 @@ class DefinitionSheet extends ConsumerWidget {
                             colorScheme,
                           ),
 
-                        SensesSection(lexiconKey: usageLookupKey ?? ''),
-
-                        if (lexicon.definition != null) ...[
-                          _buildSection(
-                            l10n.fullDefinition,
-                            lexicon.definition!,
-                            colorScheme,
-                          ),
-                          if (_isEnglishFallback(
-                            context,
-                            lexicon.definitionLanguage,
-                          ))
-                            _sourceNote(l10n.contentSourceNote, colorScheme),
-                        ],
-
                         // Lemma with proper font
                         _buildLemmaSection(
                           lexicon.lemma,
@@ -214,6 +212,21 @@ class DefinitionSheet extends ConsumerWidget {
                             colorScheme,
                             l10n,
                           ),
+
+                        SensesSection(lexiconKey: usageLookupKey ?? ''),
+                        if (lexicon.definition != null) ...[
+                          _ExpandableSection(
+                            title: l10n.fullDefinition,
+                            content: lexicon.definition!,
+                            showMoreLabel: l10n.showMore,
+                            showLessLabel: l10n.showLess,
+                          ),
+                          if (_isEnglishFallback(
+                            context,
+                            lexicon.definitionLanguage,
+                          ))
+                            _sourceNote(l10n.contentSourceNote, colorScheme),
+                        ],
 
                         // Scholarly lexicon entry (BDB / Abbott-Smith)
                         if (lexicon.extendedDefinition != null &&
@@ -954,8 +967,7 @@ class _ExpandableSectionState extends State<_ExpandableSection> {
               onPressed: () => setState(() => _expanded = !_expanded),
               style: TextButton.styleFrom(
                 padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                minimumSize: const Size(48, 48),
               ),
               child: Text(
                 _expanded ? widget.showLessLabel : widget.showMoreLabel,
@@ -968,7 +980,6 @@ class _ExpandableSectionState extends State<_ExpandableSection> {
   }
 }
 
-
 /// "I know this one" from the definition sheet.
 ///
 /// Reading is where a reader finds out they already know a word; making them
@@ -976,40 +987,74 @@ class _ExpandableSectionState extends State<_ExpandableSection> {
 /// studies. The claim is recorded at a mastery the reader-mode gloss respects,
 /// so the word quietly stops being glossed, and the existing review history is
 /// left alone.
-class _MarkKnownButton extends ConsumerWidget {
-  const _MarkKnownButton({required this.lexiconKey});
+class _MarkKnownButton extends ConsumerStatefulWidget {
+  const _MarkKnownButton({super.key, required this.lexiconKey});
 
   final String lexiconKey;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MarkKnownButton> createState() => _MarkKnownButtonState();
+}
+
+class _MarkKnownButtonState extends ConsumerState<_MarkKnownButton> {
+  SrsProgress? _before;
+  SrsProgress? _marked;
+  bool _busy = false;
+
+  Future<void> _change(bool known) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final dao = ref.read(srsDaoProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final key = widget.lexiconKey;
+    try {
+      if (known && _marked != null) {
+        await dao.undoKnown(_marked!, _before);
+        _marked = null;
+      } else if (known) {
+        await dao.practiceAgain(key);
+      } else {
+        _before = await dao.getProgress(key);
+        _marked = await dao.markKnown(key);
+      }
+      container.invalidate(selectedWordProgressProvider);
+      container.invalidate(readerGlossesProvider);
+      container.invalidate(readerThresholdProvider);
+      container.invalidate(bookPathProvider);
+      container.invalidate(readabilityReportProvider);
+      container.invalidate(vocabularyDeckProvider);
+      container.invalidate(dueVocabularyProvider);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final progress = ref.watch(selectedWordProgressProvider).value;
+    final result = ref.watch(selectedWordProgressProvider);
+    final progress = result.value;
     final known =
         (progress?.masteryScore ?? 0) >= kReaderModeMasterySuppression;
 
     return IconButton(
-      tooltip: known ? l10n.markedAsKnown : l10n.markAsKnown,
+      tooltip: !known
+          ? l10n.markAsKnown
+          : _marked != null
+          ? l10n.undoKnown
+          : l10n.practiceAgain,
       icon: Icon(
-        known ? Icons.check_circle : Icons.check_circle_outline,
+        !known
+            ? Icons.check_circle_outline
+            : _marked != null
+            ? Icons.undo
+            : Icons.check_circle,
         color: known ? colorScheme.primary : colorScheme.onSurfaceVariant,
       ),
-      onPressed: known
+      onPressed: _busy || result.isLoading || result.hasError
           ? null
-          : () async {
-              await ref.read(srsDaoProvider).markKnown(lexiconKey);
-              ref.invalidate(selectedWordProgressProvider);
-              ref.invalidate(readerGlossesProvider);
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(l10n.markAsKnownDone),
-                  duration: const Duration(seconds: 2),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
+          : () => _change(known),
     );
   }
 }

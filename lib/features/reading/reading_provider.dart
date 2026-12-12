@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+
 import '../../data/models/verse.dart';
 import '../../providers/database_provider.dart';
 import '../../data/database/daos/bible_dao.dart';
@@ -63,11 +64,12 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       if (!mounted) return;
     }
+    if (_loadRequestId != 0) return;
     final settings = _ref.read(settingsProvider);
     await loadChapter(settings.lastReadBook, settings.lastReadChapter);
   }
 
-  Future<void> loadChapter(String bookId, int chapter) async {
+  Future<void> loadChapter(String bookId, int chapter, {int? verse}) async {
     final requestId = ++_loadRequestId;
     if (kDebugMode) {
       debugPrint('ReadingNotifier: loadChapter($bookId, $chapter)');
@@ -112,7 +114,13 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
       );
 
       // Save reading progress
-      _ref.read(settingsProvider.notifier).setLastRead(bookId, chapter);
+      final destination =
+          verse != null && verses.any((v) => v.verseNumber == verse)
+          ? verse
+          : null;
+      await _ref
+          .read(settingsProvider.notifier)
+          .setLastRead(bookId, chapter, verse: destination);
     } catch (e) {
       if (!mounted || requestId != _loadRequestId) {
         return;

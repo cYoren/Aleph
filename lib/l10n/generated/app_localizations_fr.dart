@@ -573,7 +573,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get practiceAgain => 'Recommencer';
+  String get undoKnown => 'Annuler';
+
+  @override
+  String get practiceAgain => 'Réviser à nouveau';
 
   @override
   String get doneButton => 'Terminé';
@@ -637,11 +640,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Espace le texte hébreu aux accents massorétiques, afin de lire le verset par unités de sens plutôt que mot à mot.';
 
   @override
+  String get autoVoice => 'Automatique';
+
+  @override
   String get recitationVoiceTitle => 'Voix de lecture';
 
   @override
   String get recitationVoiceDesc =>
-      'Les chapitres sont lus par des voix intégrées à l\'application — sans téléchargement ni internet : le grec moderne pour le Nouveau Testament. L\'hébreu est lu par la voix de votre appareil, car aucune voix hébraïque que nous sommes autorisés à intégrer n\'existe encore. Ce sont des traditions de lecture vivantes, et non une prononciation ancienne reconstituée.';
+      'Choisissez la vitesse et écoutez un mot. Votre appareil lit les mots isolés et les chapitres en hébreu. Les chapitres en grec peuvent utiliser la voix intégrée. La prononciation est moderne dans les deux langues.';
 
   @override
   String get voiceMissing =>
@@ -902,18 +908,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String pathWordsToGoal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count mots pour lire 80 % du livre',
-      one: '1 mot pour lire 80 % du livre',
-    );
-    return '$_temp0';
+    return 'Mots à apprendre pour atteindre 80 % du vocabulaire : $count';
   }
 
   @override
   String pathCoverage(int percent, String book) {
-    return 'Vous lisez déjà $percent% de $book';
+    return 'Vous connaissez $percent % du vocabulaire de $book';
   }
 
   @override
@@ -922,8 +922,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get readTab => 'Lire';
+
+  @override
+  String get learnTab => 'Apprendre';
+
+  @override
+  String get guidedReading => 'Lecture guidée';
+
+  @override
+  String get guidedReadingHint =>
+      'Lisez un verset dans la langue originale, puis affichez la traduction.';
+
+  @override
+  String get revealTranslation => 'Voir la traduction';
+
+  @override
   String get pathGoalReached =>
-      'Vous lisez l\'essentiel de ce livre. Ouvrez-le et profitez !';
+      'Les mots acquis ou en cours d’apprentissage couvrent 80 % du vocabulaire. Essayez de lire un passage.';
 
   @override
   String get pathLearnNext => 'Apprendre les mots suivants';
@@ -955,10 +971,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez commencé tous les mots de ce livre. Continuez à réviser !';
 
   @override
-  String get dailySessionStart => 'Vos 5 minutes du jour';
+  String get noReviews => 'Aucun mot à réviser. Essayez de lire un passage.';
 
   @override
-  String get dailySessionDone => 'C\'est fait pour aujourd\'hui. À demain !';
+  String sessionSummary(int count) {
+    return 'Mots travaillés : $count';
+  }
+
+  @override
+  String get dailySessionStart => 'Vos 5 minutes du jour';
 
   @override
   String streakDays(int count) {
@@ -1279,10 +1300,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiché en anglais ; aucune traduction disponible pour l\'instant.';
 
   @override
-  String get recitationVoiceHebrewGap =>
-      'L’hébreu utilise la voix de synthèse de votre appareil. Aucune voix hébraïque intégrée n’a encore été validée pour Aleph.';
-
-  @override
   String get contentLoadError => 'Impossible de charger ce contenu. Réessayez.';
 
   @override
@@ -1395,7 +1412,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get firstStepsLettersDesc =>
-      'Ces trois suffisent pour lire un vrai mot. Touchez une lettre pour l\'entendre.';
+      'Touchez le haut-parleur pour écouter un mot qui commence par chaque lettre.';
 
   @override
   String get firstStepsWordTitle => 'Un mot';

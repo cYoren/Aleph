@@ -8,6 +8,7 @@ import 'package:original_bible/features/audio/recitation_provider.dart';
 import 'package:original_bible/features/audio/recitation_service.dart';
 import 'package:original_bible/features/audio/widgets/recitation_bar.dart';
 import 'package:original_bible/l10n/generated/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stands in for the platform speech engine. [speak] blocks on a completer
 /// the test controls, so the notifier can be driven to the "playing" state
@@ -45,22 +46,21 @@ class _FakeRecitationService extends RecitationService {
 }
 
 Verse _verse(int number, String text) => Verse(
-      id: 'GEN.1.$number',
-      bookId: 'GEN',
-      chapter: 1,
-      verseNumber: number,
-      textContent: text,
-    );
+  id: 'GEN.1.$number',
+  bookId: 'GEN',
+  chapter: 1,
+  verseNumber: number,
+  textContent: text,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('shows nothing while idle', (tester) async {
     final container = ProviderContainer(
       overrides: [
-        recitationServiceProvider.overrideWithValue(
-          _FakeRecitationService(),
-        ),
+        recitationServiceProvider.overrideWithValue(_FakeRecitationService()),
       ],
     );
     addTearDown(container.dispose);
@@ -118,7 +118,9 @@ void main() {
       // Fire and forget: speak() blocks on the fake's gate, so awaiting this
       // directly would hang the test.
       unawaited(
-        container.read(recitationProvider.notifier).startChapter(
+        container
+            .read(recitationProvider.notifier)
+            .startChapter(
               bookId: 'GEN',
               chapter: 1,
               verses: [_verse(1, 'א'), _verse(2, 'ב')],
@@ -136,11 +138,10 @@ void main() {
       expect(find.text('Verse 1'), findsOneWidget);
       expect(service.spoken, hasLength(1));
 
-      // The rate selector cycles: default is 0.5, next is 0.6.
-      expect(find.text('0.5x'), findsOneWidget);
-      await tester.tap(find.text('0.5x'));
+      expect(find.text('0.8x'), findsOneWidget);
+      await tester.tap(find.text('0.8x'));
       await tester.pump();
-      expect(find.text('0.6x'), findsOneWidget);
+      expect(find.text('1.0x'), findsOneWidget);
 
       // Stopping releases the gate and returns the bar to idle.
       await tester.tap(find.byIcon(Icons.stop_rounded));
@@ -148,8 +149,7 @@ void main() {
         await tester.pump();
       }
       expect(find.text('Verse 1'), findsNothing);
-      expect(container.read(recitationProvider).status,
-          RecitationStatus.idle);
+      expect(container.read(recitationProvider).status, RecitationStatus.idle);
     },
   );
 
@@ -172,8 +172,7 @@ void main() {
           home: Scaffold(
             body: RecitationBar(
               reference: 'Genesis 1',
-              onStop: () =>
-                  container.read(recitationProvider.notifier).stop(),
+              onStop: () => container.read(recitationProvider.notifier).stop(),
             ),
           ),
         ),
@@ -181,7 +180,9 @@ void main() {
     );
 
     unawaited(
-      container.read(recitationProvider.notifier).startChapter(
+      container
+          .read(recitationProvider.notifier)
+          .startChapter(
             bookId: 'GEN',
             chapter: 1,
             verses: [_verse(1, 'א')],

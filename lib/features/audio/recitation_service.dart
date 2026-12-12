@@ -24,6 +24,21 @@ import 'embedded_player.dart';
 import 'embedded_tts_engine.dart';
 import 'embedded_voices.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
+class DeviceVoice {
+  const DeviceVoice(this.name, this.locale, this.identifier);
+  final String name;
+  final String locale;
+  final String? identifier;
+  String get id => identifier ?? '$locale:$name';
+  Map<String, String> get arguments => {
+    'name': name,
+    'locale': locale,
+    'identifier': ?identifier,
+  };
+}
+
 /// Why recitation is or is not available for a language.
 enum VoiceAvailability {
   /// A voice for the language is installed and ready.
@@ -40,22 +55,12 @@ enum VoiceAvailability {
 
 /// Maps a 1.0-is-normal multiplier onto the platform's own speech-rate scale.
 ///
-/// The two platforms do not share a scale, and flutter_tts passes the number
-/// through untouched rather than reconciling them:
-///
-/// * iOS wants a 0.0..1.0 position across the engine's range, where 0.5 —
-///   `AVSpeechUtteranceDefaultSpeechRate` — is an ordinary pace.
-/// * Android wants the multiplier itself, where 1.0 is an ordinary pace.
-///
-/// Halving for both, as this once did, leaves every Android reading at half the
-/// pace the reader chose: the default setting drawls along at a quarter speed,
-/// and the slowest one is barely speech at all.
-///
-/// The bundled engine has no such split — it takes the multiplier directly —
-/// so this is only applied on the device-voice path.
+/// flutter_tts 4.2.5 doubles the supplied value in FlutterTtsPlugin.kt
+/// before calling Android's setSpeechRate. Apple takes 0.5 as normal.
+/// The bundled engine bypasses the plugin and takes a multiplier directly.
 @visibleForTesting
 double platformSpeechRate(double rate, {required bool isAndroid}) =>
-    isAndroid ? rate.clamp(0.1, 4.0) : (rate * 0.5).clamp(0.0, 1.0);
+    (rate * 0.5).clamp(isAndroid ? 0.05 : 0.0, 1.0);
 
 /// Speaks prepared original-language text.
 class RecitationService {
@@ -70,6 +75,61 @@ class RecitationService {
   }
 
   final FlutterTts _tts;
+  final _selected = <String, DeviceVoice>{};
+
+  String? selectedVoice(String language) => _selected[language]?.id;
+
+  Future<List<DeviceVoice>> installedVoices(String language) async {
+    final voices = <String, DeviceVoice>{};
+    try {
+      final raw = await _tts.getVoices;
+      if (raw is! List) return [];
+      for (final row in raw.whereType<Map>()) {
+        final name = row['name'];
+        final locale = row['locale'];
+        if (name is! String ||
+            name.isEmpty ||
+            locale is! String ||
+            _languageOf(locale) != _languageOf(language) ||
+            ['1', 'true'].contains(row['network_required']?.toString()) ||
+            row['features'].toString().contains('notInstalled')) {
+          continue;
+        }
+        final id = row['identifier']?.toString();
+        final voice = DeviceVoice(name, locale, id == '' ? null : id);
+        voices[voice.id] = voice;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Speech voice list unavailable: $e');
+    }
+    return voices.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+  }
+
+  Future<void> restoreVoices(
+    SharedPreferences prefs,
+    List<String> languages,
+  ) async {
+    for (final language in languages) {
+      final id = prefs.getString('voice:$language');
+      if (id == null) continue;
+      final voices = await installedVoices(language);
+      final voice = voices.where((v) => v.id == id).firstOrNull;
+      if (voice != null) _selected[language] = voice;
+    }
+  }
+
+  Future<void> selectVoice(String language, DeviceVoice? voice) async {
+    final prefs = await SharedPreferences.getInstance();
+    _currentLanguage = null;
+    _resolved.remove(language);
+    if (voice == null) {
+      _selected.remove(language);
+      await prefs.remove('voice:$language');
+    } else {
+      _selected[language] = voice;
+      await prefs.setString('voice:$language', voice.id);
+    }
+  }
 
   /// Created lazily the first time a bundled voice is used.
   EmbeddedSpeechEngine? _embedded;
@@ -114,7 +174,9 @@ class RecitationService {
   Future<VoiceAvailability> availabilityFor(String languageCode) async {
     if (_disposed) return VoiceAvailability.unsupported;
 
-    final bundled = _bundledAllowed ? kEmbeddedVoices[languageCode] : null;
+    final bundled = _bundledAllowed && !_selected.containsKey(languageCode)
+        ? kEmbeddedVoices[languageCode]
+        : null;
     if (bundled != null) {
       final engine = _embedded ??= EmbeddedTtsEngine();
       if (await engine.prepare(bundled)) {
@@ -148,8 +210,7 @@ class RecitationService {
   /// trained on verse-length input and rambles for seconds on one word
   /// (measured 5.4 s of babble for “ναί.”, 5.7 s for “λόγος”), which a reader
   /// hears as stuttering nonsense. The platform voice says one word correctly,
-  /// so word playback asks this first and falls back to the bundled voice only
-  /// when the device has no voice at all.
+  /// so word playback uses only the device voice.
   Future<bool> hasDeviceVoice(String languageCode) async {
     if (_disposed) return false;
     if (_resolved.containsKey(languageCode)) return true;
@@ -215,7 +276,10 @@ class RecitationService {
     bool preferDevice = false,
   }) async {
     if (_disposed) return;
-    final bundled = preferDevice ? null : _preparedBundledVoice;
+    final chosen = _selected[languageCode];
+    final bundled = preferDevice || chosen != null
+        ? null
+        : _preparedBundledVoice;
     if (bundled != null && bundled.languageCode == languageCode) {
       // The bundled engine takes the multiplier as-is; nothing to set up.
       _bundledRate = rate;
@@ -236,7 +300,13 @@ class RecitationService {
     // — see [_findVoice] — and it will only speak with the one it named.
     final voice = _resolved[languageCode] ?? languageCode;
     if (_currentLanguage != voice) {
-      await _tts.setLanguage(voice);
+      if (await _tts.setLanguage(voice) == 0) {
+        _resolved.remove(languageCode);
+        throw StateError('Speech language unavailable: $voice');
+      }
+      if (chosen != null && await _tts.setVoice(chosen.arguments) == 0) {
+        await selectVoice(languageCode, null);
+      }
       _currentLanguage = voice;
     }
 

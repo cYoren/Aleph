@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:original_bible/features/audio/recitation_provider.dart';
 import 'package:original_bible/features/audio/recitation_service.dart';
 
@@ -19,6 +20,9 @@ class _FakeEngine {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, (call) async {
           calls.add(call.method);
+          if (call.method == 'getVoices') return voices;
+          if (call.method == 'setVoice') selected = call.arguments;
+          if (call.method == 'setSpeechRate') rate = call.arguments;
           if (call.method == 'speak') {
             // Never answered: with awaitSpeakCompletion the real engine holds
             // this call open until the utterance ends, and when the utterance
@@ -31,6 +35,14 @@ class _FakeEngine {
   }
 
   final List<String> calls = [];
+  final voices = [
+    {'name': 'old-hebrew-tag', 'locale': 'iw_IL'},
+    {'name': 'cloud', 'locale': 'he-IL', 'network_required': '1'},
+    {'name': 'missing', 'locale': 'he-IL', 'features': 'notInstalled'},
+    {'name': 'greek', 'locale': 'el-GR', 'identifier': 'el-id'},
+  ];
+  dynamic selected;
+  dynamic rate;
 
   /// Non-null only when the engine refuses the text up front.
   Object? speakReply;
@@ -68,6 +80,40 @@ void main() {
 
   setUp(() => engine = _FakeEngine());
   tearDown(() => engine.dispose());
+
+  test(
+    'offers local voices only and restores both choices and speed for words',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final first = RecitationService();
+      final hebrew = (await first.installedVoices('he-IL')).single;
+      final greek = (await first.installedVoices('el-GR')).single;
+      expect(hebrew.name, 'old-hebrew-tag');
+      expect(greek.identifier, 'el-id');
+      await first.selectVoice('he-IL', hebrew);
+      await first.selectVoice('el-GR', greek);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble('recitationRate', 0.6);
+      final second = RecitationService();
+      final player = RecitationNotifier(second);
+      addTearDown(player.dispose);
+      await player.restorePreferences();
+      for (final isHebrew in [true, false]) {
+        final word = player.speakWord(
+          isHebrew ? 'שָׁלוֹם' : 'ἀγάπη',
+          isHebrew: isHebrew,
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(engine.selected, isHebrew ? hebrew.arguments : greek.arguments);
+        expect(engine.rate, closeTo(0.3, 0.0001));
+        await engine.report('speak.onComplete');
+        expect(await word, isTrue);
+      }
+      await second.selectVoice('el-GR', null);
+      expect(prefs.getString('voice:el-GR'), isNull);
+      expect(second.selectedVoice('he-IL'), hebrew.id);
+    },
+  );
 
   test('an utterance that finishes normally reports success', () async {
     final service = await _configuredService();
@@ -128,19 +174,14 @@ void main() {
 
   group('speech rate', () {
     test('1.0 is an ordinary pace on both platforms', () {
-      // Android takes the multiplier itself; iOS takes a position on a 0..1
-      // scale whose midpoint is its default rate. Both describe the same pace.
-      expect(platformSpeechRate(1.0, isAndroid: true), 1.0);
+      expect(platformSpeechRate(1.0, isAndroid: true), 0.5);
       expect(platformSpeechRate(1.0, isAndroid: false), 0.5);
     });
 
-    test('Android is not halved', () {
-      // The regression: halving here made the default setting a quarter-speed
-      // drawl, which reads as a broken voice rather than a slow one.
-      expect(
-        platformSpeechRate(kDefaultRecitationRate, isAndroid: true),
-        kDefaultRecitationRate,
-      );
+    test('native Android multiplier matches every selected pace after flutter_tts conversion', () {
+      for (final rate in kRecitationRates) {
+        expect(platformSpeechRate(rate, isAndroid: true) * 2, rate);
+      }
     });
 
     test('every offered rate stays within each platform range', () {
@@ -168,11 +209,14 @@ void main() {
   });
 
   group('device voice for single words', () {
-    test('reports the device voice even when it was never configured', () async {
-      final service = await _configuredService();
+    test(
+      'reports the device voice even when it was never configured',
+      () async {
+        final service = await _configuredService();
 
-      expect(await service.hasDeviceVoice('el-GR'), isTrue);
-    });
+        expect(await service.hasDeviceVoice('el-GR'), isTrue);
+      },
+    );
 
     test('reports no device voice when the engine has none', () async {
       final service = await _configuredService();
@@ -181,8 +225,7 @@ void main() {
       expect(await service.hasDeviceVoice('el-GR'), isFalse);
     });
 
-    test('configure(preferDevice: true) does not prepare the bundled voice',
-        () async {
+    test('configure(preferDevice: true) does not prepare the bundled voice', () async {
       final service = await _configuredService();
       engine.calls.clear();
 

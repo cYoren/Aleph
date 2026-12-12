@@ -98,9 +98,8 @@ class RootStudyScreen extends ConsumerWidget {
             ),
           ),
           ...membersAsync.when(
-            data: (members) => members.map(
-              (member) => _RootMemberTile(member: member),
-            ),
+            data: (members) =>
+                members.map((member) => _RootMemberTile(member: member)),
             loading: () => const [
               Padding(
                 padding: EdgeInsets.all(24),
@@ -246,7 +245,7 @@ class _RootOccurrenceTile extends ConsumerWidget {
       onTap: () {
         ref
             .read(readingProvider.notifier)
-            .loadChapter(verse.bookId, verse.chapter);
+            .loadChapter(verse.bookId, verse.chapter, verse: verse.verseNumber);
         context.go('/reading');
       },
     );

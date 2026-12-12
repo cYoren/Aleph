@@ -8,6 +8,8 @@ import 'package:original_bible/data/models/translation.dart';
 import 'package:original_bible/data/models/verse.dart';
 import 'package:original_bible/data/models/word.dart';
 import 'package:original_bible/features/home/home_screen.dart';
+import 'package:original_bible/features/reading/reading_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:original_bible/features/reading/syntax_tree_screen.dart';
 import 'package:original_bible/l10n/generated/app_localizations.dart';
 import 'package:original_bible/main.dart';
@@ -104,6 +106,21 @@ Widget _buildTestApp(Widget child, {MediaQueryData? mediaQueryData}) {
 }
 
 void main() {
+  testWidgets('guided reading hides the translation until the reader asks', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'translation': 'KJV'});
+    await tester.pumpWidget(_buildTestApp(const ReadingScreen(practice: true)));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('In the beginning'), findsNothing);
+    await tester.tap(find.text('Show translation'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('In the beginning', findRichText: true),
+      findsOneWidget,
+    );
+  });
   group('App Initialization', () {
     testWidgets('App launches successfully', (WidgetTester tester) async {
       await tester.pumpWidget(
@@ -125,10 +142,7 @@ void main() {
       await tester.pumpWidget(_buildTestApp(const HomeScreen()));
       await tester.pump(const Duration(milliseconds: 200));
 
-      // Home deliberately carries no settings shortcut and no app title:
-      // Settings is a destination in the navigation bar, and repeating it
-      // here was pure furniture.
-      expect(find.byIcon(Icons.settings), findsNothing);
+      expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
       expect(find.byType(AppBar), findsNothing);
       expect(find.byType(ListView), findsOneWidget);
     });

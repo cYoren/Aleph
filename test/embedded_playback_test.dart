@@ -70,6 +70,12 @@ class _PreparingService extends RecitationService {
   int configurations = 0;
   int utterances = 0;
   @override
+  Future<bool> hasDeviceVoice(String code) async {
+    if (!preparing.isCompleted) preparing.complete();
+    return await available.future == VoiceAvailability.ready;
+  }
+
+  @override
   Future<VoiceAvailability> availabilityFor(String code) {
     if (!preparing.isCompleted) preparing.complete();
     return available.future;

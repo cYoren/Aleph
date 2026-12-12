@@ -553,7 +553,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get practiceAgain => '再练一次';
+  String get undoKnown => '撤销';
+
+  @override
+  String get practiceAgain => '重新练习';
 
   @override
   String get doneButton => '完成';
@@ -614,11 +617,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phraseSpacingDesc => '依照马所拉重音在希伯来文中加入间隔，使经文以语义单位阅读，而不是逐字阅读。';
 
   @override
+  String get autoVoice => '自动';
+
+  @override
   String get recitationVoiceTitle => '朗读语音';
 
   @override
   String get recitationVoiceDesc =>
-      '各章由内置于应用中的语音朗读——无需下载，也无需联网：新约使用现代希腊语。希伯来语由您设备自带的语音朗读，因为我们尚无权捆绑任何希伯来语语音。这些都是活生生的诵读传统，而非重构的古代发音。';
+      '选择语速，试听单词。单词和希伯来语章节由设备朗读。希腊语章节可使用应用内置语音。两种语言均采用现代发音。';
 
   @override
   String get voiceMissing => '朗读需要设备安装希伯来语或希腊语语音。安装只需片刻，且只需一次。';
@@ -858,17 +864,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pathWordsToGoal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '再学 $count 个词即可读懂 80%',
-    );
-    return '$_temp0';
+    return '达到 80% 词汇覆盖率还需学习的词数：$count';
   }
 
   @override
   String pathCoverage(int percent, String book) {
-    return '你已能读懂《$book》的 $percent%';
+    return '你已掌握《$book》中 $percent% 的词汇';
   }
 
   @override
@@ -877,7 +878,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pathGoalReached => '这卷书的大部分你已经能读懂了。打开读吧！';
+  String get readTab => '阅读';
+
+  @override
+  String get learnTab => '学习';
+
+  @override
+  String get guidedReading => '引导阅读';
+
+  @override
+  String get guidedReadingHint => '先试着读一节原文，再查看译文。';
+
+  @override
+  String get revealTranslation => '显示译文';
+
+  @override
+  String get pathGoalReached => '已掌握和正在学习的词覆盖了 80% 的词汇。试着读一段经文吧。';
 
   @override
   String get pathLearnNext => '学习接下来的词';
@@ -908,10 +924,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pathAllLearned => '这卷书的每个词你都已开始学习。继续复习！';
 
   @override
-  String get dailySessionStart => '今天的 5 分钟';
+  String get noReviews => '没有待复习的词。试着读一段经文吧。';
 
   @override
-  String get dailySessionDone => '今天完成了，明天见！';
+  String sessionSummary(int count) {
+    return '已练习的词数：$count';
+  }
+
+  @override
+  String get dailySessionStart => '今天的 5 分钟';
 
   @override
   String streakDays(int count) {
@@ -1225,10 +1246,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contentSourceNote => '以英文显示；暂无译文。';
 
   @override
-  String get recitationVoiceHebrewGap =>
-      '希伯来语使用您设备的语音朗读功能。Aleph 尚未完成对内置希伯来语语音的验证。';
-
-  @override
   String get contentLoadError => '无法加载此内容。请重试。';
 
   @override
@@ -1335,7 +1352,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get firstStepsLettersTitle => '三个字母';
 
   @override
-  String get firstStepsLettersDesc => '这三个字母就够读一个真实的词。点击字母可以听发音。';
+  String get firstStepsLettersDesc => '点按扬声器，听以这个字母开头的单词。';
 
   @override
   String get firstStepsWordTitle => '一个词';

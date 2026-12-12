@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:original_bible/shared/constants/app_identity.dart';
+
 import '../../l10n/generated/app_localizations.dart';
 import '../../features/settings/settings_provider.dart';
 import '../../providers/translations_provider.dart';
 import '../../shared/utils/hebrew_display.dart';
 import '../../shared/utils/reading_tradition.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../explain/explain_provider.dart';
@@ -13,6 +15,10 @@ import '../../core/review_reminder.dart';
 import '../../core/support_service.dart';
 import '../../core/usage_events.dart';
 import 'support_sheet.dart';
+import '../audio/recitation_provider.dart';
+import '../audio/recitation_text.dart';
+import '../audio/recitation_service.dart';
+import '../audio/widgets/recitation_bar.dart';
 
 const _interfaceLanguages = <String, String>{
   'en': 'English',
@@ -24,6 +30,74 @@ const _interfaceLanguages = <String, String>{
   'zh': '中文（简体）',
   'ko': '한국어',
 };
+
+final _voiceChoices = FutureProvider.autoDispose
+    .family<List<DeviceVoice>, String>((ref, language) async {
+      final service = ref.watch(recitationServiceProvider);
+      await ref.watch(recitationProvider.notifier).restorePreferences();
+      return service.installedVoices(language);
+    });
+
+class _VoiceChoice extends ConsumerWidget {
+  const _VoiceChoice({required this.hebrew});
+
+  final bool hebrew;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final language = voiceLanguageFor(isHebrew: hebrew);
+    final voices =
+        ref.watch(_voiceChoices(language)).value ?? const <DeviceVoice>[];
+    final service = ref.watch(recitationServiceProvider);
+    final selected = voices
+        .where((v) => v.id == service.selectedVoice(language))
+        .firstOrNull;
+    final label = hebrew ? l10n.hebrewLabel : l10n.greekLabel;
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.titleSmall),
+              if (voices.isNotEmpty)
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: selected?.id ?? '',
+                  items: [
+                    DropdownMenuItem(value: '', child: Text(l10n.autoVoice)),
+                    for (final (index, voice) in voices.indexed)
+                      DropdownMenuItem(
+                        value: voice.id,
+                        child: Text(
+                          RegExp(r'-(?:local|language)$').hasMatch(voice.name)
+                              ? '$label ${index + 1}'
+                              : voice.name,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (id) async {
+                    if (id == null) return;
+                    await ref.read(recitationProvider.notifier).stop();
+                    await service.selectVoice(
+                      language,
+                      voices.where((v) => v.id == id).firstOrNull,
+                    );
+                    if (context.mounted) {
+                      ref.invalidate(_voiceChoices(language));
+                    }
+                  },
+                ),
+            ],
+          ),
+        ),
+        SpeakWordButton(text: hebrew ? 'שָׁלוֹם' : 'ἀγάπη', isHebrew: hebrew),
+      ],
+    );
+  }
+}
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -205,28 +279,28 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 Text(l10n.recitationVoiceDesc),
                 const SizedBox(height: 6),
-                // The honest reason Hebrew still uses the device voice: stated
-                // in the app, not hidden behind a silent fallback.
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Wrap(
+                  spacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 14,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        l10n.recitationVoiceHebrewGap,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                    DropdownButton<double>(
+                      value: ref.watch(
+                        recitationProvider.select((s) => s.rate),
                       ),
+                      items: [
+                        for (final rate in kRecitationRates)
+                          DropdownMenuItem(value: rate, child: Text('$rate×')),
+                      ],
+                      onChanged: (rate) {
+                        if (rate != null) {
+                          ref.read(recitationProvider.notifier).setRate(rate);
+                        }
+                      },
                     ),
                   ],
                 ),
+                for (final hebrew in [true, false])
+                  _VoiceChoice(hebrew: hebrew),
               ],
             ),
             isThreeLine: true,

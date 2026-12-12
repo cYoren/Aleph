@@ -572,7 +572,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get practiceAgain => 'Nochmal üben';
+  String get undoKnown => 'Rückgängig';
+
+  @override
+  String get practiceAgain => 'Erneut üben';
 
   @override
   String get doneButton => 'Fertig';
@@ -636,11 +639,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gliedert den hebräischen Text an den masoretischen Akzenten, sodass ein Vers in Sinneinheiten statt Wort für Wort gelesen wird.';
 
   @override
+  String get autoVoice => 'Automatisch';
+
+  @override
   String get recitationVoiceTitle => 'Stimme für das Vorlesen';
 
   @override
   String get recitationVoiceDesc =>
-      'Die Kapitel werden von Stimmen vorgelesen, die in die App integriert sind – ohne Download und ohne Internet: modernes Griechisch für das Neue Testament. Hebräisch wird von der Stimme deines Geräts gelesen, denn es gibt noch keine hebräische Stimme, die wir mitliefern dürfen. Das sind lebendige Lesetraditionen, keine rekonstruierte antike Aussprache.';
+      'Wähle das Tempo und höre dir ein Wort an. Dein Gerät liest einzelne Wörter und hebräische Kapitel vor. Für griechische Kapitel gibt es auch eine integrierte Stimme. Beide Sprachen verwenden die moderne Aussprache.';
 
   @override
   String get voiceMissing =>
@@ -901,18 +907,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pathWordsToGoal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Wörter bis 80 % des Buches',
-      one: '1 Wort bis 80 % des Buches',
-    );
-    return '$_temp0';
+    return 'Fehlende Wörter bis zu 80 % des Wortschatzes: $count';
   }
 
   @override
   String pathCoverage(int percent, String book) {
-    return 'Du kannst $percent% von $book lesen';
+    return 'Du kennst $percent % des Wortschatzes in $book';
   }
 
   @override
@@ -921,8 +921,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get readTab => 'Lesen';
+
+  @override
+  String get learnTab => 'Lernen';
+
+  @override
+  String get guidedReading => 'Geführtes Lesen';
+
+  @override
+  String get guidedReadingHint =>
+      'Lies einen Vers im Original und blende dann die Übersetzung ein.';
+
+  @override
+  String get revealTranslation => 'Übersetzung anzeigen';
+
+  @override
   String get pathGoalReached =>
-      'Du kannst den Großteil dieses Buches lesen. Schlag es auf!';
+      'Die Wörter, die du kennst oder gerade lernst, decken 80 % des Wortschatzes ab. Lies einen Abschnitt.';
 
   @override
   String get pathLearnNext => 'Die nächsten Wörter lernen';
@@ -954,10 +970,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du hast jedes Wort dieses Buches angefangen. Bleib beim Wiederholen!';
 
   @override
-  String get dailySessionStart => 'Deine 5 Minuten heute';
+  String get noReviews => 'Keine Wiederholungen fällig. Lies einen Abschnitt.';
 
   @override
-  String get dailySessionDone => 'Fertig für heute. Bis morgen!';
+  String sessionSummary(int count) {
+    return 'Geübte Wörter: $count';
+  }
+
+  @override
+  String get dailySessionStart => 'Deine 5 Minuten heute';
 
   @override
   String streakDays(int count) {
@@ -1277,10 +1298,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf Englisch angezeigt; noch keine Übersetzung verfügbar.';
 
   @override
-  String get recitationVoiceHebrewGap =>
-      'Hebräisch nutzt die Sprachstimme deines Geräts. Eine integrierte hebräische Stimme wurde für Aleph noch nicht validiert.';
-
-  @override
   String get contentLoadError =>
       'Dieser Inhalt konnte nicht geladen werden. Versuche es erneut.';
 
@@ -1394,7 +1411,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get firstStepsLettersDesc =>
-      'Diese drei reichen für ein echtes Wort. Tippe einen Buchstaben an, um ihn zu hören.';
+      'Tippe auf den Lautsprecher, um ein Wort mit diesem Anfangsbuchstaben zu hören.';
 
   @override
   String get firstStepsWordTitle => 'Ein Wort';
