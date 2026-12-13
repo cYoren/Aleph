@@ -46,6 +46,14 @@ const String kHebrewVoiceLanguage = 'he-IL';
 /// BCP-47 tag for the voice that reads Greek.
 const String kGreekVoiceLanguage = 'el-GR';
 
+/// Fixed public examples for voice comparison. Never sample the reader's
+/// current passage or send study history to the speech engine.
+String sampleWord({required bool isHebrew}) => isHebrew ? 'שָׁלוֹם' : 'ἀγάπη';
+
+String sampleVerse({required bool isHebrew}) => isHebrew
+    ? 'בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃'
+    : 'Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.';
+
 /// Voice language for a testament.
 String voiceLanguageFor({required bool isHebrew}) =>
     isHebrew ? kHebrewVoiceLanguage : kGreekVoiceLanguage;

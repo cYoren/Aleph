@@ -151,6 +151,54 @@ class RecitationNotifier extends StateNotifier<RecitationState> {
   /// Bumped on every stop or restart so an utterance finishing late cannot
   /// advance a run that has already been cancelled.
   int _generation = 0;
+  Object? _sampleOwner;
+
+  /// Play one sample through the real word or chapter route without starting
+  /// a chapter, changing the reading position or publishing verse highlights.
+  Future<VoiceAvailability?> preview(
+    Object owner, {
+    required bool isHebrew,
+    required bool verse,
+  }) async {
+    final stopping = stop();
+    final generation = _generation;
+    _sampleOwner = owner;
+    bool current() => mounted && _generation == generation;
+    try {
+      await stopping;
+      await _restoring;
+      if (!current()) return null;
+      final language = voiceLanguageFor(isHebrew: isHebrew);
+      final availability = verse
+          ? await _service.availabilityFor(language)
+          : await _service.hasDeviceVoice(language)
+          ? VoiceAvailability.ready
+          : VoiceAvailability.voiceMissing;
+      if (!current()) return null;
+      if (availability != VoiceAvailability.ready) return availability;
+      await _service.configure(
+        languageCode: language,
+        rate: state.rate,
+        preferDevice: !verse,
+      );
+      if (!current()) return null;
+      final text = verse
+          ? sampleVerse(isHebrew: isHebrew)
+          : sampleWord(isHebrew: isHebrew);
+      final ok = await _service.speak(
+        prepareForSpeech(text, isHebrew: isHebrew),
+      );
+      return !current() || ok ? null : VoiceAvailability.unsupported;
+    } catch (_) {
+      return current() ? VoiceAvailability.unsupported : null;
+    } finally {
+      if (current()) _sampleOwner = null;
+    }
+  }
+
+  Future<void> stopPreview(Object owner) async {
+    if (mounted && identical(_sampleOwner, owner)) await stop();
+  }
 
   /// Reads [verses] aloud in order, from [startVerse] onwards.
   Future<void> startChapter({
@@ -247,6 +295,7 @@ class RecitationNotifier extends StateNotifier<RecitationState> {
   }
 
   Future<void> stop() async {
+    _sampleOwner = null;
     final generation = ++_generation;
     await _service.stop();
     if (!mounted || generation != _generation) return;

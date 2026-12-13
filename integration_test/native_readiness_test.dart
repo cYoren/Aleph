@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:original_bible/features/home/home_screen.dart';
 import 'package:original_bible/data/database/daos/bible_dao.dart';
 import 'package:original_bible/features/audio/embedded_tts_engine.dart';
 import 'package:original_bible/features/audio/embedded_voices.dart';
+import 'package:original_bible/features/audio/recitation_text.dart';
 import 'package:original_bible/features/audio/embedded_player.dart';
 import 'package:original_bible/shared/widgets/tappable_word.dart';
 import 'package:original_bible/shared/widgets/definition_sheet.dart';
@@ -53,12 +55,18 @@ void main() {
     await shot('04-tradition');
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
+    if (find.text('Your first verse').evaluate().isNotEmpty &&
+        find.text('Skip').evaluate().isNotEmpty) {
+      await shot('04-lesson');
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+    }
     expect(find.byType(ReadingScreen), findsOneWidget);
     await shot('05-reader');
     final dao = BibleDAO();
     expect(await dao.getSyntaxTreesForVerse('GEN', 1, 1), isNotNull);
     expect(await dao.search('beginning', translationId: 'KJV'), isNotEmpty);
-    for (final route in ['/', '/bookmarks', '/search', '/settings']) {
+    for (final route in ['/', '/learn', '/bookmarks', '/search', '/settings']) {
       router.go(route);
       await tester.pumpAndSettle();
       await shot(route == '/' ? '06-home' : '07-${route.substring(1)}');
@@ -83,7 +91,9 @@ void main() {
     final player = EmbeddedPlayer(player: nativePlayer);
     try {
       expect(await engine.prepare(kEmbeddedGreekVoice), isTrue);
-      final audio = await engine.synthesize('λόγος');
+      final audio = await engine.synthesize(
+        prepareForSpeech(sampleVerse(isHebrew: false), isHebrew: false),
+      );
       expect(audio, isNotNull);
       expect(audio!.sampleRate, 16000);
       expect(audio.samples.any((sample) => sample.abs() > 0.01), isTrue);

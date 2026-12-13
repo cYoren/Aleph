@@ -35,7 +35,7 @@ import 'wav_encoder.dart';
 /// 3: the phonemizer data is trimmed to the languages the voice speaks
 /// (`scripts/fetch_embedded_voices.py`), so an installed copy holding the
 /// full eSpeak NG data set is replaced.
-const int kBundledVoiceVersion = 3;
+const int kBundledVoiceVersion = 4;
 
 /// Synthesized audio: mono PCM plus its sample rate.
 class EmbeddedSynthesis {
@@ -47,8 +47,16 @@ class EmbeddedSynthesis {
   double get durationSeconds =>
       sampleRate == 0 ? 0 : samples.length / sampleRate;
 
-  /// Encodes as a 16-bit mono PCM WAV, the format the player takes.
-  Uint8List toWav() => encodeWav16(samples, sampleRate);
+  /// The bundled Greek voice measured ~10 dB below device speech on John 1:1.
+  /// Use a fixed boost across verses, limited by each verse's loudest peak.
+  Uint8List toWav() {
+    var peak = 0.0;
+    for (final sample in samples) {
+      if (sample.abs() > peak) peak = sample.abs();
+    }
+    final gain = peak <= 0.3 ? 3.0 : 0.9 / peak;
+    return encodeWav16(samples, sampleRate, gain: gain);
+  }
 }
 
 /// Loads a bundled voice and synthesizes with it off the UI thread.

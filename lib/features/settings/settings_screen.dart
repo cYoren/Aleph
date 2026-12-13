@@ -18,7 +18,8 @@ import 'support_sheet.dart';
 import '../audio/recitation_provider.dart';
 import '../audio/recitation_text.dart';
 import '../audio/recitation_service.dart';
-import '../audio/widgets/recitation_bar.dart';
+import '../audio/voice_setup.dart';
+import '../../providers/book_names_provider.dart';
 
 const _interfaceLanguages = <String, String>{
   'en': 'English',
@@ -38,13 +39,73 @@ final _voiceChoices = FutureProvider.autoDispose
       return service.installedVoices(language);
     });
 
-class _VoiceChoice extends ConsumerWidget {
+class _VoiceChoice extends ConsumerStatefulWidget {
   const _VoiceChoice({required this.hebrew});
 
   final bool hebrew;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_VoiceChoice> createState() => _VoiceChoiceState();
+}
+
+class _VoiceChoiceState extends ConsumerState<_VoiceChoice> {
+  bool? _playingVerse;
+  late final RecitationNotifier _player = ref.read(recitationProvider.notifier);
+  late final AppLifecycleListener _lifecycle;
+  bool get hebrew => widget.hebrew;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted) {
+          ref.invalidate(_voiceChoices(voiceLanguageFor(isHebrew: hebrew)));
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    if (_playingVerse != null) _player.stopPreview(this);
+    super.dispose();
+  }
+
+  Future<void> _preview(bool verse) async {
+    if (_playingVerse == verse) {
+      await _player.stopPreview(this);
+      return;
+    }
+    setState(() => _playingVerse = verse);
+    final failure = await _player.preview(this, isHebrew: hebrew, verse: verse);
+    if (!mounted || _playingVerse != verse) return;
+    setState(() => _playingVerse = null);
+    if (failure == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final missing = failure == VoiceAvailability.voiceMissing;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          missing
+              ? l10n.voiceMissingFor(
+                  hebrew ? l10n.hebrewLabel : l10n.greekLabel,
+                )
+              : l10n.recitationFailed,
+        ),
+        action: missing && canInstallVoices
+            ? SnackBarAction(
+                label: l10n.voiceInstall,
+                onPressed: openVoiceDownload,
+              )
+            : null,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final language = voiceLanguageFor(isHebrew: hebrew);
     final voices =
@@ -54,46 +115,71 @@ class _VoiceChoice extends ConsumerWidget {
         .where((v) => v.id == service.selectedVoice(language))
         .firstOrNull;
     final label = hebrew ? l10n.hebrewLabel : l10n.greekLabel;
-    return Row(
+    final book = ref.watch(bookNamesProvider).nameFor(hebrew ? 'GEN' : 'JHN');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: Theme.of(context).textTheme.titleSmall),
-              if (voices.isNotEmpty)
-                DropdownButton<String>(
-                  isExpanded: true,
-                  value: selected?.id ?? '',
-                  items: [
-                    DropdownMenuItem(value: '', child: Text(l10n.autoVoice)),
-                    for (final (index, voice) in voices.indexed)
-                      DropdownMenuItem(
-                        value: voice.id,
-                        child: Text(
-                          RegExp(r'-(?:local|language)$').hasMatch(voice.name)
-                              ? '$label ${index + 1}'
-                              : voice.name,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (id) async {
-                    if (id == null) return;
-                    await ref.read(recitationProvider.notifier).stop();
-                    await service.selectVoice(
-                      language,
-                      voices.where((v) => v.id == id).firstOrNull,
-                    );
-                    if (context.mounted) {
-                      ref.invalidate(_voiceChoices(language));
-                    }
-                  },
+        const SizedBox(height: 12),
+        Text(label, style: Theme.of(context).textTheme.titleSmall),
+        if (voices.isNotEmpty)
+          DropdownButton<String>(
+            isExpanded: true,
+            value: selected?.id ?? '',
+            items: [
+              DropdownMenuItem(value: '', child: Text(l10n.autoVoice)),
+              for (final (index, voice) in voices.indexed)
+                DropdownMenuItem(
+                  value: voice.id,
+                  child: Text(
+                    RegExp(r'-(?:local|language)$').hasMatch(voice.name)
+                        ? '$label ${index + 1}'
+                        : voice.name,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
             ],
+            onChanged: (id) async {
+              if (id == null) return;
+              await ref.read(recitationProvider.notifier).stop();
+              await service.selectVoice(
+                language,
+                voices.where((v) => v.id == id).firstOrNull,
+              );
+              if (context.mounted) {
+                ref.invalidate(_voiceChoices(language));
+              }
+            },
           ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final verse in [false, true])
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
+                icon: Icon(
+                  _playingVerse == verse
+                      ? Icons.stop_rounded
+                      : Icons.play_arrow_rounded,
+                ),
+                label: Text(
+                  _playingVerse == verse
+                      ? l10n.recitationStop
+                      : verse
+                      ? '$book 1:1'
+                      : sampleWord(isHebrew: hebrew),
+                  style: verse || _playingVerse == verse
+                      ? null
+                      : TextStyle(
+                          fontSize: 20,
+                          fontFamily: hebrew ? 'EzraSIL' : 'Gentium',
+                        ),
+                ),
+                onPressed: () => _preview(verse),
+              ),
+          ],
         ),
-        SpeakWordButton(text: hebrew ? 'שָׁלוֹם' : 'ἀγάπη', isHebrew: hebrew),
       ],
     );
   }

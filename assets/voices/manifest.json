@@ -12,7 +12,7 @@
       "files": {
         "el_GR-rapunzelina-low.onnx": "7824cd5c9912e8aab9fce653f7af9d609c4e2e1d6e4c81d823699afa6d1b1537",
         "tokens.txt": "42d1a69ed2b91a51928a711aa228ed9f3dc021c6d359a3e9c4f37eb1d20f80bd",
-        "lexicon.txt": "b8fe372eaf2e56bf080075f751c3b1ce723c8faf0aef5fca3a255592ab299f4c"
+        "lexicon.txt": "8533f3a33a3ea8fb35f30dbb5d41a70475caee1af71a9c8af778e9dd46464a9f"
       },
       "license": "MIT weights / CC0 training data / generated IPA output",
       "pronunciation_entries": 28475

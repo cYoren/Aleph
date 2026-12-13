@@ -40,6 +40,12 @@ def vocabulary(db: sqlite3.Connection) -> set[str]:
     return words
 
 
+# In running text these are words, not alphabet exercises. In isolation
+# eSpeak spells out e.g. ο as όμικρον and ή as ήτα τόνος.
+VOWELS = {c: sound for letters, sound in [('Άά', 'a'), ('ΗηΉή', 'i'),
+                                          ('ΟοΌόΏώ', 'o')] for c in letters}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db', type=pathlib.Path, default=ROOT / 'assets' / 'bible.db')
@@ -55,7 +61,11 @@ def main() -> int:
         content = args.output.read_bytes()
         if hashlib.sha256(content).hexdigest() != metadata['sha256']:
             raise ValueError('Pronunciation table hash mismatch')
-        keys = [line.split(' || ', 1)[0] for line in content.decode().splitlines()]
+        entries = [line.split(' || ', 1) for line in content.decode().splitlines()]
+        keys = [key for key, _ in entries]
+        for key, pronunciation in entries:
+            if key in VOWELS and pronunciation != VOWELS[key]:
+                raise ValueError(f'{key}: expected vowel sound, not a letter name')
         if len(keys) != len(set(keys)) or not words.issubset(keys):
             raise ValueError(f'Pronunciation table has duplicate or missing words: {len(words - set(keys))} missing')
         print(f'OK: all {len(words)} Greek corpus/token/lemma forms have generated pronunciations')
@@ -85,6 +95,8 @@ def main() -> int:
             value = engine.espeak_TextToPhonemes(ctypes.byref(pointer), 1, 2)
             if value:
                 chunks.extend(c for c in value.decode() if not c.isspace())
+        if word in VOWELS:
+            chunks = [VOWELS[word]]
         if not chunks or set(chunks) - tokens:
             raise ValueError(f'{word}: unsupported phonemes: {set(chunks) - tokens}')
         lines.append(word + ' || ' + ' '.join(chunks))
