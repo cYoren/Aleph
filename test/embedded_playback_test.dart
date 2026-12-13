@@ -69,6 +69,14 @@ class _PreparingService extends RecitationService {
   final available = Completer<VoiceAvailability>();
   int configurations = 0;
   int utterances = 0;
+  final deviceRoutes = <bool>[];
+  final samples = <String>[];
+  @override
+  Future<bool> hasDeviceVoice(String code) async {
+    if (!preparing.isCompleted) preparing.complete();
+    return await available.future == VoiceAvailability.ready;
+  }
+
   @override
   Future<VoiceAvailability> availabilityFor(String code) {
     if (!preparing.isCompleted) preparing.complete();
@@ -82,11 +90,13 @@ class _PreparingService extends RecitationService {
     bool preferDevice = false,
   }) async {
     configurations++;
+    deviceRoutes.add(preferDevice);
   }
 
   @override
   Future<bool> speak(String text) async {
     utterances++;
+    samples.add(text);
     return true;
   }
 }
@@ -104,6 +114,15 @@ void main() {
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
+  });
+
+  test('bundled narration lifts quiet speech and leaves peak headroom', () {
+    int firstSample(double peak) => EmbeddedSynthesis(
+      Float32List.fromList([0.1, -peak]),
+      16000,
+    ).toWav().buffer.asByteData().getInt16(44, Endian.little);
+    expect(firstSample(0.2), closeTo(9830, 1));
+    expect(firstSample(1), closeTo(2949, 1));
   });
 
   test('concurrent voice preparations share a single asset copy', () async {
@@ -196,6 +215,42 @@ void main() {
       notifier.dispose();
     },
   );
+
+  test(
+    'Greek previews use device words and chapter narration without highlights',
+    () async {
+      final service = _PreparingService()
+        ..available.complete(VoiceAvailability.ready);
+      final notifier = RecitationNotifier(service);
+      addTearDown(notifier.dispose);
+      final owner = Object();
+      for (final verse in [false, true]) {
+        expect(
+          await notifier.preview(owner, isHebrew: false, verse: verse),
+          isNull,
+        );
+      }
+      expect(service.deviceRoutes, [true, false]);
+      expect(service.samples.first, 'αγάπη');
+      expect(service.samples.last, contains('λόγος'));
+      expect(notifier.state.currentVerseNumber, isNull);
+      expect(notifier.state.status, RecitationStatus.idle);
+    },
+  );
+
+  test('closing one language cannot cancel the next sample', () async {
+    final service = _PreparingService();
+    final notifier = RecitationNotifier(service);
+    addTearDown(notifier.dispose);
+    final first = Object();
+    final a = notifier.preview(first, isHebrew: false, verse: true);
+    await service.preparing.future;
+    final b = notifier.preview(Object(), isHebrew: true, verse: true);
+    await notifier.stopPreview(first);
+    service.available.complete(VoiceAvailability.ready);
+    await Future.wait([a, b]);
+    expect(service.samples.single, contains('א'));
+  });
 
   test('stopping a word during preparation prevents late speech', () async {
     final service = _PreparingService();

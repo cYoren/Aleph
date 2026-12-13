@@ -28,14 +28,38 @@ void main() {
   final now = DateTime(2026, 11, 13, 9);
 
   group('markKnown', () {
+    test(
+      'undo restores exact history and never rolls back a later review',
+      () async {
+        final dao = SrsDao();
+        final first = await dao.markKnown('H8010', now: now);
+        expect(await dao.undoKnown(first, null), isTrue);
+        expect(await dao.getProgress('H8010'), isNull);
+        await dao.recordReview('H8010', isCorrect: false);
+        final before = await dao.getProgress('H8010');
+        final marked = await dao.markKnown('H8010', now: now);
+        expect(await dao.undoKnown(marked, before), isTrue);
+        expect((await dao.getProgress('H8010'))!.toMap(), before!.toMap());
+        final again = await dao.markKnown('H8010', now: now);
+        await dao.recordReview('H8010', isCorrect: true);
+        expect(await dao.undoKnown(again, before), isFalse);
+      },
+    );
+
+    test('practice again returns a known word to the due queue', () async {
+      final dao = SrsDao();
+      await dao.markKnown('G8011');
+      await dao.practiceAgain('G8011');
+      final row = (await dao.getProgress('G8011'))!;
+      expect(row.nextReviewAt.isAfter(DateTime.now()), isFalse);
+      expect(row.masteryScore, lessThan(kReaderModeMasterySuppression));
+      expect(row.fsrsFloorPending, isFalse);
+    });
     test('a new word lands above the reader-mode suppression bar', () async {
       final dao = SrsDao();
       final progress = await dao.markKnown('H9001', now: now);
 
-      expect(
-        progress.masteryScore,
-        greaterThan(kReaderModeMasterySuppression),
-      );
+      expect(progress.masteryScore, greaterThan(kReaderModeMasterySuppression));
       expect(progress.repetitions, greaterThanOrEqualTo(1));
       expect(progress.intervalDays, 180);
       expect(progress.nextReviewAt.isAfter(now), isTrue);
@@ -115,10 +139,7 @@ void main() {
 
       final marked = await dao.markKnown('H9003', now: now);
 
-      expect(
-        marked.masteryScore,
-        greaterThan(kReaderModeMasterySuppression),
-      );
+      expect(marked.masteryScore, greaterThan(kReaderModeMasterySuppression));
       expect(marked.exposureCount, 3);
     });
   });

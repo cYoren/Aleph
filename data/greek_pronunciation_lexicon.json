@@ -3,7 +3,7 @@
   "espeak_version": "1.52.0",
   "voice": "el",
   "words": 28475,
-  "sha256": "b8fe372eaf2e56bf080075f751c3b1ce723c8faf0aef5fca3a255592ab299f4c",
+  "sha256": "8533f3a33a3ea8fb35f30dbb5d41a70475caee1af71a9c8af778e9dd46464a9f",
   "source": "Bundled Greek New Testament text, token forms and lexicon lemmas",
   "note": "Generated IPA output only; no eSpeak source code or dictionary data is distributed."
 }

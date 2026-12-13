@@ -1067,6 +1067,12 @@ abstract class AppLocalizations {
   /// **'You got {score} of {total}'**
   String quizScore(int score, int total);
 
+  /// No description provided for @undoKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoKnown;
+
   /// No description provided for @practiceAgain.
   ///
   /// In en, this message translates to:
@@ -1187,6 +1193,12 @@ abstract class AppLocalizations {
   /// **'Space the Hebrew at the Masoretic accents, so a verse reads in sense units instead of word by word.'**
   String get phraseSpacingDesc;
 
+  /// No description provided for @autoVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get autoVoice;
+
   /// No description provided for @recitationVoiceTitle.
   ///
   /// In en, this message translates to:
@@ -1196,7 +1208,7 @@ abstract class AppLocalizations {
   /// No description provided for @recitationVoiceDesc.
   ///
   /// In en, this message translates to:
-  /// **'Chapters are read by voices built into the app — no download and no internet needed: Modern Greek for the New Testament. Hebrew is read by your device\'s own voice, because no Hebrew voice we are allowed to bundle exists yet. These are living reading traditions, not reconstructed ancient pronunciation.'**
+  /// **'Choose a speed and try a word. Your device reads individual words and Hebrew chapters. Greek chapters can use the built-in voice. Both languages use modern pronunciation.'**
   String get recitationVoiceDesc;
 
   /// No description provided for @voiceMissing.
@@ -1622,13 +1634,13 @@ abstract class AppLocalizations {
   /// No description provided for @pathWordsToGoal.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 word to read 80% of it} other{{count} words to read 80% of it}}'**
+  /// **'Words left to reach 80% vocabulary coverage: {count}'**
   String pathWordsToGoal(int count);
 
   /// No description provided for @pathCoverage.
   ///
   /// In en, this message translates to:
-  /// **'You can read {percent}% of {book}'**
+  /// **'You know {percent}% of the vocabulary in {book}'**
   String pathCoverage(int percent, String book);
 
   /// No description provided for @pathLearning.
@@ -1637,10 +1649,40 @@ abstract class AppLocalizations {
   /// **'{percent}% counting the words you are learning'**
   String pathLearning(int percent);
 
+  /// No description provided for @readTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get readTab;
+
+  /// No description provided for @learnTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get learnTab;
+
+  /// No description provided for @guidedReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided reading'**
+  String get guidedReading;
+
+  /// No description provided for @guidedReadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a verse in the original, then reveal the translation.'**
+  String get guidedReadingHint;
+
+  /// No description provided for @revealTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show translation'**
+  String get revealTranslation;
+
   /// No description provided for @pathGoalReached.
   ///
   /// In en, this message translates to:
-  /// **'You can read most of this book. Open it and enjoy!'**
+  /// **'Words you know or are learning cover 80% of the vocabulary. Try a passage.'**
   String get pathGoalReached;
 
   /// No description provided for @pathLearnNext.
@@ -1691,17 +1733,23 @@ abstract class AppLocalizations {
   /// **'You have started every word in this book. Keep reviewing!'**
   String get pathAllLearned;
 
+  /// No description provided for @noReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No words due. Try reading a passage.'**
+  String get noReviews;
+
+  /// No description provided for @sessionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Words practiced: {count}'**
+  String sessionSummary(int count);
+
   /// No description provided for @dailySessionStart.
   ///
   /// In en, this message translates to:
   /// **'Today\'s 5 minutes'**
   String get dailySessionStart;
-
-  /// No description provided for @dailySessionDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done for today. See you tomorrow!'**
-  String get dailySessionDone;
 
   /// No description provided for @streakDays.
   ///
@@ -2291,12 +2339,6 @@ abstract class AppLocalizations {
   /// **'Shown in English; no translation is available yet.'**
   String get contentSourceNote;
 
-  /// No description provided for @recitationVoiceHebrewGap.
-  ///
-  /// In en, this message translates to:
-  /// **'Hebrew uses your device\'s speech voice. A bundled Hebrew voice has not yet been validated for Aleph.'**
-  String get recitationVoiceHebrewGap;
-
   /// No description provided for @contentLoadError.
   ///
   /// In en, this message translates to:
@@ -2504,7 +2546,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstStepsLettersDesc.
   ///
   /// In en, this message translates to:
-  /// **'These three are enough to read a real word. Tap a letter to hear it.'**
+  /// **'Tap a speaker to hear a word that starts with each letter.'**
   String get firstStepsLettersDesc;
 
   /// No description provided for @firstStepsWordTitle.

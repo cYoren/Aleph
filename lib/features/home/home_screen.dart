@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../paths/book_path_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../settings/settings_provider.dart';
@@ -135,11 +136,7 @@ final verseOfDayProvider = FutureProvider<VerseOfDayData?>((ref) async {
 
 /// The opening page.
 ///
-/// Deliberately short. It carries only what is *not* one tap away in the
-/// navigation bar: where you left off, today's verse, and the three study
-/// tools that have no bar destination of their own. The app's own name, a
-/// settings shortcut, and duplicate Books/Search buttons were removed — a home
-/// screen that mostly links to the bar directly beneath it is furniture.
+/// Resume a passage or a study path before exploring today's verse.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -162,11 +159,29 @@ class HomeScreen extends ConsumerWidget {
           children: [
             // Before the reader has read one verse, the first thing on this
             // page is the way in, not a library they cannot read yet.
-            if (!firstRun.isComplete)
-              _buildFirstStepsCard(context, colorScheme, l10n)
-            else
-              _buildContinueReadingCard(context, ref, colorScheme, l10n),
-            const SizedBox(height: 32),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: firstRun.showLesson
+                      ? _buildFirstStepsCard(context, colorScheme, l10n)
+                      : _buildContinueReadingCard(
+                          context,
+                          ref,
+                          colorScheme,
+                          l10n,
+                        ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.settings_outlined),
+                  tooltip: l10n.settings,
+                  onPressed: () => context.push('/settings'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const PathHomeCard(),
+            const SizedBox(height: 24),
             _buildVerseOfDayCard(context, ref, colorScheme, l10n),
             const SizedBox(height: 32),
             _buildStudyRow(context, colorScheme, l10n),
@@ -259,10 +274,9 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$bookName ${settings.lastReadChapter}',
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
+                  '$bookName ${settings.lastReadChapter}:${settings.lastReadVerse}',
+                  style: Theme.of(context).textTheme.displaySmall
+                      ?.copyWith(color: colorScheme.onSurface),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
@@ -402,10 +416,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  /// The three study tools that have no destination in the navigation bar.
-  ///
-  /// Books, Search and Settings used to sit here too; they are one tap away in
-  /// the bar directly below, so repeating them only added weight.
+  /// Shortcuts for readers exploring the original languages.
   Widget _buildStudyRow(
     BuildContext context,
     ColorScheme colorScheme,
@@ -416,8 +427,6 @@ class HomeScreen extends ConsumerWidget {
       children: [
         Text(l10n.quickAccess, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 14),
-        const PathHomeCard(),
-        const SizedBox(height: 10),
         // The order is the learning path: the letters, then the words, then
         // what those words let you read. Memorization used to sit here too and
         // no longer does — it asks you to recall a passage in a script you may

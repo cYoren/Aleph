@@ -1,4 +1,5 @@
 import '../../shared/widgets/empty_state.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -186,7 +187,7 @@ class _OccurrenceTile extends ConsumerWidget {
       onTap: () {
         ref
             .read(readingProvider.notifier)
-            .loadChapter(verse.bookId, verse.chapter);
+            .loadChapter(verse.bookId, verse.chapter, verse: verse.verseNumber);
         context.go('/reading');
       },
     );

@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers/database_provider.dart';
 import '../../providers/books_provider.dart';
@@ -72,16 +74,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   void _navigateToVerse(Verse verse) {
-    // Parse verse.id (e.g., "GEN.1.5") to get book and chapter
-    final parts = verse.id.split('.');
-    if (parts.length >= 2) {
-      final bookId = parts[0];
-      final chapter = int.tryParse(parts[1]) ?? 1;
-
-      // Navigate to reading view
-      ref.read(readingProvider.notifier).loadChapter(bookId, chapter);
-      context.go('/reading');
-    }
+    ref
+        .read(readingProvider.notifier)
+        .loadChapter(verse.bookId, verse.chapter, verse: verse.verseNumber);
+    context.go('/reading');
   }
 
   @override
@@ -147,9 +143,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       Text(
                         l10n.searchEmptyTitle,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: colorScheme.onSurface,
-                        ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(color: colorScheme.onSurface),
                       ),
                       const SizedBox(height: 10),
                       Text(

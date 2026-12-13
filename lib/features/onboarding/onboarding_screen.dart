@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../shared/utils/reading_tradition.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../l10n/generated/app_localizations.dart';
 import '../explain/explain_provider.dart';
 import '../../providers/word_provider.dart';
@@ -81,7 +84,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // Straight into the on-ramp: a reader who has never seen these letters has
     // nothing to do in a reader full of books and decks yet.
     final firstRun = ref.read(firstRunProvider);
-    context.go(firstRun.isComplete ? '/' : '/start');
+    context.go(firstRun.showLesson ? '/start' : '/');
   }
 
   @override
@@ -239,9 +242,8 @@ class _OnboardingPage extends ConsumerWidget {
                   // Title
                   Text(
                     data.title,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                     textAlign: TextAlign.center,
                   ),
 

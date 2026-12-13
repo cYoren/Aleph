@@ -1,4 +1,4 @@
-Ά || ˌ a l f a t ˈ o n o s
+Ά || a
 Άβελ || ˈ a v e l
 Άγαβος || ˈ a ɣ a v ˌ o s
 Άγγελος || ˈ a ŋ ɡ e l ˌ o s
@@ -107,7 +107,7 @@
 Έχοντες || ˈ e x o d ˌ e s
 Έχουσι || ˈ e x u s ˌ i
 Έως || ˈ e o s
-Ή || ˌ i t a t ˈ o n o s
+Ή || i
 Ήγαγεν || ˈ i ɣ a j ˌ e n
 Ήγγιζεν || ˈ i ŋ ɡ i z ˌ e n
 Ήγγικεν || ˈ i ŋ ɡ i c ˌ e n
@@ -131,7 +131,7 @@
 Ίλεώς || ˈ i l e ˈ o s
 Ίνα || ˈ i n a
 Ίστε || ˈ i s t e
-Ό || ˌ o m i k r o n t ˈ o n o s
+Ό || o
 Όθεν || ˈ o θ e n
 Όλην || ˈ o l i n
 Όλως || ˈ o l o s
@@ -154,7 +154,7 @@
 Ύπαγε || ˈ i p a j ˌ e
 Ύς || ˈ i s
 Ύστερον || ˈ i s t e r ˌ o n
-Ώ || o m ˌ e ɣ a t ˈ o n o s
+Ώ || o
 Ώδε || ˈ o ð e
 Ώμοσεν || ˈ o m o s ˌ e n
 Ώσπερ || ˈ o s p e r
@@ -877,7 +877,7 @@
 Ζώ || z ˈ o
 Ζών || z ˈ o n
 Ζώσαι || z ˈ o s e
-Η || ˈ i t a
+Η || i
 Ηγέρθη || i j ˈ e r θ i
 Ηκολούθει || ˌ i k o l ˈ u θ i
 Ηκούσατε || i k ˈ u s a t ˌ e
@@ -1431,7 +1431,7 @@
 Νύν || n ˈ i n
 Νώε || n ˈ o e
 Ξένων || k s ˈ e n o n
-Ο || ˈ o m i k r ˌ o n
+Ο || o
 Οίδά || ˈ i ð ˈ a
 Οίδα || ˈ i ð a
 Οίδαμεν || ˈ i ð a m ˌ e n
@@ -2098,7 +2098,7 @@
 Ωσαννά || ˌ o s a n ˈ a
 Ωσαύτως || o s ˈ a f t o s
 Ωσηέ || o s j ˈ e
-ά || ˌ a l f a t ˈ o n o s
+ά || a
 άβελ || ˈ a v e l
 άβυσσον || ˈ a v i s s ˌ o n
 άβυσσος || ˈ a v i s s ˌ o s
@@ -3086,7 +3086,7 @@
 έχωσιν || ˈ e x o s ˌ i n
 έως || ˈ e o s
 έωσ || ˈ e o s
-ή || ˌ i t a t ˈ o n o s
+ή || i
 ήγαγεν || ˈ i ɣ a j ˌ e n
 ήγαγον || ˈ i ɣ a ɣ ˌ o n
 ήγγιζεν || ˈ i ŋ ɡ i z ˌ e n
@@ -13828,7 +13828,7 @@
 ζώσι || z ˈ o s i
 ζώσιν || z ˈ o s i n
 ζώων || z ˈ o o n
-η || ˈ i t a
+η || i
 ηγάγετε || i ɣ ˈ a j e t ˌ e
 ηγάπα || i ɣ ˈ a p a
 ηγάπησά || i ɣ ˈ a p i s ˈ a
@@ -19500,7 +19500,7 @@
 ξύλου || k s ˈ i l u
 ξύλω || k s ˈ i l o
 ξύλων || k s ˈ i l o n
-ο || ˈ o m i k r ˌ o n
+ο || o
 οί || ˈ i
 οίά || ˈ i ˈ a
 οία || ˈ i a
@@ -28216,7 +28216,7 @@
 ωφεληθείσα || ˌ o f e l i θ ˈ i s a
 ωφελούμαι || ˌ o f e l ˈ u m e
 ωόν || o ˈ o n
-ό || ˌ o m i k r o n t ˈ o n o s
+ό || o
 όγδοον || ˈ o ɣ ð o ˌ o n
 όγδοος || ˈ o ɣ ð o ˌ o s
 όγδοοσ || ˈ o ɣ ð o ˌ o s
@@ -28438,7 +28438,7 @@
 ύψουσ || ˈ i p s u s
 ύψωμα || ˈ i p s o m ˌ a
 ύψωσεν || ˈ i p s o s ˌ e n
-ώ || o m ˌ e ɣ a t ˈ o n o s
+ώ || o
 ώδέ || ˈ o ð ˈ e
 ώδε || ˈ o ð e
 ώμεν || ˈ o m e n

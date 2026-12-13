@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
+
 import '../../models/srs_progress.dart';
 import '../../../shared/utils/fsrs_scheduler.dart';
 import '../../../shared/utils/reader_mode.dart';
@@ -32,6 +33,56 @@ class SrsDao {
     );
   }
 
+  /// Restore the pre-tap schedule only if no later review has changed it.
+  Future<bool> undoKnown(SrsProgress marked, SrsProgress? before) async {
+    final db = await _dbHelper.database;
+    return db.transaction((txn) async {
+      final rows = await txn.query(
+        'srs_progress',
+        where: 'strongs_id = ?',
+        whereArgs: [marked.strongsId],
+      );
+      if (rows.isEmpty ||
+          !mapEquals(
+            SrsProgress.fromMap(rows.single).toMap()..remove('id'),
+            marked.toMap()..remove('id'),
+          )) {
+        return false;
+      }
+      if (before == null) {
+        await txn.delete(
+          'srs_progress',
+          where: 'strongs_id = ?',
+          whereArgs: [marked.strongsId],
+        );
+      } else {
+        await txn.update(
+          'srs_progress',
+          before.toMap()..remove('id'),
+          where: 'strongs_id = ?',
+          whereArgs: [marked.strongsId],
+        );
+      }
+      return true;
+    });
+  }
+
+  /// Put a previously mastered word back into practice without inventing a
+  /// failed review or erasing its FSRS history.
+  Future<void> practiceAgain(String key) async {
+    final db = await _dbHelper.database;
+    await db.update(
+      'srs_progress',
+      {
+        'mastery_score': 0.0,
+        'next_review_at': DateTime.now().millisecondsSinceEpoch,
+        'fsrs_floor_pending': 0,
+      },
+      where: 'strongs_id = ? AND mastery_score >= ?',
+      whereArgs: [key, kReaderModeMasterySuppression],
+    );
+  }
+
   /// Records a review outcome through the FSRS scheduler.
   ///
   /// A correct answer grows the stability and pushes the card out; a failure
@@ -47,7 +98,12 @@ class SrsDao {
       now: now,
     );
     await saveProgress(updated);
-    await _logReview(strongsId, isCorrect: isCorrect, before: current, now: now);
+    await _logReview(
+      strongsId,
+      isCorrect: isCorrect,
+      before: current,
+      now: now,
+    );
   }
 
   /// One row per answered card, appended after the state moves.

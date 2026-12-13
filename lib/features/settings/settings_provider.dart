@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../shared/utils/hebrew_display.dart';
 import '../../shared/utils/reading_tradition.dart';
 
@@ -81,6 +82,7 @@ class SettingsState {
   final String translation;
   final String lastReadBook;
   final int lastReadChapter;
+  final int lastReadVerse;
 
   /// Latin transliteration above each word. **On by default**: a reader who
   /// cannot yet sound out the alphabet has no way in without it, and someone
@@ -140,6 +142,7 @@ class SettingsState {
     this.translation = 'KJV',
     this.lastReadBook = 'GEN',
     this.lastReadChapter = 1,
+    this.lastReadVerse = 1,
     this.showPronunciation = true,
     this.appLanguage = 'en',
     this.hasCompletedOnboarding = false,
@@ -164,6 +167,7 @@ class SettingsState {
     String? translation,
     String? lastReadBook,
     int? lastReadChapter,
+    int? lastReadVerse,
     bool? showPronunciation,
     String? appLanguage,
     bool? hasCompletedOnboarding,
@@ -187,6 +191,7 @@ class SettingsState {
       translation: translation ?? this.translation,
       lastReadBook: lastReadBook ?? this.lastReadBook,
       lastReadChapter: lastReadChapter ?? this.lastReadChapter,
+      lastReadVerse: lastReadVerse ?? this.lastReadVerse,
       showPronunciation: showPronunciation ?? this.showPronunciation,
       appLanguage: appLanguage ?? this.appLanguage,
       hasCompletedOnboarding:
@@ -276,6 +281,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
         translation: translation,
         lastReadBook: lastReadBook,
         lastReadChapter: lastReadChapter,
+        lastReadVerse:
+            prefs.getInt('verse:$lastReadBook:$lastReadChapter') ?? 1,
         showPronunciation: showPronunciation,
         appLanguage: appLanguage,
         hasCompletedOnboarding: hasCompletedOnboarding,
@@ -331,11 +338,34 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setString('translation', normalized);
   }
 
-  Future<void> setLastRead(String bookId, int chapter) async {
-    state = state.copyWith(lastReadBook: bookId, lastReadChapter: chapter);
+  Future<void> setLastRead(String bookId, int chapter, {int? verse}) async {
+    if (state.lastReadBook == bookId && state.lastReadChapter == chapter) {
+      if (verse != null) await rememberVerse(bookId, chapter, verse);
+      return;
+    }
+    state = state.copyWith(
+      lastReadBook: bookId,
+      lastReadChapter: chapter,
+      lastReadVerse: verse ?? 1,
+    );
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('lastReadBook', bookId);
-    await prefs.setInt('lastReadChapter', chapter);
+    await Future.wait([
+      prefs.setString('lastReadBook', bookId),
+      prefs.setInt('lastReadChapter', chapter),
+      prefs.setInt('verse:$bookId:$chapter', verse ?? 1),
+    ]);
+  }
+
+  Future<void> rememberVerse(String bookId, int chapter, int verse) async {
+    if (bookId != state.lastReadBook ||
+        chapter != state.lastReadChapter ||
+        verse == state.lastReadVerse ||
+        verse < 1) {
+      return;
+    }
+    state = state.copyWith(lastReadVerse: verse);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('verse:$bookId:$chapter', verse);
   }
 
   Future<void> setShowPronunciation(bool show) async {

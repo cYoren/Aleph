@@ -7,7 +7,7 @@ library;
 import 'dart:typed_data';
 
 /// Wraps mono [samples] (range -1.0..1.0) at [sampleRate] Hz in a WAV header.
-Uint8List encodeWav16(Float32List samples, int sampleRate) {
+Uint8List encodeWav16(Float32List samples, int sampleRate, {double gain = 1}) {
   const int channels = 1;
   const int bitsPerSample = 16;
   final int byteRate = sampleRate * channels * bitsPerSample ~/ 8;
@@ -37,7 +37,7 @@ Uint8List encodeWav16(Float32List samples, int sampleRate) {
 
   final pcm = Int16List(samples.length);
   for (var i = 0; i < samples.length; i++) {
-    final v = samples[i];
+    final v = samples[i] * gain;
     pcm[i] = v <= -1.0 ? -32768 : (v >= 1.0 ? 32767 : (v * 32767).round());
   }
   out.add(pcm.buffer.asUint8List(pcm.offsetInBytes, pcm.lengthInBytes));

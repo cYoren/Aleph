@@ -6,9 +6,7 @@
 /// its sound and its meaning, and the last step turns five of those words into
 /// real spaced-repetition cards so the reader leaves with something scheduled.
 ///
-/// No audio is invented here: the letter sounds are the same written hints the
-/// alphabet guide uses, because a platform voice reading a bare Hebrew letter
-/// says its name, not its sound.
+/// Speak the example word rather than the letter name in isolation.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +24,8 @@ import '../../shared/utils/vocabulary_filter.dart';
 import '../../shared/widgets/definition_sheet.dart';
 import '../../core/usage_events.dart';
 import '../alphabet/alphabet_provider.dart';
+import '../audio/widgets/recitation_bar.dart';
+import '../reading/reading_provider.dart';
 import '../settings/settings_provider.dart';
 import '../vocabulary/vocabulary_item_tile.dart';
 import '../vocabulary/vocabulary_provider.dart';
@@ -168,7 +168,9 @@ class FirstStepsScreen extends ConsumerStatefulWidget {
 
 class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
   int _stage = 0;
-  SourceAlphabet _alphabet = SourceAlphabet.hebrew;
+  SourceAlphabet get _alphabet => ref.read(firstRunProvider).greek
+      ? SourceAlphabet.greek
+      : SourceAlphabet.hebrew;
   bool _reviewing = false;
 
   bool get _isHebrew => _alphabet == SourceAlphabet.hebrew;
@@ -186,6 +188,15 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
     } else if (firstRun.lettersAt != null) {
       _stage = 1;
     }
+  }
+
+  void _openReader() {
+    // A first-time Greek learner should land on the same text as the lesson.
+    // Revisiting the lesson from Learn should preserve the reader's place.
+    if (!context.canPop() && !_isHebrew) {
+      ref.read(readingProvider.notifier).loadChapter('JHN', 1, verse: 1);
+    }
+    context.go('/reading');
   }
 
   void _next() async {
@@ -217,8 +228,8 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
     final srs = ref.read(srsDaoProvider);
     final before = <String, DateTime?>{};
     for (final item in data.reviewWords) {
-      before[item.lexiconKey] =
-          (await srs.getProgress(item.lexiconKey))?.lastReviewedAt;
+      before[item.lexiconKey] = (await srs.getProgress(item.lexiconKey))
+          ?.lastReviewedAt;
     }
 
     for (final item in data.reviewWords) {
@@ -257,29 +268,13 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
       appBar: AppBar(
         title: Text(l10n.firstStepsTitle),
         actions: [
-          if (_stage < 3)
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: SegmentedButton<SourceAlphabet>(
-                showSelectedIcon: false,
-                style: const ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                segments: [
-                  ButtonSegment(
-                    value: SourceAlphabet.hebrew,
-                    label: Text('א', style: _scriptStyle()),
-                  ),
-                  ButtonSegment(
-                    value: SourceAlphabet.greek,
-                    label: Text('α', style: _scriptStyle()),
-                  ),
-                ],
-                selected: {_alphabet},
-                onSelectionChanged: (selection) =>
-                    setState(() => _alphabet = selection.first),
-              ),
+          if (_stage < 4)
+            TextButton(
+              onPressed: () async {
+                await ref.read(firstRunProvider.notifier).skipLesson();
+                if (mounted) _openReader();
+              },
+              child: Text(l10n.skip),
             ),
         ],
       ),
@@ -288,6 +283,33 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           children: [
             _StageProgress(stage: _stage),
+            if (_stage < 3)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: SegmentedButton<SourceAlphabet>(
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  segments: [
+                    ButtonSegment(
+                      value: SourceAlphabet.hebrew,
+                      tooltip: l10n.hebrewLabel,
+                      label: Text(l10n.hebrewLabel),
+                    ),
+                    ButtonSegment(
+                      value: SourceAlphabet.greek,
+                      tooltip: l10n.greekLabel,
+                      label: Text(l10n.greekLabel),
+                    ),
+                  ],
+                  selected: {_alphabet},
+                  onSelectionChanged: (selection) => ref
+                      .read(firstRunProvider.notifier)
+                      .chooseGreek(selection.first == SourceAlphabet.greek),
+                ),
+              ),
             const SizedBox(height: 20),
             switch (_stage) {
               0 => _buildLetters(l10n, colorScheme),
@@ -301,8 +323,6 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
       ),
     );
   }
-
-  static TextStyle _scriptStyle() => const TextStyle(fontSize: 18);
 
   Widget _buildLetters(AppLocalizations l10n, ColorScheme colorScheme) {
     final referenceAsync = ref.watch(alphabetReferenceProvider);
@@ -327,6 +347,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
           for (final letter in chart.letters.take(3))
             _LetterCard(
               glyph: letter.glyph,
+              example: letter.lemma,
               name: letter.name,
               transliteration: letter.transliteration,
               hint: reference?.hintFor(letter.id) ?? '',
@@ -348,9 +369,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
     final glosses =
         ref.watch(alphabetExampleGlossesProvider).value ??
         const <String, String>{};
-    final letter = chart?.letters.isEmpty ?? true
-        ? null
-        : chart!.letters.first;
+    final letter = chart?.letters.isEmpty ?? true ? null : chart!.letters.first;
     final gloss = letter == null
         ? ''
         : (letter.strongs == null
@@ -385,6 +404,8 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
                     color: colorScheme.onSurface,
                   ),
                 ),
+                if ((letter.lemma ?? '').isNotEmpty)
+                  SpeakWordButton(text: letter.lemma!, isHebrew: chart.isRtl),
                 if ((letter.lemmaTransliteration ?? '').isNotEmpty)
                   Text(
                     letter.lemmaTransliteration!,
@@ -456,7 +477,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
         const SizedBox(height: 20),
         _PrimaryButton(
           label: l10n.firstStepsReviewButton,
-          onPressed: _reviewing || data == null
+          onPressed: _reviewing || data == null || words.isEmpty
               ? null
               : () => _review(data),
         ),
@@ -495,9 +516,12 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
                 Wrap(
                   spacing: 14,
                   runSpacing: 14,
-                  alignment: data.isHebrew ? WrapAlignment.end : WrapAlignment.start,
-                  textDirection:
-                      data.isHebrew ? TextDirection.rtl : TextDirection.ltr,
+                  alignment: data.isHebrew
+                      ? WrapAlignment.end
+                      : WrapAlignment.start,
+                  textDirection: data.isHebrew
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
                   children: [
                     for (final entry in data.words)
                       _FirstWordCard(
@@ -577,7 +601,12 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
         const SizedBox(height: 24),
         _PrimaryButton(
           label: l10n.firstStepsDoneReader,
-          onPressed: () => context.go('/reading'),
+          onPressed: _openReader,
+        ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.school_outlined),
+          label: Text(l10n.pathChooseBook),
+          onPressed: () => context.push('/path'),
         ),
         const SizedBox(height: 8),
         TextButton(
@@ -633,9 +662,8 @@ class _StageTitle extends StatelessWidget {
       children: [
         Text(
           title,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         Text(
@@ -654,6 +682,7 @@ class _StageTitle extends StatelessWidget {
 class _LetterCard extends StatelessWidget {
   const _LetterCard({
     required this.glyph,
+    required this.example,
     required this.name,
     required this.transliteration,
     required this.hint,
@@ -661,6 +690,7 @@ class _LetterCard extends StatelessWidget {
   });
 
   final String glyph;
+  final String? example;
   final String name;
   final String transliteration;
   final String hint;
@@ -709,9 +739,22 @@ class _LetterCard extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (example != null)
+                  Text(
+                    example!,
+                    textDirection: isHebrew
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                    style: TextStyle(
+                      fontFamily: isHebrew ? 'EzraSIL' : 'Gentium',
+                      fontSize: 20,
+                    ),
+                  ),
               ],
             ),
           ),
+          if (example != null)
+            SpeakWordButton(text: example!, isHebrew: isHebrew),
         ],
       ),
     );

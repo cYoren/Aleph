@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../l10n/generated/app_localizations.dart';
 
 class AppScaffold extends StatefulWidget {
@@ -16,9 +17,9 @@ class _AppScaffoldState extends State<AppScaffold> {
     final String location = GoRouterState.of(context).uri.path;
     if (location == '/') return 0;
     if (location.startsWith('/reading')) return 1;
-    if (location.startsWith('/bookmarks')) return 2;
+    if (location.startsWith('/learn')) return 2;
     if (location.startsWith('/search')) return 3;
-    if (location.startsWith('/settings')) return 4;
+    if (location.startsWith('/bookmarks')) return 4;
     return 0;
   }
 
@@ -31,13 +32,13 @@ class _AppScaffoldState extends State<AppScaffold> {
         context.go('/reading');
         break;
       case 2:
-        context.go('/bookmarks');
+        context.go('/learn');
         break;
       case 3:
         context.go('/search');
         break;
       case 4:
-        context.go('/settings');
+        context.go('/bookmarks');
         break;
     }
   }
@@ -48,10 +49,10 @@ class _AppScaffoldState extends State<AppScaffold> {
 
     final destinations = [
       (Icons.home_outlined, Icons.home, l10n.home),
-      (Icons.menu_book_outlined, Icons.menu_book, l10n.books),
-      (Icons.bookmark_outline, Icons.bookmark, l10n.bookmarks),
+      (Icons.menu_book_outlined, Icons.menu_book, l10n.readTab),
+      (Icons.school_outlined, Icons.school, l10n.learnTab),
       (Icons.search_outlined, Icons.search, l10n.search),
-      (Icons.settings_outlined, Icons.settings, l10n.settings),
+      (Icons.bookmark_outline, Icons.bookmark, l10n.bookmarks),
     ];
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -84,12 +85,12 @@ class _AppScaffoldState extends State<AppScaffold> {
                     scrollable: true,
                     selectedIndex: selected,
                     labelType: NavigationRailLabelType.all,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerLow,
-                    indicatorColor: Theme.of(
-                      context,
-                    ).colorScheme.primaryContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerLow,
+                    indicatorColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
                     onDestinationSelected: (index) =>
                         _onItemTapped(index, context),
                     destinations: [

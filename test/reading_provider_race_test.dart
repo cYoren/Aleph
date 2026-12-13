@@ -32,6 +32,13 @@ class _DelayedBibleDao extends BibleDAO {
         verseNumber: 1,
         textContent: 'original-$chapter',
       ),
+      Verse(
+        id: '$bookId.$chapter.7',
+        bookId: bookId,
+        chapter: chapter,
+        verseNumber: 7,
+        textContent: 'target verse',
+      ),
     ];
   }
 
@@ -109,5 +116,13 @@ void main() {
     expect(state.chapter, equals(2));
     expect(state.verses.first.chapter, equals(2));
     expect(state.getTranslation('GEN.2.1'), equals('translation-2'));
+    await notifier.loadChapter('GEN', 2, verse: 7);
+    expect(container.read(settingsProvider).lastReadVerse, 7);
+    await notifier.loadChapter('GEN', 2);
+    expect(container.read(settingsProvider).lastReadVerse, 7);
+    await notifier.loadChapter('EXO', 3, verse: 7);
+    expect(container.read(settingsProvider).lastReadVerse, 7);
+    await notifier.loadChapter('EXO', 4, verse: 999);
+    expect(container.read(settingsProvider).lastReadVerse, 1);
   });
 }

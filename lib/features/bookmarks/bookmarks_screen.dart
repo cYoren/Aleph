@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../l10n/generated/app_localizations.dart';
 import '../../data/models/bookmark.dart';
 import '../../providers/bookmarks_provider.dart';
@@ -93,7 +94,11 @@ class BookmarksScreen extends ConsumerWidget {
     // Load the chapter containing this verse
     ref
         .read(readingProvider.notifier)
-        .loadChapter(bookmark.bookId, bookmark.chapter);
+        .loadChapter(
+          bookmark.bookId,
+          bookmark.chapter,
+          verse: bookmark.verseNumber,
+        );
     context.go('/reading');
   }
 

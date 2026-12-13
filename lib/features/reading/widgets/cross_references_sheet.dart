@@ -1,4 +1,5 @@
 import '../../../shared/widgets/empty_state.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -214,7 +215,11 @@ class _CrossReferenceTile extends ConsumerWidget {
         Navigator.of(context).pop();
         ref
             .read(readingProvider.notifier)
-            .loadChapter(reference.toBook, reference.toChapter);
+            .loadChapter(
+              reference.toBook,
+              reference.toChapter,
+              verse: reference.toVerseStart,
+            );
         context.go('/reading');
       },
     );

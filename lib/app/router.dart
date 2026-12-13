@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+
 import '../features/home/home_screen.dart';
 import '../features/reading/reading_screen.dart';
 import '../features/reading/book_picker_screen.dart';
 import '../features/reading/syntax_tree_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/learning/learning_screen.dart';
 import '../features/bookmarks/bookmarks_screen.dart';
 import '../features/onboarding/language_selection_screen.dart';
 import '../features/onboarding/first_steps_screen.dart';
@@ -59,7 +61,9 @@ final router = GoRouter(
         GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
         GoRoute(
           path: '/reading',
-          builder: (context, state) => const ReadingScreen(),
+          builder: (context, state) => ReadingScreen(
+            practice: state.uri.queryParameters['practice'] == 'true',
+          ),
         ),
         GoRoute(
           path: '/bookmarks',
@@ -70,10 +74,14 @@ final router = GoRouter(
           builder: (context, state) => const SearchScreen(),
         ),
         GoRoute(
-          path: '/settings',
-          builder: (context, state) => const SettingsScreen(),
+          path: '/learn',
+          builder: (context, state) => const LearningScreen(),
         ),
       ],
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => const SettingsScreen(),
     ),
     // Full-screen modal for book picker
     GoRoute(
