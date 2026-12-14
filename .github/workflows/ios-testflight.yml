@@ -21,7 +21,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
-      - uses: actions/checkout@v4.4.0
+      - uses: actions/checkout@v7.0.1
 
       # O Xcode padrao do runner e antigo demais para device_info_plus 13.2.0,
       # que usa NSProcessInfo.isiOSAppOnVision. Selecionar o mais novo instalado.

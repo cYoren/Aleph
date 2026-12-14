@@ -16,7 +16,7 @@ jobs:
     env:
       BUNDLE_ID: com.originalbible.originalBible
     steps:
-      - uses: actions/checkout@v4.4.0
+      - uses: actions/checkout@v7.0.1
       - uses: subosito/flutter-action@v2.23.0
         with:
           channel: stable
