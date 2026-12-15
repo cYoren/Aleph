@@ -12,7 +12,7 @@ on:
     branches: [chore/windows-store]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: aleph-windows-store
@@ -25,6 +25,10 @@ jobs:
     env:
       PYTHONUTF8: '1'
     steps:
+      # The pinned lexicon and data hashes are over LF files; Windows git
+      # would otherwise check them out with CRLF endings.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v7.1.0
         with:
@@ -91,3 +95,23 @@ jobs:
           name: windows-store-screenshots
           path: store-screenshots/windows/*.png
           if-no-files-found: warn
+      # Artifact downloads are not reachable from every reviewer's network, so
+      # the PNGs are also published on a throwaway branch fetchable with git.
+      - name: Publish screenshots to the windows-store-screenshots branch
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $src = Resolve-Path store-screenshots/windows -ErrorAction SilentlyContinue
+          if (-not $src -or -not (Get-ChildItem $src -Filter *.png)) { Write-Host 'no screenshots'; exit 0 }
+          $tmp = Join-Path $env:RUNNER_TEMP shots
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          Copy-Item "$src/*.png" $tmp
+          Set-Location $tmp
+          git init -q -b windows-store-screenshots
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add *.png
+          git commit -q -m "Windows Store screenshots from run $env:GITHUB_RUN_ID"
+          git push -f "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY.git" windows-store-screenshots
