@@ -7,6 +7,8 @@ import '../../core/usage_events.dart';
 
 const String kPrivacyUrl = 'https://medhub.one/privacy';
 const String kTermsUrl = 'https://medhub.one/terms';
+const String kKofiUrl = 'https://ko-fi.com/gustvmar';
+const String kSponsorsUrl = 'https://github.com/sponsors/cYoren';
 
 Future<void> showSupportSheet(BuildContext context) async {
   await UsageEvents.record(UsageEvent.supportOpened);
@@ -154,6 +156,14 @@ class _SupportSheetState extends State<SupportSheet> {
               const SizedBox(height: 6),
               Text(state.error!, style: theme.textTheme.bodySmall),
             ],
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 4,
+              children: const [
+                _LegalLink(label: 'Ko-fi', url: kKofiUrl),
+                _LegalLink(label: 'GitHub Sponsors', url: kSponsorsUrl),
+              ],
+            ),
             const SizedBox(height: 6),
             Text(
               _l10n.supportNote,
