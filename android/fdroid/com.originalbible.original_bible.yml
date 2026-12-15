@@ -1,0 +1,80 @@
+# F-Droid metadata for Aleph (com.originalbible.original_bible).
+# The F-Droid build strips the three store-only plugins in prebuild; see
+# fdroid/README.md. Store builds (App Store / Play) are unchanged.
+#
+# NOTE: no release tag exists yet. `commit` below is the current origin/main
+# commit; before submitting to fdroiddata, tag the merged release and replace
+# both `commit` and the version fields from that tag. Builds from this commit
+# alone cannot include the fdroid/ directory unless the changes are merged
+# first.
+
+Categories:
+  - Reading
+License: AGPL-3.0-only
+AuthorName: Dr. Gustavo C. Marcelino
+SourceCode: https://github.com/cYoren/Aleph
+IssueTracker: https://github.com/cYoren/Aleph/issues
+Changelog: https://github.com/cYoren/Aleph/releases
+Donate: https://ko-fi.com/gustvmar
+
+AutoName: Aleph
+
+Summary: Offline Hebrew and Greek Bible reader with lexicon and parsing
+Description: |
+  Read the Bible in the words it was written in. Aleph puts the Hebrew
+  Scriptures and the Greek New Testament in your hands with every word
+  pronounced, defined and parsed, one tap away.
+
+  * Full lexicon entries from Brown-Driver-Briggs and Abbott-Smith
+  * Complete parsing and transliteration for every word
+  * Verse-by-verse Hebrew and Greek recitation
+  * Spaced-repetition vocabulary decks and parsing quizzes
+  * Syntax trees for the Greek New Testament and 340,000+ cross references
+  * Eight interface languages and eight Bible translations
+  * Everything works offline: no account, no ads
+
+  The F-Droid build omits the store-only plugins: there is no tip jar, no
+  in-app review prompt, and no Shorebird over-the-air updater.
+
+RepoType: git
+Repo: https://github.com/cYoren/Aleph.git
+
+Builds:
+  - versionName: 1.0.9
+    versionCode: 33
+    commit: 78a1de7c9107d3d1a77e85b43e161797cf4b0586
+    srclibs:
+      - flutter@3.47.9
+    rm:
+      - ios
+      - linux
+      - macos
+      - web
+      - windows
+      - tool
+      - screenshots
+      - store-screenshots
+      - docs
+    output: build/app/outputs/flutter-apk/app-release.apk
+    prebuild:
+      - sed -i '/^  in_app_purchase:/d; /^  in_app_review:/d; /^  shorebird_code_push:/d' pubspec.yaml
+      - cp -r fdroid/lib/. lib/
+      - cp -r fdroid/test/. test/
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get
+    scanignore:
+      - .pub-cache/bin
+    scandelete:
+      - .pub-cache
+      - .dart_tool
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[\d.]+$
+UpdateCheckData: pubspec.yaml|version:\s+\S+\+(\d+)|.|version:\s+(\S+)\+
+
+CurrentVersion: 1.0.9
+CurrentVersionCode: 33
