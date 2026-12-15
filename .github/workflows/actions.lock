@@ -21,7 +21,7 @@ workflows:
         - 'softprops/action-gh-release@v3.0.5'
         - 'subosito/flutter-action@v2.23.0'
     '.github/workflows/windows-store.yml':
-        - 'actions/checkout@v4.4.0'
+        - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'subosito/flutter-action@v2.23.0'
