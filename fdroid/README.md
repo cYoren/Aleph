@@ -1,0 +1,48 @@
+# F-Droid flavour
+
+The store builds ship three plugins that F-Droid cannot build or redistribute:
+`in_app_purchase`, `in_app_review` and `shorebird_code_push`.
+
+Gus's decision: the tip jar, the App Store / Play review prompt and Shorebird
+code push stay in the App Store and Play Store builds. The F-Droid build simply
+does not include them.
+
+A Flutter flavour alone does not drop Gradle dependencies, so the selection is
+done by the F-Droid recipe in `android/fdroid/com.originalbible.original_bible.yml`:
+
+1. It deletes the three plugin lines from `pubspec.yaml`.
+2. It copies `fdroid/lib/.` over `lib/` and `fdroid/test/.` over `test/`.
+
+The mirror layout is deliberate: a stub lives at the same repo-relative path as
+the file it replaces, so the copy needs no rename list.
+
+| Path | Store build | F-Droid build |
+| --- | --- | --- |
+| `lib/core/purchase_platform.dart` | re-exports `package:in_app_purchase` | `fdroid/lib/core/purchase_platform.dart` stub: store never available, no product, no purchase |
+| `lib/core/review_platform.dart` | re-exports `package:in_app_review` | `fdroid/lib/core/review_platform.dart` stub: review never available, never requested |
+| `test/support_test.dart`, `test/support/fake_support_store.dart` | store tip-jar tests | replaced by inert-behaviour tests that do not import the plugins |
+
+`shorebird_code_push` has no Dart import anywhere in `lib/` or `android/`: it is
+only a pubspec dependency that registers a native plugin and ships
+`shorebird.yaml`. Stripping its pubspec line is the whole change, so there is no
+wrapper file for it. `shorebird.yaml` stays in the tree as an asset of the store
+builds and is harmless in the F-Droid build, which has no updater binary.
+
+`lib/core/support_service.dart` and `lib/core/review_prompt_service.dart` import
+their local boundary file instead of the plugin package. Store builds see the
+same types through the re-export, so behaviour and Gradle dependencies are
+unchanged there.
+
+## Submitting the recipe
+
+Copy `android/fdroid/com.originalbible.original_bible.yml` into fdroiddata as
+`metadata/com.originalbible.original_bible.yml` after the change is merged and a
+release tag exists. The `commit` field must point at that release tag's commit;
+the file currently carries `origin/main` because no tag or GitHub release for
+Aleph exists yet.
+
+Known limitation of the F-Droid build: `scandelete: .pub-cache` removes flagged
+prebuilt binaries from pub packages, including the sherpa-onnx Android jniLibs
+(`.so`), so offline recitation audio is unavailable in the F-Droid build. The
+app still builds and runs; only that feature is missing. The store builds keep
+it.

@@ -28,7 +28,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:in_app_review/in_app_review.dart';
+import 'review_platform.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// What a moment is worth toward [ReviewPromptService.requiredWeight].

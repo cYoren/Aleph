@@ -16,6 +16,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # F-Droid recipe mirror (stubs and their tests). The recipe copies these
+    # over lib/ and test/ for the F-Droid build; store builds ignore them.
+    - fdroid/**
 include: package:flutter_lints/flutter.yaml
 
 linter:
