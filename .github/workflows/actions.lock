@@ -25,6 +25,8 @@ workflows:
         - 'actions/setup-python@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'subosito/flutter-action@v2.23.0'
+    '.github/workflows/store-package-file.yml':
+        - 'actions/upload-artifact@v7.0.2'
 dependencies:
     'actions/cache@v5':
         ref: 'v5'

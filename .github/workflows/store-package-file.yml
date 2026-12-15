@@ -1,0 +1,31 @@
+name: Store package as a single .msix file
+
+# Re-uploads the .msix from a finished Windows build as an unzipped artifact,
+# so the download is the .msix itself and can go straight into Partner Center.
+on:
+  push:
+    branches: [chore/store-package-file]
+    paths:
+      - .github/workflows/store-package-file.yml
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  repackage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the msix from Windows build run 49616269632
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49616269632 -R "$GITHUB_REPOSITORY" -n msix -D pkg
+          find pkg -type f -exec ls -la {} \;
+          f=$(find pkg -name '*.msix' | head -1)
+          test -n "$f"
+          cp "$f" "$RUNNER_TEMP/AlephBible.msix"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          path: ${{ runner.temp }}/AlephBible.msix
+          archive: false
