@@ -81,7 +81,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force store-screenshots/windows | Out-Null
           $exe = Join-Path $PWD 'build/windows/x64/runner/Debug/original_bible.exe'
-          foreach ($entry in '/reading|01_reading|25', '/learn|02_learn|20', '/alphabet|03_alphabet|20', '/vocabulary|04_vocabulary|20', '/search|05_search|20', '/|06_home|20') {
+          foreach ($entry in '/reading|01_reading|25', '/learn|02_learn|20', '/alphabet|03_alphabet|20', '/vocabulary|04_vocabulary|20', '/search|05_search|30', '/|06_home|30') {
             $start, $name, $wait = $entry.Split('|')
             flutter build windows --debug --dart-define=START=$start
             if ($LASTEXITCODE) { Write-Host "build failed for $start"; continue }

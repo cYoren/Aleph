@@ -55,7 +55,11 @@ try {
     $h = [WinCap]::Find([uint32]$p.Id)
   }
   if ($h -eq [IntPtr]::Zero) { throw "no Flutter window for $Exe" }
-  Write-Host "window found after ${i}s, visible=$([WinCap]::IsWindowVisible($h))"
+  # Flutter shows its window after the first frame (SW_SHOWNORMAL), which would
+  # undo an earlier maximize, so wait for it to become visible first.
+  for ($j = 0; $j -lt 60 -and -not [WinCap]::IsWindowVisible($h); $j++) { Start-Sleep 1 }
+  Write-Host "window found after ${i}s, visible=$([WinCap]::IsWindowVisible($h)) after ${j}s more"
+  if (-not [WinCap]::IsWindowVisible($h)) { throw "Flutter never drew a first frame" }
   [void][WinCap]::ShowWindow($h, 3)
   [void][WinCap]::SetForegroundWindow($h)
   Start-Sleep $Wait
