@@ -40,3 +40,9 @@ Copy `android/fdroid/com.originalbible.original_bible.yml` into fdroiddata as
 release tag exists. The `commit` field must point at that release tag's commit;
 the file currently carries `origin/main` because no tag or GitHub release for
 Aleph exists yet.
+
+Known limitation of the F-Droid build: `scandelete: .pub-cache` removes flagged
+prebuilt binaries from pub packages, including the sherpa-onnx Android jniLibs
+(`.so`), so offline recitation audio is unavailable in the F-Droid build. The
+app still builds and runs; only that feature is missing. The store builds keep
+it.
