@@ -165,7 +165,7 @@ trees, the personalized reader mode, passage memorization in Hebrew).
 ## Support
 
 Aleph is free software. The tip jar in the app uses the App Store and Google Play when
-available; these work everywhere, including builds from F-Droid or a source checkout:
+available; these work everywhere, including source checkouts and builds without in-app billing:
 
 - Ko-fi: https://ko-fi.com/gustvmar
 - GitHub Sponsors: https://github.com/sponsors/cYoren
