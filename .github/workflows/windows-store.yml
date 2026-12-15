@@ -1,0 +1,86 @@
+name: Windows Store MSIX
+
+# Builds the Microsoft Store package and the desktop Store screenshots on a
+# hosted Windows runner (no Windows machine is registered). The package is a
+# workflow artifact only: uploading it to Partner Center product 9NPL4LFRM551
+# is a separate, manual step. Runs on dispatch, and on pushes to the
+# chore/windows-store branch while the Windows surface is being prepared.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [chore/windows-store]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aleph-windows-store
+  cancel-in-progress: true
+
+jobs:
+  msix:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4.4.0
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.10'
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          cache: true
+      - name: Build Bible SQLite database
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          python scripts/build_full_bible_db.py --output assets/bible.db --cache-dir "$env:RUNNER_TEMP/original_bible_db_cache" --strict-coverage --fill-kjv-gaps --emit-coverage-report build/coverage_report.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Prepare bundled database asset
+        run: python scripts/prepare_bible_db.py
+      - name: Prepare bundled offline voices
+        run: python scripts/fetch_embedded_voices.py
+      - run: flutter pub get
+      - name: Build the Store package
+        # --store leaves the package unsigned; the Store signs it again.
+        shell: pwsh
+        env:
+          ALEPH_AI_PROXY: ${{ vars.ALEPH_AI_PROXY }}
+        run: |
+          dart run msix:create --store --windows-build-args "--dart-define=ALEPH_AI_PROXY=$env:ALEPH_AI_PROXY"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem build/windows/x64/runner/Release/*.msix
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: msix
+          path: build/windows/x64/runner/Release/*.msix
+          if-no-files-found: error
+      # Desktop screenshots: debug builds honour the START dart-define
+      # (lib/features/startup/startup_gate_screen.dart), so each screen opens
+      # directly on a 1920x1080 desktop and the window's client area is saved.
+      - name: Desktop resolution for screenshots
+        shell: pwsh
+        run: ./scripts/set_display_1080p.ps1
+      - name: Capture desktop Store screenshots
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force store-screenshots/windows | Out-Null
+          $exe = Join-Path $PWD 'build/windows/x64/runner/Debug/original_bible.exe'
+          foreach ($entry in '/reading|01_reading|25', '/learn|02_learn|20', '/alphabet|03_alphabet|20', '/vocabulary|04_vocabulary|20', '/search|05_search|20', '/|06_home|20') {
+            $start, $name, $wait = $entry.Split('|')
+            flutter build windows --debug --dart-define=START=$start
+            if ($LASTEXITCODE) { Write-Host "build failed for $start"; continue }
+            try { ./scripts/capture_windows_screen.ps1 -Exe $exe -Out (Join-Path $PWD "store-screenshots/windows/$name.png") -Wait ([int]$wait) }
+            catch { Write-Host "capture failed for ${start}: $_" }
+          }
+          Get-ChildItem store-screenshots/windows
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: windows-store-screenshots
+          path: store-screenshots/windows/*.png
+          if-no-files-found: warn
