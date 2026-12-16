@@ -45,9 +45,7 @@ class _StartupGateScreenState extends ConsumerState<StartupGateScreen> {
     _navigated = true;
     final nextRoute = (kDebugMode && _startRoute.isNotEmpty)
         ? _startRoute
-        : (settings.hasCompletedOnboarding
-              ? (firstRun.showLesson ? '/start' : '/')
-              : '/language');
+        : (settings.hasCompletedOnboarding ? '/' : '/language');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.go(nextRoute);

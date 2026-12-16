@@ -10,7 +10,6 @@ import '../explain/explain_provider.dart';
 import '../../providers/word_provider.dart';
 import '../../shared/widgets/tappable_word.dart';
 import '../../shared/utils/vocabulary_filter.dart';
-import 'first_run.dart';
 import '../settings/settings_provider.dart';
 import '../../core/usage_events.dart';
 
@@ -81,10 +80,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // travel: the tradition they chose stays on the device.
     UsageEvents.record(UsageEvent.onboardingCompleted);
     if (!mounted) return;
-    // Straight into the on-ramp: a reader who has never seen these letters has
-    // nothing to do in a reader full of books and decks yet.
-    final firstRun = ref.read(firstRunProvider);
-    context.go(firstRun.showLesson ? '/start' : '/');
+    // Reading comes first. The first steps are offered from the home card as
+    // an option, never imposed on a reader who came to read.
+    context.go('/');
   }
 
   @override

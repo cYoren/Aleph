@@ -10,6 +10,11 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
+    // The reader draws its own header with the book and chapter, so the window
+    // title is hidden and the title bar is transparent: one title, not two.
+    self.titleVisibility = .hidden
+    self.titlebarAppearsTransparent = true
+
     super.awakeFromNib()
   }
 }
