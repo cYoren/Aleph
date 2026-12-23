@@ -62,6 +62,7 @@ Future<Database> _seed() async {
     'strongs_id': 'H430',
     'gloss': 'God',
     'definition': _englishDefinition,
+    'pronunciation': 'el-oh-heem',
     'extended_definition': _englishExtended,
     'extended_source': 'BDB',
     'language': 'heb',
@@ -122,20 +123,23 @@ void main() {
     await db.close();
   });
 
-  test('translated definition is served with its language provenance', () async {
-    final entry = await BibleDAO(glossLanguage: 'pt').getLexiconEntry('H430');
+  test(
+    'translated definition is served with its language provenance',
+    () async {
+      final entry = await BibleDAO(glossLanguage: 'pt').getLexiconEntry('H430');
 
-    expect(entry, isNotNull);
-    expect(entry!.definition, _ptDefinition);
-    expect(entry.definitionLanguage, 'pt');
-    // Extended translation was only stored for the first lemma; this lookup
-    // returns the first matching row, which carries both translations.
-    expect(entry.extendedDefinition, _ptExtended);
-    expect(entry.extendedDefinitionLanguage, 'pt');
-    // The English original stays available in the database, untouched.
-    final raw = await db.query('lexicon', where: "lemma = 'אֱלֹהִים'");
-    expect(raw.first['definition'], _englishDefinition);
-  });
+      expect(entry, isNotNull);
+      expect(entry!.definition, _ptDefinition);
+      expect(entry.definitionLanguage, 'pt');
+      // Extended translation was only stored for the first lemma; this lookup
+      // returns the first matching row, which carries both translations.
+      expect(entry.extendedDefinition, _ptExtended);
+      expect(entry.extendedDefinitionLanguage, 'pt');
+      // The English original stays available in the database, untouched.
+      final raw = await db.query('lexicon', where: "lemma = 'אֱלֹהִים'");
+      expect(raw.first['definition'], _englishDefinition);
+    },
+  );
 
   test('missing translation falls back to English and is labelled', () async {
     // Spanish has the definition but not the extended text.
@@ -164,14 +168,34 @@ void main() {
     expect(pt.definition, isNot(es.definition));
   });
 
-  test('batch lookup localizes per lemma while keeping homonyms apart', () async {
-    final entries = await BibleDAO(
-      glossLanguage: 'pt',
-    ).getLexiconEntriesForStrongs(['H430']);
+  test(
+    'batch lookup localizes per lemma while keeping homonyms apart',
+    () async {
+      final entries = await BibleDAO(glossLanguage: 'pt')
+          .getLexiconEntriesForStrongs(['H430']);
 
-    // The batch path keys by Strong's id, so the shared id yields one entry;
-    // what matters is that the localized long-form content is present.
-    expect(entries, isNotEmpty);
-    expect(entries['H430']!.definition, _ptDefinition);
-  });
+      // The batch path keys by Strong's id, so the shared id yields one entry;
+      // what matters is that the localized long-form content is present.
+      expect(entries, isNotEmpty);
+      expect(entries['H430']!.definition, _ptDefinition);
+    },
+  );
+
+  test(
+    'batch lookups trim and deduplicate Strong\'s keys before querying',
+    () async {
+      final entries = await BibleDAO().getLexiconEntriesForStrongs([
+        ' H430 ',
+        'H430',
+        ' ',
+      ]);
+      final pronunciations = await BibleDAO().getPronunciationsForStrongs([
+        ' H430 ',
+        'H430',
+      ]);
+
+      expect(entries.keys, {'H430'});
+      expect(pronunciations, {'H430': 'el-oh-heem'});
+    },
+  );
 }

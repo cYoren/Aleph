@@ -79,6 +79,12 @@ class BibleDAO {
 
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
 
+  List<String> _normalizedLookupKeys(List<String> keys) => keys
+      .map((key) => key.trim())
+      .where((key) => key.isNotEmpty)
+      .toSet()
+      .toList();
+
   Future<List<Book>> getBooks() async {
     try {
       final db = await _dbHelper.database;
@@ -328,17 +334,18 @@ class BibleDAO {
   Future<Map<String, LexiconEntry>> getLexiconEntriesForStrongs(
     List<String> strongsNumbers,
   ) async {
-    if (strongsNumbers.isEmpty) return {};
+    final lookupKeys = _normalizedLookupKeys(strongsNumbers);
+    if (lookupKeys.isEmpty) return {};
 
-    final requestedKeys = strongsNumbers.map((e) => e.trim()).toSet();
+    final requestedKeys = lookupKeys.toSet();
 
     try {
       final db = await _dbHelper.database;
-      final placeholders = strongsNumbers.map((_) => '?').join(',');
+      final placeholders = lookupKeys.map((_) => '?').join(',');
 
       final List<Map<String, dynamic>> maps = await db.rawQuery(
         'SELECT * FROM lexicon WHERE strongs_id IN ($placeholders)',
-        strongsNumbers,
+        lookupKeys,
       );
 
       final translations = await _translatedGlosses(
@@ -370,11 +377,11 @@ class BibleDAO {
 
     try {
       final db = await _dbHelper.database;
-      final placeholders = strongsNumbers.map((_) => '?').join(',');
+      final placeholders = lookupKeys.map((_) => '?').join(',');
 
       final List<Map<String, dynamic>> maps = await db.rawQuery(
         'SELECT * FROM lexicon WHERE lemma IN ($placeholders)',
-        strongsNumbers,
+        lookupKeys,
       );
 
       final translations = await _translatedGlosses(
@@ -469,15 +476,16 @@ class BibleDAO {
   Future<Map<String, String>> getPronunciationsForStrongs(
     List<String> strongsNumbers,
   ) async {
-    if (strongsNumbers.isEmpty) return {};
+    final lookupKeys = _normalizedLookupKeys(strongsNumbers);
+    if (lookupKeys.isEmpty) return {};
 
     try {
       final db = await _dbHelper.database;
-      final placeholders = strongsNumbers.map((_) => '?').join(',');
+      final placeholders = lookupKeys.map((_) => '?').join(',');
 
       final List<Map<String, dynamic>> maps = await db.rawQuery(
         'SELECT strongs_id, pronunciation FROM lexicon WHERE strongs_id IN ($placeholders)',
-        strongsNumbers,
+        lookupKeys,
       );
 
       final Map<String, String> result = {};
