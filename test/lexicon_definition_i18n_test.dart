@@ -182,20 +182,26 @@ void main() {
   );
 
   test(
-    'batch lookups trim and deduplicate Strong\'s keys before querying',
+    'batch lookups trim and deduplicate padded Strong\'s keys and handle whitespace-only input',
     () async {
-      final entries = await BibleDAO().getLexiconEntriesForStrongs([
+      final dao = BibleDAO();
+      final entries = await dao.getLexiconEntriesForStrongs([
         ' H430 ',
-        'H430',
+        ' H430 ',
         ' ',
       ]);
-      final pronunciations = await BibleDAO().getPronunciationsForStrongs([
+      final pronunciations = await dao.getPronunciationsForStrongs([
         ' H430 ',
-        'H430',
+        '\tH430\n',
+        '   ',
       ]);
+      final emptyEntries = await dao.getLexiconEntriesForStrongs([' ', '\t']);
+      final emptyPronunciations = await dao.getPronunciationsForStrongs([' ', '']);
 
       expect(entries.keys, {'H430'});
       expect(pronunciations, {'H430': 'el-oh-heem'});
+      expect(emptyEntries, isEmpty);
+      expect(emptyPronunciations, isEmpty);
     },
   );
 }
