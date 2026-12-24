@@ -1,5 +1,7 @@
 # STEPBible and SDBH — evaluated, not imported (2026-11-13)
 
+Status: historical decision record, evaluated 2026-11-13, classified 2026-12-24. Owner: why STEPBible and SDBH were not imported. Counts below are against the 2026-11-13 database, not the current one. Index: ../README.md.
+
 Both datasets are licence-clean and both would add real depth. This is the decision, with the
 numbers, before any code. Nothing here is imported.
 

@@ -1,5 +1,7 @@
 # Original Bible - Deployment Guide
 
+Status: current guidance, classified 2026-12-24, release-state claims not re-verified. Owner: deployment procedure. Live store state comes from the stores and RELEASE_SUMMARY.md, never from the status list below. Index: docs/README.md.
+
 ## 🚀 Release Status
 
 ✅ **App is ready for production deployment**

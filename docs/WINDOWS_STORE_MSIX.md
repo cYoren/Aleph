@@ -1,5 +1,7 @@
 # Windows Store MSIX packaging
 
+Status: current, classified 2026-12-24. Owner: Windows Store MSIX packaging. Config lives in pubspec.yaml msix_config; verify there before quoting. Index: README.md in this folder.
+
 The Microsoft Store listing is an MSIX package generated from this Flutter
 project by the `msix` package, which is a dev dependency and is configured
 under `msix_config` in `pubspec.yaml`.

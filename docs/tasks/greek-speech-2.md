@@ -1,5 +1,7 @@
 # Greek speech: sherpa-onnx 2 migration
 
+Status: current migration record, classified 2026-12-24. Owner: Greek speech runtime (sherpa-onnx 2) and why eSpeak is excluded. Supersedes the 1.13.8 research in the embedded-voices files. Index: ../README.md.
+
 The historical 1.13.8 licensing blocker is resolved in this integration by using
 sherpa-onnx 2.0.1 and its lexicon frontend. This is a runtime migration, not a
 notice added to the old binaries.

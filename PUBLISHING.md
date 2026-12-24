@@ -1,5 +1,7 @@
 # Open Source App Store Publishing Guide
 
+Status: current guidance, classified 2026-12-24, workflow claims not re-verified against .github/workflows. Owner: open-source channel publishing (GitHub Releases, F-Droid, KDE Store). Store releases: DEPLOYMENT.md and RELEASE_SUMMARY.md. Index: docs/README.md.
+
 This guide explains how to release and publish updates for the open-source version of **Original Bible** across various open-source platforms (GitHub Releases, F-Droid, and KDE Store) in a deterministic, automated way.
 
 ---

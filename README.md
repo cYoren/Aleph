@@ -1,5 +1,7 @@
 # Aleph
 
+<!-- Status: current, classified 2026-12-24. Owner: product overview and build recipe. Version lives in pubspec.yaml, direction in ROADMAP.md, doc map in docs/README.md. -->
+
 Original-language Bible reader for **iOS**, **Android**, and **macOS**, with:
 - Hebrew and Greek source text
 - Word-level lexicon and morphology

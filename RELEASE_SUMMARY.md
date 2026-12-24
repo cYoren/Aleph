@@ -1,5 +1,7 @@
 # Original Bible - Full Release Summary
 
+Status: current release record, classified 2026-12-24, expires at the next release. Owner: platform parity for the candidate named below. Source version lives in pubspec.yaml (1.0.9+33 at classification); live store state comes from the stores. Index: docs/README.md.
+
 ## Platform parity (2026-12-12)
 
 Use `python3 scripts/store_parity.py` to check distribution against the source

@@ -1,5 +1,7 @@
 # F-Droid flavour
 
+Status: current, classified 2026-12-24. Owner: F-Droid flavour boundary. Recipe lives in android/fdroid/; verify there before quoting. Index: ../docs/README.md.
+
 The store builds ship three plugins that F-Droid cannot build or redistribute:
 `in_app_purchase`, `in_app_review` and `shorebird_code_push`.
 

@@ -1,5 +1,7 @@
 # Contributing to Original Bible
 
+Status: current, classified 2026-12-24. Owner: contributor setup and verification. Agent contract: AGENTS.md. Index: docs/README.md.
+
 First off, thank you for your interest in contributing to **Original Bible**! Contributions are what make the open-source community such an amazing place to learn, inspire, and create.
 
 We want to make contributing to this project as easy and safe as possible. Please read the guidelines below to get started.

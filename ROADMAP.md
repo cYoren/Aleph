@@ -1,6 +1,6 @@
 # Original Bible — Roadmap
 
-Status: current
+Status: current, classified 2026-12-24. Owner: direction and priorities. Build and release state live in code, pubspec.yaml and RELEASE_SUMMARY.md, not here. Index: docs/README.md.
 
 ## Mission
 
