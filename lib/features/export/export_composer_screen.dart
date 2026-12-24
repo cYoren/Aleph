@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../data/models/verse.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers/word_provider.dart';
+import '../../shared/utils/share_position_origin.dart';
 
 class ExportComposerScreen extends ConsumerStatefulWidget {
   final Verse verse;
@@ -51,12 +52,13 @@ class _ExportComposerScreenState extends ConsumerState<ExportComposerScreen> {
     [const Color(0xFF751410), const Color(0xFF240201)], // Crimson blood dark
   ];
 
-  Future<void> _exportAndShare() async {
+  Future<void> _exportAndShare(BuildContext anchorContext) async {
     if (_isExporting) return;
 
     setState(() => _isExporting = true);
 
     try {
+      final sharePositionOrigin = sharePositionOriginOf(anchorContext);
       // 1. Capture the exact pixels from the RepaintBoundary
       final boundary =
           _globalKey.currentContext!.findRenderObject()
@@ -74,7 +76,11 @@ class _ExportComposerScreenState extends ConsumerState<ExportComposerScreen> {
 
       // 3. Share it via system sheet
       await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], text: widget.translationText),
+        ShareParams(
+          files: [XFile(file.path)],
+          text: widget.translationText,
+          sharePositionOrigin: sharePositionOrigin,
+        ),
       );
     } catch (e) {
       if (mounted) {
@@ -115,10 +121,12 @@ class _ExportComposerScreenState extends ConsumerState<ExportComposerScreen> {
                     ),
                   ),
                 )
-              : IconButton(
-                  icon: const Icon(Icons.share),
-                  onPressed: _exportAndShare,
-                  tooltip: l10n.shareImage,
+              : Builder(
+                  builder: (buttonContext) => IconButton(
+                    icon: const Icon(Icons.share),
+                    onPressed: () => _exportAndShare(buttonContext),
+                    tooltip: l10n.shareImage,
+                  ),
                 ),
         ],
       ),

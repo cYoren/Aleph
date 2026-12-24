@@ -25,6 +25,7 @@ import '../explain/explain_provider.dart';
 import '../explain/widgets/explain_sheet.dart';
 import '../audio/widgets/recitation_bar.dart';
 import '../../shared/utils/readable_width.dart';
+import '../../shared/utils/share_position_origin.dart';
 import '../../core/usage_events.dart';
 
 class ReadingScreen extends ConsumerStatefulWidget {
@@ -753,13 +754,23 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                 },
               ),
               // Share option
-              ListTile(
-                leading: const Icon(Icons.share),
-                title: Text(l10n.shareVerse),
-                onTap: () {
-                  Navigator.pop(context);
-                  SharePlus.instance.share(ShareParams(text: verseText));
-                },
+              Builder(
+                builder: (tileContext) => ListTile(
+                  leading: const Icon(Icons.share),
+                  title: Text(l10n.shareVerse),
+                  onTap: () {
+                    final sharePositionOrigin = sharePositionOriginOf(
+                      tileContext,
+                    );
+                    Navigator.pop(context);
+                    SharePlus.instance.share(
+                      ShareParams(
+                        text: verseText,
+                        sharePositionOrigin: sharePositionOrigin,
+                      ),
+                    );
+                  },
+                ),
               ),
               // Cinematic Export option
               ListTile(
