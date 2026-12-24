@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/usage_events.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../utils/share_position_origin.dart';
 
 /// A share card rendered to an image: a word or letter in the original script,
 /// a big headline, one line of text and the app's name, on the brand gradient.
@@ -51,9 +52,10 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
   final _key = GlobalKey();
   bool _sharing = false;
 
-  Future<void> _share() async {
+  Future<void> _share(BuildContext anchorContext) async {
     setState(() => _sharing = true);
     try {
+      final sharePositionOrigin = sharePositionOriginOf(anchorContext);
       final boundary =
           _key.currentContext!.findRenderObject() as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 3);
@@ -61,7 +63,11 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       final file = File('${(await getTemporaryDirectory()).path}/aleph.png');
       await file.writeAsBytes(bytes!.buffer.asUint8List());
       await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], text: widget.line),
+        ShareParams(
+          files: [XFile(file.path)],
+          text: widget.line,
+          sharePositionOrigin: sharePositionOrigin,
+        ),
       );
       UsageEvents.record(UsageEvent.cardShared);
     } finally {
@@ -139,10 +145,12 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
           ),
           Padding(
             padding: const EdgeInsets.all(12),
-            child: FilledButton.icon(
-              icon: const Icon(Icons.ios_share),
-              label: Text(l10n.pathShare),
-              onPressed: _sharing ? null : _share,
+            child: Builder(
+              builder: (buttonContext) => FilledButton.icon(
+                icon: const Icon(Icons.ios_share),
+                label: Text(l10n.pathShare),
+                onPressed: _sharing ? null : () => _share(buttonContext),
+              ),
             ),
           ),
         ],
