@@ -105,6 +105,34 @@ void main() {
     });
   });
 
+  group('conjunction shuruq and one-syllable words', () {
+    test('word-initial וּ is the vowel û, and the next bgdkpt spirantizes', () {
+      // Gen 1:4 וּבֵ֥ין and Gen 1:6 וּמַבְדִּ֔יל.
+      expect(syllabifyHebrew('וּבֵ֥ין').segmented, 'û·ḇên');
+      expect(syllabifyHebrew('וּמַבְדִּ֔יל').marked, 'û·maḇ·ˈdîl');
+    });
+
+    test('the shva after word-initial û is vocal', () {
+      // וּבְנֵי (Gen 6:18), וּשְׁמַרְתֶּם (Ex 12:17), וּלְמַעַן, וּדְבַר.
+      expect(syllabifyHebrew('וּבְנֵי').segmented, 'û·ḇə·nê');
+      expect(syllabifyHebrew('וּשְׁמַרְתֶּם').segmented, 'û·šə·mar·tem');
+      expect(syllabifyHebrew('וּלְמַ֣עַן').segmented, 'û·lə·ma·ʿan');
+      expect(syllabifyHebrew('וּדְבַר').segmented, 'û·ḏə·ḇar');
+    });
+
+    test('a vav with dagesh inside a word is still a consonant or mater', () {
+      // שׁוּב: shuruq as a vowel letter after a consonant.
+      expect(syllabifyHebrew('שׁוּב').flat, 'šûḇ');
+    });
+
+    test('a one-syllable word gets no stress mark', () {
+      final word = syllabifyHebrew('אֵ֥ת');
+      expect(word.stressKnown, isTrue);
+      expect(word.marked, 'ʾēṯ');
+      expect(word.marked.contains('ˈ'), isFalse);
+    });
+  });
+
   group('edge cases', () {
     test('returns empty for empty input', () {
       expect(syllabifyHebrew('').isEmpty, isTrue);

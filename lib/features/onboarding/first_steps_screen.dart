@@ -22,6 +22,7 @@ import '../../shared/utils/hebrew_syllables.dart';
 import '../../shared/utils/transliterator.dart';
 import '../../shared/utils/vocabulary_filter.dart';
 import '../../shared/widgets/definition_sheet.dart';
+import '../../shared/widgets/transliteration_text.dart';
 import '../../core/usage_events.dart';
 import '../alphabet/alphabet_provider.dart';
 import '../audio/widgets/recitation_bar.dart';
@@ -790,9 +791,8 @@ class _FirstWordCard extends StatelessWidget {
             ),
           ),
           if (entry.transliteration.isNotEmpty)
-            Text(
+            TransliterationText(
               entry.transliteration,
-              textDirection: TextDirection.ltr,
               style: TextStyle(
                 fontSize: 11,
                 fontStyle: FontStyle.italic,
