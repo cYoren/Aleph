@@ -1,0 +1,64 @@
+name: iOS screens
+
+# Opens the app on an iPhone and an iPad simulator and keeps the screenshots.
+# Free: this repository is public.
+on:
+  pull_request:
+    paths:
+      - 'lib/shared/widgets/**'
+      - 'ios/**'
+      - 'pubspec.lock'
+      - '.github/workflows/ios-screens.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: com.originalbible.originalBible
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          flutter-version: '3.47.0'
+          cache: true
+      - name: Build the Bible database
+        run: |
+          mkdir -p build
+          python3 scripts/build_full_bible_db.py --output assets/bible.db --cache-dir /tmp/bible_cache --strict-coverage --fill-kjv-gaps --emit-coverage-report build/coverage_report.json
+          python3 scripts/prepare_bible_db.py
+      - run: python3 scripts/fetch_embedded_voices.py
+      - name: Build and open each screen
+        run: |
+          set -euo pipefail
+          mkdir -p shots
+          pick() { xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for r in sorted(d) if 'iOS' in r for x in d[r] if x['name'].startswith('$1')][-1])"; }
+          phone=$(pick 'iPhone 17'); pad=$(pick 'iPad Pro')
+          for id in "$phone" "$pad"; do xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b; done
+          for screen in home:/ learn:/learn search:/search; do
+            name=${screen%%:*}
+            flutter build ios --simulator --debug --dart-define=START="${screen#*:}"
+            for id in "$phone" "$pad"; do
+              [ "$id" = "$phone" ] && device=iphone || device=ipad
+              xcrun simctl install "$id" build/ios/iphonesimulator/Runner.app
+              for look in light dark; do
+                xcrun simctl ui "$id" appearance $look
+                xcrun simctl terminate "$id" "$BUNDLE_ID" 2>/dev/null || true
+                xcrun simctl launch "$id" "$BUNDLE_ID"
+                sleep 25
+                xcrun simctl io "$id" screenshot "shots/$device-$name-$look.png"
+              done
+              xcrun simctl spawn "$id" launchctl list | grep -q "$BUNDLE_ID" || { echo "The app is not running on $device"; exit 1; }
+            done
+          done
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: {name: ios-screens, path: shots}

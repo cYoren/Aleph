@@ -10,6 +10,10 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'subosito/flutter-action@v2.24.0'
+    '.github/workflows/ios-screens.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'subosito/flutter-action@v2.24.0'
     '.github/workflows/ios-testflight.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
