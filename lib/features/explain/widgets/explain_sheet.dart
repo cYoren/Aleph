@@ -161,7 +161,13 @@ class _Body extends StatelessWidget {
         final problem = ExplainQualityCheck.problemWith(text);
         return ListView(
           controller: scrollController,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          // On iPhone the glass tab bar floats over this sheet.
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             if (problem != null) ...[
               Container(
