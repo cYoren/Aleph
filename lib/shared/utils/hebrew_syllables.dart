@@ -3,7 +3,7 @@
 /// The Masoretic pointing is very nearly a phonemic transcription, and the
 /// cantillation tells us which syllable carries the tone (see
 /// `cantillation.dart`). Together they let us show a learner not just *what*
-/// the letters say but *how the word is spoken*: `bə·rē·ˈšîṯ`.
+/// the letters say but *how the word is spoken*: `bə·rēʾ·ˈšîṯ`.
 ///
 /// This is a pedagogical rendering, not a scholarly phonological analysis.
 /// Two places where it approximates:
@@ -52,9 +52,12 @@ class SyllabifiedWord {
   /// Syllable breaks only: `bə·rē·šîṯ`.
   String get segmented => syllables.map((s) => s.text).join('·');
 
-  /// Syllable breaks with the tone marked: `bə·rē·ˈšîṯ`.
+  /// Syllable breaks with the tone marked: `bə·rēʾ·ˈšîṯ`.
+  ///
+  /// A word of one syllable carries no mark: the tone has nowhere else to go,
+  /// and `ˈʾēṯ` only puts a second tick beside the alef's.
   String get marked {
-    if (!stressKnown) return segmented;
+    if (!stressKnown || syllables.length < 2) return segmented;
     final buffer = StringBuffer();
     for (int i = 0; i < syllables.length; i++) {
       if (i > 0) buffer.write('·');
@@ -205,6 +208,8 @@ bool _isVocalShva(
 ) {
   if (i == 0) return true;
   if (forte[i]) return true;
+  // After the conjunction û (וּ) the first letter's shva is vocal: û·ḇə·nê.
+  if (i == 1 && _isInitialShureq(units)) return true;
 
   final previous = units[i - 1];
 
@@ -220,6 +225,17 @@ bool _isVocalShva(
     return true;
   }
   return false;
+}
+
+/// Whether the word opens with the conjunction וּ read as the vowel û: a vav
+/// with a dagesh and nothing else under it, followed by another letter.
+bool _isInitialShureq(List<_LetterUnit> units) {
+  if (units.length < 2) return false;
+  final first = units.first;
+  return first.consonant == _vav &&
+      first.hasDagesh &&
+      first.vowel == null &&
+      !first.hasShva;
 }
 
 /// Marks which dagesh points are forte (doubling) rather than lene.
@@ -266,7 +282,11 @@ class _Nuclei {
   /// neighbouring syllable as a vowel letter.
   final List<bool> absorbed;
 
-  const _Nuclei(this.nucleus, this.absorbed);
+  /// Units that are a vowel and nothing else: the conjunction וּ (shuruq) at
+  /// the start of a word is read û, with no consonant (ûḇên, not wbên).
+  final List<bool> vowelOnly;
+
+  const _Nuclei(this.nucleus, this.absorbed, this.vowelOnly);
 }
 
 /// Works out each syllable nucleus, folding matres lectionis into the vowel
@@ -278,11 +298,24 @@ class _Nuclei {
 _Nuclei _resolveNuclei(List<_LetterUnit> units, List<bool> forte) {
   final nucleus = List<String?>.filled(units.length, null);
   final absorbed = List<bool>.filled(units.length, false);
+  final vowelOnly = List<bool>.filled(units.length, false);
 
   for (int i = 0; i < units.length; i++) {
     if (absorbed[i]) continue;
     final unit = units[i];
     final next = i + 1 < units.length ? units[i + 1] : null;
+
+    // Word-initial shuruq: the conjunction "and" before a labial or a shva.
+    if (i == 0 &&
+        next != null &&
+        unit.consonant == _vav &&
+        unit.hasDagesh &&
+        unit.vowel == null &&
+        !unit.hasShva) {
+      nucleus[i] = 'û';
+      vowelOnly[i] = true;
+      continue;
+    }
 
     String? base;
 
@@ -322,7 +355,7 @@ _Nuclei _resolveNuclei(List<_LetterUnit> units, List<bool> forte) {
     nucleus[i] = base;
   }
 
-  return _Nuclei(nucleus, absorbed);
+  return _Nuclei(nucleus, absorbed, vowelOnly);
 }
 
 /// Builds the syllables of a parsed word.
@@ -362,10 +395,11 @@ List<Syllable> _buildSyllables(List<_LetterUnit> units) {
       continue;
     }
 
-    final consonant =
-        _spirantized.containsKey(unit.consonant) &&
-            !unit.hasDagesh &&
-            afterVowel
+    final consonant = resolved.vowelOnly[i]
+        ? ''
+        : _spirantized.containsKey(unit.consonant) &&
+              !unit.hasDagesh &&
+              afterVowel
         ? _spirantized[unit.consonant]!
         : _consonantText(unit, false);
 
