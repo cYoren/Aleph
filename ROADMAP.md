@@ -29,8 +29,10 @@ read `queue.md` before starting anything that looks like mass content work.
 ## Phase 0 — The on-ramp (the current priority) — **shipped 2026-11-13**
 
 What someone who has never read a Hebrew letter sees in the first ten minutes is
-now a path, not a library: `/start`, reached automatically when onboarding ends
-(and from a card at the top of the home screen until it is done).
+now a path, not a library: `/start`, reached from the "Start here" card at the
+top of the home screen until it is done or skipped. Since #56 (2026-12-15)
+onboarding ends on home and the lesson is an option, no longer opened
+automatically.
 
 1. **Three letters** — alef, bet, gimel (or alpha, beta, gamma) with the sound
    each makes and the example word the alphabet guide already teaches.
@@ -51,9 +53,10 @@ anonymous event (`first_verse_read`, `first_review_done`) with no text and no
 timing.
 
 Tests: `test/first_steps_widget_test.dart` (each step renders what it promises),
-`test/first_run_test.dart` (the clock), plus the startup gate change covered by
-`test/release_readiness_widget_test.dart` and
-`test/onboarding_activation_test.dart`.
+`test/first_run_test.dart` (the clock), plus onboarding landing on home covered
+by `test/onboarding_activation_test.dart` and
+`test/release_readiness_widget_test.dart`, which also runs the startup gate on a
+first launch. The returning-reader race in the gate has no test yet.
 
 ---
 
