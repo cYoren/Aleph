@@ -438,9 +438,11 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
               (v) => v.verseNumber == settings.lastReadVerse,
             ),
             count: readingState.verses.length,
-            padding: EdgeInsets.symmetric(
-              horizontal: readableGutter(context),
-              vertical: 8,
+            padding: EdgeInsets.fromLTRB(
+              readableGutter(context),
+              8,
+              readableGutter(context),
+              8 + MediaQuery.paddingOf(context).bottom,
             ),
             itemBuilder: (context, index) {
               final verse = readingState.verses[index];

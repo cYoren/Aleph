@@ -61,6 +61,7 @@ dependencies:
   sentry_flutter: ^10.9.0
   in_app_purchase: ^3.3.2
   url_launcher: ^6.3.3
+  liquid_glass_widgets: ^1.33.0
 
 dev_dependencies:
   integration_test:

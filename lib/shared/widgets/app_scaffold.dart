@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 
@@ -58,6 +60,34 @@ class _AppScaffoldState extends State<AppScaffold> {
       builder: (context, constraints) {
         final selected = _calculateSelectedIndex(context);
         if (constraints.maxWidth < 720) {
+          // iPhone: a floating Liquid Glass bar, as iOS 26 draws its own. The
+          // page runs underneath it, and `extendBody` reports the bar's height
+          // as bottom padding so lists can still scroll their last row clear.
+          if (defaultTargetPlatform == TargetPlatform.iOS && !kIsWeb) {
+            final scheme = Theme.of(context).colorScheme;
+            return Scaffold(
+              extendBody: true,
+              body: widget.child,
+              bottomNavigationBar: GlassTabBar.bottom(
+                selectedIndex: selected,
+                onTabSelected: (index) => _onItemTapped(index, context),
+                horizontalPadding: 16,
+                verticalPadding: 8,
+                selectedIconColor: scheme.primary,
+                selectedLabelColor: scheme.primary,
+                unselectedIconColor: scheme.onSurface,
+                unselectedLabelColor: scheme.onSurface,
+                tabs: [
+                  for (final (icon, selectedIcon, label) in destinations)
+                    GlassTab(
+                      icon: Icon(icon),
+                      activeIcon: Icon(selectedIcon),
+                      label: label,
+                    ),
+                ],
+              ),
+            );
+          }
           return Scaffold(
             body: widget.child,
             bottomNavigationBar: NavigationBar(

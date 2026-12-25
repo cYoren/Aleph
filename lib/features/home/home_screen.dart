@@ -154,7 +154,7 @@ class HomeScreen extends ConsumerWidget {
             readableGutter(context, minimum: 20),
             24,
             readableGutter(context, minimum: 20),
-            32,
+            32 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             // Before the reader has read one verse, the first thing on this
