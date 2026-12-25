@@ -1,5 +1,7 @@
 # Positioning: Aleph
 
+Status: current, classified 2026-12-24. Owner: name, positioning and listing claims. Shipped features are owned by README.md and code; re-check claims against the current release before reuse. Index: docs/README.md.
+
 ## The name — decided
 
 **The app is named Aleph**, with the tagline *Learn the Original Bible*. The

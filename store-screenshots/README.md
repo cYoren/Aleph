@@ -1,5 +1,7 @@
 # Original Bible store screenshots
 
+Status: historical capture record, classified 2026-12-24. Owner: provenance of the native simulator captures named below. Finished sets: ../screenshots/README.md. Index: ../docs/README.md.
+
 ## Native provenance
 
 - Bundle ID: `com.originalbible.originalBible`

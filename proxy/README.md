@@ -1,5 +1,7 @@
 # Aleph AI proxy and usage counts
 
+Status: current, classified 2026-12-24. Owner: AI proxy deploy and usage counts. Secret values never go in this file, names only. Index: ../docs/README.md.
+
 A Cloudflare Worker that holds the OpenRouter key, so release builds no longer
 need `--dart-define=OPENROUTER_API_KEY` (a key compiled into the app can be
 pulled out of the binary by anyone).

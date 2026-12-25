@@ -1,5 +1,7 @@
 # Work queue for a scheduled worker
 
+Status: current queue, classified 2026-12-24. Owner: scheduled-worker task state. Worker prompt: WORKER.md (exempt from headers). A task row is current only while its Status line says open. Index: docs/README.md.
+
 Batched, token-heavy jobs that are cheap to specify and expensive to do inline.
 Each task below is self-contained: paste the **Prompt** block into a scheduled
 worker, and it has everything it needs without this conversation.

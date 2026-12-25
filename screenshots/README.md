@@ -1,5 +1,7 @@
 # Store screenshots
 
+Status: current, classified 2026-12-24. Owner: finished store screenshot sets in screenshots/store. Capture provenance: ../store-screenshots/README.md. Index: ../docs/README.md.
+
 `screenshots/store/` holds the finished, upload-ready sets:
 
 ```

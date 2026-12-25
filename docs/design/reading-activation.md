@@ -1,5 +1,7 @@
 # Aleph: first reading and home refinement
 
+Status: current design record, classified 2026-12-24, completion pass dated 2026-11-04. Owner: first-reading and home refinement decisions. Direction: ../../ROADMAP.md. Index: ../README.md.
+
 ## Product and scope
 
 Audience: people learning to read Hebrew and Greek, including beginners who do

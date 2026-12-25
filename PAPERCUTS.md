@@ -1,5 +1,7 @@
 # Project friction log
 
+Status: current log, classified 2026-12-24. Owner: open friction items. Dated entries are evidence from their date, re-verify before acting. Index: docs/README.md.
+
 ## Open
 
 - [ ] **Real asset I/O never settles inside a widget test.** `rootBundle.loadString`
