@@ -72,7 +72,8 @@ class _AppScaffoldState extends State<AppScaffold> {
                 selectedIndex: selected,
                 onTabSelected: (index) => _onItemTapped(index, context),
                 horizontalPadding: 16,
-                verticalPadding: 8,
+                // Clears the home indicator, as iOS places its own bar.
+                verticalPadding: 20,
                 selectedIconColor: scheme.primary,
                 selectedLabelColor: scheme.primary,
                 unselectedIconColor: scheme.onSurface,

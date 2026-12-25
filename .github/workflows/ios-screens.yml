@@ -6,6 +6,11 @@ on:
   pull_request:
     paths:
       - 'lib/shared/widgets/**'
+      - 'lib/features/home/**'
+      - 'lib/features/learning/**'
+      - 'lib/features/reading/**'
+      - 'lib/features/search/**'
+      - 'lib/features/bookmarks/**'
       - 'ios/**'
       - 'pubspec.lock'
       - '.github/workflows/ios-screens.yml'
