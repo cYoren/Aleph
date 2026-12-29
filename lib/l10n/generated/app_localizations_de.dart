@@ -746,6 +746,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'KI-Erklärungen sind in den Einstellungen ausgeschaltet.';
 
   @override
+  String get explainErrorMisconfigured =>
+      'Der KI-Dienst ist gerade nicht eingerichtet. Versuchen Sie es später erneut.';
+
+  @override
   String get explainRetry => 'Erneut versuchen';
 
   @override
@@ -795,6 +799,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get onboardingAiPrivacy =>
       'Wenn aktiviert, wird der Vers, zu dem Sie fragen, über das Internet zur Erklärung gesendet. Absturzberichte, optionale Nutzungszahlen, Trinkgelder und Update-Prüfungen nutzen ebenfalls das Internet; jede hat ihren eigenen Schalter in den Einstellungen. Alles andere funktioniert offline.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Absturzberichte und Datenschutz';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph sendet standardmäßig Absturzberichte, damit Abstürze behoben werden. Nie Versinhalt, Fragen oder Leseverlauf. Sie können das jederzeit in den Einstellungen ändern.';
 
   @override
   String get reciteFromHere => 'Ab hier vorlesen';

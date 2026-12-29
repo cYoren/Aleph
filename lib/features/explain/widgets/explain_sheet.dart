@@ -230,10 +230,11 @@ class _Body extends StatelessWidget {
           ExplainFailure.offline => l10n.explainErrorOffline,
           ExplainFailure.rateLimited => l10n.explainErrorRateLimited,
           ExplainFailure.notConsented => l10n.explainErrorDisabled,
+          ExplainFailure.misconfigured => l10n.explainErrorMisconfigured,
           _ => l10n.explainErrorGeneric,
         };
         return Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -265,7 +266,7 @@ class _Body extends StatelessWidget {
           alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
         );
         return Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
             child: Column(
               mainAxisSize: MainAxisSize.min,

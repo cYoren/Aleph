@@ -13,6 +13,16 @@ import 'package:original_bible/features/settings/settings_provider.dart';
 import 'package:original_bible/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+
+class _FailingWriteStore extends InMemorySharedPreferencesStore {
+  _FailingWriteStore(super.data) : super.withData();
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async =>
+      false;
+}
 
 http.Response _completion([String text = 'The word creates. It is a full sentence answer for the reader.']) {
   return http.Response.bytes(
@@ -252,9 +262,65 @@ void main() {
       addTearDown(notifier.dispose);
       await _waitFor(() => notifier.state.isLoaded);
 
-      // A direct reservation respects the limit, and one with a bad store fails.
       final limit = await notifier.reserveAiExplainUse(limit: 1);
       expect(limit.status, AiQuotaStatus.limitReached);
+    });
+
+    test('a failed reserve write blocks sending and rolls the count back',
+        () async {
+      final now = DateTime(2026, 12, 29, 10);
+      SharedPreferencesStorePlatform.instance = _FailingWriteStore({
+        'flutter.aiExplainEnabled': true,
+        'flutter.aiExplainUsageDay': aiUsageDayKey(now),
+        'flutter.aiExplainUsedToday': 0,
+      });
+      SharedPreferences.resetStatic();
+      var calls = 0;
+      final c = _container(() => now, (_) async {
+        calls++;
+        return _completion();
+      });
+      await _waitSettingsLoaded(c);
+
+      await c.read(explainProvider.notifier).request(_request);
+      expect(calls, 0);
+      expect(c.read(explainProvider), isA<ExplainFailed>());
+      expect(c.read(settingsProvider).aiExplainUsedToday, 0);
+    });
+
+    test('turning AI off during a definite failure releases the use',
+        () async {
+      final now = DateTime(2026, 12, 29, 10);
+      SharedPreferences.setMockInitialValues({
+        'aiExplainEnabled': true,
+        'aiExplainUsageDay': aiUsageDayKey(now),
+        'aiExplainUsedToday': 0,
+      });
+      late ProviderContainer c;
+      final service = ExplainService(
+        apiKeyOverride: 'test-key',
+        client: MockClient((request) async {
+          // Rebuilds and disposes explainProvider while the request is in flight.
+          await c.read(settingsProvider.notifier).setAppLanguage('pt');
+          return http.Response('slow down', 429);
+        }),
+      );
+      c = ProviderContainer(
+        overrides: [
+          clockProvider.overrideWithValue(() => now),
+          explainServiceProvider.overrideWithValue(service),
+        ],
+      );
+      addTearDown(() {
+        c.dispose();
+        service.dispose();
+      });
+      await _waitSettingsLoaded(c);
+
+      final pending = c.read(explainProvider.notifier).request(_request);
+      await pending.timeout(const Duration(seconds: 2));
+      expect(c.read(settingsProvider).aiExplainUsedToday, 0);
+      expect(c.read(explainProvider), isA<ExplainIdle>());
     });
   });
 

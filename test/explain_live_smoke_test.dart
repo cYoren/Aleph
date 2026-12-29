@@ -15,8 +15,11 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:original_bible/features/explain/explain_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({'aiExplainEnabled': true}));
   final hasKey = kCompiledApiKey.isNotEmpty;
 
   group(

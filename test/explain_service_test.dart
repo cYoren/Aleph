@@ -242,6 +242,26 @@ void main() {
       );
     });
 
+    test('maps a missing proxy binding 503 to a named misconfigured state',
+        () async {
+      final service = _service(
+        (_) async => http.Response(
+          '{"error":"missing_binding","binding":"LIMITER"}',
+          503,
+        ),
+      );
+      await expectLater(
+        _explain(service),
+        throwsA(
+          isA<ExplainException>().having(
+            (e) => e.failure,
+            'failure',
+            ExplainFailure.misconfigured,
+          ),
+        ),
+      );
+    });
+
     test('maps 429 to rate limited, which a free tier will hit', () async {
       final service = _service((_) async => http.Response('slow down', 429));
       await expectLater(

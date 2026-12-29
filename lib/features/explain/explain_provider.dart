@@ -168,7 +168,7 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
         if (generation != _generation || !mounted) {
           // Nothing was sent, so a claimed use is a definite failure.
           if (reservation.status == AiQuotaStatus.reserved) {
-            await release(reservation.day);
+            await _safeRelease(reservation.day);
           }
           return;
         }
@@ -200,7 +200,7 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
       if (reservation != null &&
           reservation.status == AiQuotaStatus.reserved &&
           !e.uncertain) {
-        await release(reservation.day);
+        await _safeRelease(reservation.day);
       }
       if (generation != _generation || !mounted) return;
       state = ExplainFailed(e.failure);
@@ -211,6 +211,15 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
     } finally {
       if (identical(_abort, abort)) _abort = null;
       if (!abort.isCompleted) abort.complete();
+    }
+  }
+
+  Future<void> _safeRelease(String day) async {
+    try {
+      await release(day);
+    } catch (_) {
+      // A disposed provider must not turn a failed request into an unhandled
+      // exception; the captured settings notifier normally handles this.
     }
   }
 
@@ -235,14 +244,16 @@ final explainProvider =
   // Rebuild (and dispose the old notifier, aborting its request) when the
   // reader turns AI explanations off.
   ref.watch(settingsProvider.select((s) => s.aiExplainEnabled));
+  // Capture the settings notifier now: the closures below can outlive this
+  // provider's Ref when the provider is disposed mid-request.
+  final settings = ref.read(settingsProvider.notifier);
+  final clock = ref.watch(clockProvider);
   return ExplainNotifier(
     ref.watch(explainServiceProvider),
     kExplainLanguageNames[language] ?? 'English',
     ref.watch(explainModelProvider),
-    reserve: (limit) =>
-        ref.read(settingsProvider.notifier).reserveAiExplainUse(limit: limit),
-    release: (day) =>
-        ref.read(settingsProvider.notifier).releaseAiExplainReservation(day),
-    now: ref.watch(clockProvider),
+    reserve: (limit) => settings.reserveAiExplainUse(limit: limit),
+    release: (day) => settings.releaseAiExplainReservation(day),
+    now: clock,
   );
 });

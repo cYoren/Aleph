@@ -754,6 +754,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get explainErrorDisabled => 'ИИ-объяснения отключены в настройках.';
 
   @override
+  String get explainErrorMisconfigured =>
+      'ИИ-сервис сейчас не настроен. Повторите попытку позже.';
+
+  @override
   String get explainRetry => 'Повторить';
 
   @override
@@ -803,6 +807,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get onboardingAiPrivacy =>
       'При включении стих, о котором вы спрашиваете, отправляется через интернет для объяснения. Отчёты о сбоях, необязательная статистика использования, чаевые и проверка обновлений тоже используют интернет; у каждого свой переключатель в настройках. Всё остальное работает офлайн.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Отчёты о сбоях и конфиденциальность';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph по умолчанию отправляет отчёты о сбоях, чтобы их исправляли. Никогда текст стихов, вопросы или историю чтения. Это можно изменить в любой момент в настройках.';
 
   @override
   String get reciteFromHere => 'Читать вслух отсюда';

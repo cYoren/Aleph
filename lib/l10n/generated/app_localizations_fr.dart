@@ -746,6 +746,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les explications IA sont désactivées dans les Réglages.';
 
   @override
+  String get explainErrorMisconfigured =>
+      'Le service IA n\'est pas configuré pour le moment. Réessayez plus tard.';
+
+  @override
   String get explainRetry => 'Réessayer';
 
   @override
@@ -795,6 +799,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get onboardingAiPrivacy =>
       'Une fois activé, le verset sur lequel vous posez une question est envoyé par internet pour être expliqué. Les rapports de plantage, les statistiques d\'usage optionnelles, les pourboires et les vérifications de mise à jour utilisent aussi internet ; chacun a son propre réglage dans les Réglages. Tout le reste fonctionne hors ligne.';
+
+  @override
+  String get onboardingPrivacyTitle =>
+      'Rapports de plantage et confidentialité';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph envoie des rapports de plantage par défaut pour les corriger. Jamais le texte des versets, les questions ou l\'historique de lecture. Vous pouvez changer cela à tout moment dans les Réglages.';
 
   @override
   String get reciteFromHere => 'Réciter à partir d\'ici';

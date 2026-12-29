@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,9 +10,12 @@ import 'package:original_bible/core/telemetry_gate.dart';
 import 'package:original_bible/core/telemetry_scrub.dart';
 import 'package:original_bible/core/telemetry_startup.dart';
 import 'package:original_bible/core/usage_events.dart';
+import 'package:original_bible/features/explain/explain_health.dart';
 import 'package:original_bible/features/explain/explain_model.dart';
 import 'package:original_bible/features/explain/explain_provider.dart';
 import 'package:original_bible/features/explain/explain_service.dart';
+import 'package:original_bible/features/explain/widgets/explain_sheet.dart';
+import 'package:original_bible/l10n/generated/app_localizations.dart';
 import 'package:original_bible/features/settings/settings_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
@@ -44,6 +48,26 @@ class _RecordingClient extends http.BaseClient {
       events.add((entry as Map)['event'] as String);
     }
     return http.StreamedResponse(const Stream<List<int>>.empty(), 200);
+  }
+}
+
+class _BlockingClient extends http.BaseClient {
+  final List<String> events = [];
+  final Completer<http.StreamedResponse> gate = Completer();
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final body = jsonDecode(await request.finalize().bytesToString());
+    for (final entry in (body['batch'] as List)) {
+      events.add((entry as Map)['event'] as String);
+    }
+    return gate.future;
+  }
+
+  void release() {
+    if (!gate.isCompleted) {
+      gate.complete(http.StreamedResponse(const Stream<List<int>>.empty(), 200));
+    }
   }
 }
 
@@ -236,6 +260,79 @@ void main() {
       ]);
       expect(ids.toSet(), hasLength(1));
     });
+
+    test('re-opting in starts clean and sends first_value again', () async {
+      debugUsageCountsOverride = true;
+      SharedPreferences.setMockInitialValues({
+        'usageSharingEnabled': true,
+        'installDay': '2026-12-01',
+        'analyticsDistinctId': 'reader-1',
+        'appLanguage': 'en',
+      });
+      final client = _RecordingClient();
+      debugPostHogClient = client;
+
+      final notifier = UsageSharingNotifier();
+      addTearDown(notifier.dispose);
+      await _waitFor(() => notifier.state.loaded);
+
+      await UsageEvents.recordChapterRead(bookId: 'GEN', isOldTestament: true);
+      await _waitFor(() => client.events.length >= 2);
+      expect(client.events, ['chapter_read', 'first_value']);
+
+      expect(await notifier.set(false), isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getInt('firstValueAt'), isNull);
+      expect(prefs.getString('analyticsDistinctId'), isNull);
+      expect(prefs.getString('installDay'), isNull);
+      expect(client.events.last, 'settings_analytics_opt_out');
+
+      expect(await notifier.set(true), isTrue);
+      final before = client.events.length;
+      await UsageEvents.recordChapterRead(bookId: 'JHN', isOldTestament: false);
+      await _waitFor(() => client.events.length >= before + 2);
+      expect(
+        client.events.sublist(before),
+        ['chapter_read', 'first_value'],
+      );
+    });
+
+    test('concurrent opt-out toggles are ignored while the first runs',
+        () async {
+      debugUsageCountsOverride = true;
+      SharedPreferences.setMockInitialValues({
+        'usageSharingEnabled': true,
+        'installDay': '2026-12-01',
+        'analyticsDistinctId': 'reader-1',
+        'firstValueAt': 123,
+        'appLanguage': 'en',
+      });
+      final client = _BlockingClient();
+      debugPostHogClient = client;
+
+      final notifier = UsageSharingNotifier();
+      addTearDown(notifier.dispose);
+      await _waitFor(() => notifier.state.loaded);
+
+      final first = notifier.set(false);
+      await _waitFor(() => client.events.isNotEmpty);
+      expect(notifier.state.enabled, isFalse);
+      expect(notifier.state.busy, isTrue);
+
+      expect(await notifier.set(false), isFalse);
+      expect(await notifier.set(true), isFalse);
+      expect(client.events, ['settings_analytics_opt_out']);
+
+      client.release();
+      expect(await first, isTrue);
+      expect(notifier.state.enabled, isFalse);
+      expect(notifier.state.busy, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('usageSharingEnabled'), isFalse);
+      expect(prefs.getString('analyticsDistinctId'), isNull);
+      expect(prefs.getString('installDay'), isNull);
+      expect(prefs.getInt('firstValueAt'), isNull);
+    });
   });
 
   group('Sentry consent and scrub', () {
@@ -253,6 +350,21 @@ void main() {
     test('startup skips Sentry when preferences cannot be read', () async {
       SharedPreferencesStorePlatform.instance = _FailingReadStore();
       SharedPreferences.resetStatic();
+      var started = 0;
+      await startWithTelemetry(
+        release: true,
+        runApp: () async => started++,
+      );
+      expect(started, 1);
+      expect(Sentry.isEnabled, isFalse);
+    });
+
+    test('a corrupt settings value keeps Sentry off at startup', () async {
+      SharedPreferences.setMockInitialValues({
+        'themeMode': 'not an int',
+        'crashReportingEnabled': true,
+      });
+      expect(await crashReportingAllowed(), isFalse);
       var started = 0;
       await startWithTelemetry(
         release: true,
@@ -384,6 +496,7 @@ void main() {
 
       expect(client.aborted, isTrue);
       expect(container.read(explainProvider), isA<ExplainIdle>());
+      expect(await ExplainHealthStore().samples(), isEmpty);
     });
 
     test('closing the sheet aborts the network request', () async {
@@ -419,6 +532,72 @@ void main() {
       await pending.timeout(const Duration(seconds: 2));
       expect(client.aborted, isTrue);
       expect(notifier.state, isA<ExplainIdle>());
+      expect(await ExplainHealthStore().samples(), isEmpty);
+    });
+
+    testWidgets('closing the explain sheet aborts the request', (tester) async {
+      SharedPreferences.setMockInitialValues({'aiExplainEnabled': true});
+      final client = _AbortAwareClient();
+      final service = ExplainService(
+        client: client,
+        apiKeyOverride: '',
+        proxyUrlOverride: 'https://proxy.example/explain',
+      );
+      addTearDown(service.dispose);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [explainServiceProvider.overrideWithValue(service)],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const _SheetHost(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open explain'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await client.started.future.timeout(const Duration(seconds: 2));
+      expect(find.byIcon(Icons.close), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(client.aborted, isTrue);
+      final samples = await ExplainHealthStore().samples();
+      expect(samples, isEmpty, reason: '${samples.map((s) => s.note).toList()}');
     });
   });
+}
+
+class _SheetHost extends ConsumerWidget {
+  const _SheetHost();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final loaded = ref.watch(settingsProvider.select((s) => s.isLoaded));
+    return Scaffold(
+      body: Center(
+        child: loaded
+            ? ElevatedButton(
+                onPressed: () => ExplainSheet.show(
+                  context,
+                  ref,
+                  reference: 'Genesis 1:1',
+                  request: const ExplainRequest(
+                    reference: 'Genesis 1:1',
+                    originalText: 'בְּרֵאשִׁית',
+                    translationText: 'In the beginning',
+                    isHebrew: true,
+                  ),
+                ),
+                child: const Text('Open explain'),
+              )
+            : const SizedBox.shrink(),
+      ),
+    );
+  }
 }

@@ -739,6 +739,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'AI explanations are turned off in Settings.';
 
   @override
+  String get explainErrorMisconfigured =>
+      'The AI service is not set up right now. Try again later.';
+
+  @override
   String get explainRetry => 'Try again';
 
   @override
@@ -787,6 +791,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingAiPrivacy =>
       'When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; each has its own switch in Settings. Everything else works offline.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Crash reports and privacy';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings.';
 
   @override
   String get reciteFromHere => 'Recite from here';

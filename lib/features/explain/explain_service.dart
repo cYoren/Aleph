@@ -66,6 +66,9 @@ enum ExplainFailure {
 
   /// The reader switched AI explanations off in Settings.
   notConsented,
+
+  /// The proxy refused because a server binding or configuration is missing.
+  misconfigured,
 }
 
 class ExplainException implements Exception {
@@ -198,7 +201,7 @@ class ExplainService {
       await _recordError(config, stopwatch, 'timeout');
       throw const ExplainException.uncertain(ExplainFailure.offline, 'timeout');
     } on http.RequestAbortedException {
-      await _recordError(config, stopwatch, 'aborted');
+      // The reader closed the sheet or turned consent off: not a model fault.
       throw const ExplainException.uncertain(ExplainFailure.offline, 'aborted');
     } catch (e) {
       if (kDebugMode) debugPrint('ExplainService network failure: $e');
@@ -214,6 +217,9 @@ class ExplainService {
       await _recordError(config, stopwatch, 'rate limited');
       throw ExplainException(ExplainFailure.rateLimited, response.body);
     }
+    if (response.statusCode == 503) {
+      throw ExplainException(ExplainFailure.misconfigured, response.body);
+    }
     if (response.statusCode != 200) {
       await _recordError(config, stopwatch, 'HTTP ${response.statusCode}');
       throw ExplainException(
@@ -223,7 +229,8 @@ class ExplainService {
     }
 
     if (!await hasConsent()) {
-      await _recordError(config, stopwatch, 'consent withdrawn');
+      // Consent withdrawn after dispatch: keep the quota charged, but this is
+      // not a model failure for diagnostics.
       throw const ExplainException.uncertain(ExplainFailure.notConsented);
     }
 

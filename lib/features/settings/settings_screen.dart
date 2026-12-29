@@ -433,7 +433,7 @@ class SettingsScreen extends ConsumerWidget {
                   title: Text(l10n.usageSharingTitle),
                   subtitle: Text(l10n.usageSharingSubtitle),
                   value: sharing.enabled,
-                  onChanged: !sharing.loaded
+                  onChanged: !sharing.loaded || sharing.busy
                       ? null
                       : (bool value) async {
                           final ok = await ref

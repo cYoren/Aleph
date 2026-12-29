@@ -125,12 +125,20 @@ class UsageEvents {
     client.close();
   }
 
-  /// Aborts every usage event request still in flight.
+  /// Clears the in-memory milestone guards, e.g. after an opt-out.
+  static void clearPendingMilestones() {
+    _pendingOpenDay = null;
+    _pendingFirstValue = null;
+  }
+
+  /// Aborts every usage event request still in flight and clears the
+  /// milestone guards so a later opt-in starts clean.
   static void cancelInFlight() {
     for (final client in _activeClients.toList()) {
       client.close();
     }
     _activeClients.clear();
+    clearPendingMilestones();
   }
 
   static void _clearPending({required bool open, required bool firstValue}) {
@@ -247,7 +255,10 @@ class UsageEvents {
               return;
             }
             final prefs = await SharedPreferences.getInstance();
-            if (!(prefs.getBool(_enabledKey) ?? false)) return;
+            if (!(prefs.getBool(_enabledKey) ?? false)) {
+              _clearPending(open: stampOpen, firstValue: stampFirstValue);
+              return;
+            }
             if (stampOpen) {
               await prefs.setString(_lastOpenKey, today);
               if (_pendingOpenDay == today) _pendingOpenDay = null;
@@ -397,13 +408,19 @@ class UsageEvents {
 class UsageSharingState {
   final bool enabled;
   final bool loaded;
+  final bool busy;
 
-  const UsageSharingState({this.enabled = false, this.loaded = false});
+  const UsageSharingState({
+    this.enabled = false,
+    this.loaded = false,
+    this.busy = false,
+  });
 
-  UsageSharingState copyWith({bool? enabled, bool? loaded}) =>
+  UsageSharingState copyWith({bool? enabled, bool? loaded, bool? busy}) =>
       UsageSharingState(
         enabled: enabled ?? this.enabled,
         loaded: loaded ?? this.loaded,
+        busy: busy ?? this.busy,
       );
 }
 
@@ -418,6 +435,8 @@ class UsageSharingNotifier extends StateNotifier<UsageSharingState> {
     _load();
   }
 
+  bool _busy = false;
+
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -425,11 +444,7 @@ class UsageSharingNotifier extends StateNotifier<UsageSharingState> {
       if (!enabled) {
         // A previous opt-out that could not finish removing its local data is
         // cleaned up on the next load, without sending anything.
-        try {
-          await prefs.remove(_installKey);
-          await prefs.remove(_lastOpenKey);
-          await clearAnalyticsIdentity();
-        } catch (_) {}
+        await _cleanupLocal(prefs);
       }
       if (mounted) {
         state = UsageSharingState(enabled: enabled, loaded: true);
@@ -442,51 +457,75 @@ class UsageSharingNotifier extends StateNotifier<UsageSharingState> {
     }
   }
 
-  /// Saves the switch first. Returns false when the write failed, leaving the
-  /// state unchanged so the UI can show the error and offer a retry.
-  Future<bool> set(bool enabled) async {
-    final SharedPreferences prefs;
-    final bool wasEnabled;
-    final bool saved;
-    try {
-      prefs = await SharedPreferences.getInstance();
-      wasEnabled =
-          (prefs.getBool(_enabledKey) ?? false) || (mounted && state.enabled);
-      saved = await prefs.setBool(_enabledKey, enabled);
-      if (!saved) {
-        try {
-          await prefs.reload();
-        } catch (_) {}
-        return false;
-      }
-    } catch (_) {
-      return false;
-    }
-
-    if (enabled) {
-      if (mounted) {
-        state = const UsageSharingState(enabled: true, loaded: true);
-      }
-      return true;
-    }
-
-    // Persisted off first; now stop sends under way, disclose the decision,
-    // and erase the identity plus install day.
-    UsageEvents.cancelInFlight();
-    if (wasEnabled) {
-      await UsageEvents.recordAnalyticsOptOut(prefs);
-    }
+  Future<bool> _cleanupLocal(SharedPreferences prefs) async {
     var cleaned = true;
     try {
       if (!(await prefs.remove(_installKey))) cleaned = false;
       if (!(await prefs.remove(_lastOpenKey))) cleaned = false;
+      if (!(await prefs.remove(_firstValueKey))) cleaned = false;
       if (!(await clearAnalyticsIdentity())) cleaned = false;
     } catch (_) {
       cleaned = false;
     }
-    if (mounted) {
-      state = const UsageSharingState(enabled: false, loaded: true);
-    }
     return cleaned;
+  }
+
+  /// Saves the switch first. Returns false when the write failed, leaving the
+  /// state unchanged so the UI can show the error and offer a retry.
+  Future<bool> set(bool enabled) async {
+    if (_busy) return false;
+    _busy = true;
+    if (mounted) state = state.copyWith(busy: true);
+    try {
+      final SharedPreferences prefs;
+      final bool wasEnabled;
+      final bool saved;
+      try {
+        prefs = await SharedPreferences.getInstance();
+        wasEnabled =
+            (prefs.getBool(_enabledKey) ?? false) ||
+            (mounted && state.enabled);
+        saved = await prefs.setBool(_enabledKey, enabled);
+        if (!saved) {
+          try {
+            await prefs.reload();
+          } catch (_) {}
+          return false;
+        }
+      } catch (_) {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.reload();
+        } catch (_) {}
+        return false;
+      }
+
+      if (enabled) {
+        if (mounted) {
+          state = const UsageSharingState(enabled: true, loaded: true);
+        }
+        return true;
+      }
+
+      // Persisted off first; the switch is off now even while the final event
+      // and cleanup run. A busy switch refuses a second tap.
+      if (mounted) {
+        state = const UsageSharingState(
+          enabled: false,
+          loaded: true,
+          busy: true,
+        );
+      }
+      UsageEvents.cancelInFlight();
+      if (wasEnabled) {
+        await UsageEvents.recordAnalyticsOptOut(prefs);
+      }
+      // A cleanup failure is retried on next load; the switch itself was saved.
+      await _cleanupLocal(prefs);
+      return true;
+    } finally {
+      _busy = false;
+      if (mounted) state = state.copyWith(busy: false);
+    }
   }
 }

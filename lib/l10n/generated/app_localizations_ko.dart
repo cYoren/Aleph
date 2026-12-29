@@ -722,6 +722,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get explainErrorDisabled => 'AI 설명이 설정에서 꺼져 있습니다.';
 
   @override
+  String get explainErrorMisconfigured =>
+      'AI 서비스가 지금 제대로 설정되어 있지 않습니다. 나중에 다시 시도해 주세요.';
+
+  @override
   String get explainRetry => '다시 시도';
 
   @override
@@ -770,6 +774,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get onboardingAiPrivacy =>
       '켜면 질문한 절이 설명을 위해 인터넷으로 전송됩니다. 충돌 보고서, 선택적 사용 통계, 팁과 업데이트 확인도 인터넷을 사용하며 각각 설정에 스위치가 있습니다. 나머지는 모두 오프라인으로 동작합니다.';
+
+  @override
+  String get onboardingPrivacyTitle => '충돌 보고서와 개인정보';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph은 충돌을 고칠 수 있도록 기본적으로 충돌 보고서를 보냅니다. 구절 본문, 질문, 읽기 기록은 보내지 않습니다. 설정에서 언제든 변경할 수 있습니다.';
 
   @override
   String get reciteFromHere => '여기서부터 낭독';

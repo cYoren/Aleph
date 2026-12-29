@@ -362,6 +362,7 @@
   "explainErrorRateLimited": "Too many requests just now. Try again in a moment.",
   "explainErrorGeneric": "The explanation could not be produced.",
   "explainErrorDisabled": "AI explanations are turned off in Settings.",
+  "explainErrorMisconfigured": "The AI service is not set up right now. Try again later.",
   "explainRetry": "Try again",
   "explainLowQuality": "This answer looks off. Try again — and if it keeps happening, the model may need changing.",
   "explainFreeRemaining": "{count} free explanations left today",
@@ -390,6 +391,8 @@
   "onboardingAiDesc": "A tutor trained on your question: what does the Hebrew actually say, what does the Greek carry that English cannot. Tap the ✨ on any verse.",
   "onboardingAiToggle": "Enable the AI tutor",
   "onboardingAiPrivacy": "When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; each has its own switch in Settings. Everything else works offline.",
+  "onboardingPrivacyTitle": "Crash reports and privacy",
+  "onboardingPrivacyDesc": "Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings.",
   "reciteFromHere": "Recite from here",
   "@reciteFromHere": {
     "description": "Verse menu action: start reading the chapter aloud at this verse instead of the first one."

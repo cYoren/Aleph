@@ -43,7 +43,9 @@ initialisation on the next launch, and `beforeSend` plus breadcrumb
 sanitisation drop reader text, questions, request bodies and URL parameters.
 Anonymous usage counts stay off unless opted in, and turning them off erases
 the stored identity and install day. The recipe builds without
-`ALEPH_AI_PROXY`, so the AI tutor is hidden in this flavour.
+`ALEPH_AI_PROXY`, so the AI tutor is hidden in this flavour. The recipe
+declares `AntiFeatures: NonFreeNet` for the Sentry crash-reporting service and
+the opt-in usage counts endpoint.
 
 ## Submitting the recipe
 

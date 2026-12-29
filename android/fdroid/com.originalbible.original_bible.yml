@@ -11,6 +11,8 @@
 Categories:
   - Reading
 License: AGPL-3.0-only
+AntiFeatures:
+  - NonFreeNet
 AuthorName: Dr. Gustavo C. Marcelino
 SourceCode: https://github.com/cYoren/Aleph
 IssueTracker: https://github.com/cYoren/Aleph/issues

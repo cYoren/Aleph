@@ -749,6 +749,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las explicaciones con IA están desactivadas en Ajustes.';
 
   @override
+  String get explainErrorMisconfigured =>
+      'El servicio de IA no está configurado ahora mismo. Inténtalo más tarde.';
+
+  @override
   String get explainRetry => 'Reintentar';
 
   @override
@@ -798,6 +802,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onboardingAiPrivacy =>
       'Al activarlo, el versículo sobre el que preguntas se envía por internet para ser explicado. Los informes de fallos, los recuentos opcionales de uso, las propinas y las comprobaciones de actualización también usan internet; cada uno tiene su propio interruptor en Ajustes. Todo lo demás funciona sin conexión.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Informes de fallos y privacidad';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph envía informes de fallos por defecto para poder corregirlos. Nunca texto de versículos, preguntas ni historial de lectura. Puedes cambiarlo cuando quieras en Ajustes.';
 
   @override
   String get reciteFromHere => 'Recitar desde aquí';
