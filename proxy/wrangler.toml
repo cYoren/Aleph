@@ -12,6 +12,12 @@ name = "LIMITER"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
 
+# Separate per-IP limit for the opt-in usage counts endpoint.
+[[ratelimits]]
+name = "EVENT_LIMITER"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }
+
 # Opt-in anonymous usage counts (POST /event). Query with the Analytics Engine
 # SQL API, e.g. retention: SELECT double1 AS day, count() FROM aleph_events
 # WHERE blob1 = 'app_open' GROUP BY day.
