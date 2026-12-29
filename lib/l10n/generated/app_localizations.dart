@@ -1346,8 +1346,74 @@ abstract class AppLocalizations {
   /// No description provided for @recitationVoiceDesc.
   ///
   /// In en, this message translates to:
-  /// **'Choose a speed and try a word. Your device reads individual words and Hebrew chapters. Greek chapters can use the built-in voice. Both languages use modern pronunciation.'**
+  /// **'Your device reads words and chapters with modern pronunciation.'**
   String get recitationVoiceDesc;
+
+  /// No description provided for @voicePackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Automatic to use Piper for Greek chapters after downloading it.'**
+  String get voicePackHelp;
+
+  /// No description provided for @voicePackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Piper offline Greek voice ({size} bytes)'**
+  String voicePackTitle(String size);
+
+  /// No description provided for @voicePackDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download voice'**
+  String get voicePackDownload;
+
+  /// No description provided for @voicePackCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ({percent}%)'**
+  String voicePackCancel(int percent);
+
+  /// No description provided for @voicePackVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying files. Cancel'**
+  String get voicePackVerifying;
+
+  /// No description provided for @voicePackRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry download'**
+  String get voicePackRetry;
+
+  /// No description provided for @voicePackDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete voice'**
+  String get voicePackDelete;
+
+  /// No description provided for @voicePackNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the voice. Check your connection.'**
+  String get voicePackNetwork;
+
+  /// No description provided for @voicePackIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice files did not pass verification. Download them again.'**
+  String get voicePackIntegrity;
+
+  /// No description provided for @voicePackStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the voice files. Check your free space.'**
+  String get voicePackStorage;
+
+  /// No description provided for @voicePackReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Greek voice ready. Tap Play again.'**
+  String get voicePackReady;
 
   /// No description provided for @voiceMissing.
   ///
@@ -1418,7 +1484,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingRecitationDesc.
   ///
   /// In en, this message translates to:
-  /// **'Press play to hear any chapter read aloud. The New Testament is read by a Modern Greek voice built into the app, so it works offline on a fresh install. Hebrew uses your device\'s voice. Slow it right down from the speed control until your ear catches up.'**
+  /// **'Tap Play to hear a chapter with a voice on your device. Adjust the speed as you listen. For offline Greek recitation, download Piper in Settings where available.'**
   String get onboardingRecitationDesc;
 
   /// No description provided for @readingHintTitle.

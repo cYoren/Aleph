@@ -5,6 +5,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../recitation_provider.dart';
 import '../recitation_service.dart';
 import '../voice_setup.dart';
+import 'voice_pack_control.dart';
 
 /// Transport controls shown while a chapter is being recited.
 ///
@@ -34,7 +35,15 @@ class RecitationBar extends ConsumerWidget {
     }
 
     if (state.status == RecitationStatus.failed) {
-      return _FailureNotice(failure: state.failure, onDismiss: onStop);
+      return _FailureNotice(
+        failure: state.failure,
+        onDismiss: onStop,
+        offerGreek:
+            !state.isHebrew &&
+            state.failure != null &&
+            ref.watch(recitationServiceProvider).supportsVoicePack &&
+            ref.watch(recitationServiceProvider).selectedVoice('el-GR') == null,
+      );
     }
 
     final isPreparing = state.status == RecitationStatus.preparing;
@@ -143,7 +152,13 @@ class _RateSelector extends ConsumerWidget {
 /// explanation of the route to "Install voice data" is where most people stop
 /// and conclude the feature is broken.
 class _FailureNotice extends StatelessWidget {
-  const _FailureNotice({required this.failure, required this.onDismiss});
+  const _FailureNotice({
+    required this.failure,
+    required this.onDismiss,
+    required this.offerGreek,
+  });
+
+  final bool offerGreek;
 
   final VoiceAvailability? failure;
   final VoidCallback onDismiss;
@@ -199,6 +214,7 @@ class _FailureNotice extends StatelessWidget {
                   ),
                 ],
               ),
+              if (offerGreek) const VoicePackControl(downloadOnly: true),
               if (offerInstall)
                 Padding(
                   padding: const EdgeInsets.only(left: 32),

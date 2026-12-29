@@ -13,7 +13,8 @@ Android and macOS (candidate 1.0.9+33). Verify each artifact separately. The Mac
 draft needs native Mac screenshots. Capture the reader and word sheet on the
 exact candidate; do not repurpose the iPhone or iPad assets. Test offline startup
 after upgrading, opening a chapter, playing a word with a device voice, and
-playing a verse with the bundled Greek voice.
+playing a Greek verse with the device voice. Download Piper in Settings, go
+offline, replay the verse and check that deleting Piper restores device speech.
 
 The default candidate omits tips. Keep `ALEPH_TIPS` off until the three
 consumables are available on both mobile stores, have review screenshots and

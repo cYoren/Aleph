@@ -79,12 +79,12 @@ python3 scripts/apply_gloss_translations.py
 python3 scripts/prepare_bible_db.py
 ```
 
-5. Fetch the bundled recitation voice(s), reusing the verified local cache:
+5. Verify the reference files for the optional Greek voice pack.
 ```bash
 python3 scripts/fetch_embedded_voices.py
 ```
 
-6. Run the app:
+6. Run the app. To hear Greek chapters with Piper, download the voice in Settings.
 ```bash
 flutter run
 ```
@@ -102,12 +102,9 @@ python3 scripts/build_full_bible_db.py \
 python3 scripts/apply_gloss_translations.py
 ```
 
-   Then bump `kBundledDatabaseVersion` in
-   `lib/data/database/database_mobile.dart`. Installed copies of the database
-   are reused forever unless that number changes, so a release that ships new
-   data without bumping it reaches nobody who already has the app.
-
-   Also incorporate translated content before packing, then prepare the bundled voice:
+   Pack after importing translations. The generated manifest fingerprints the
+   database so upgrades install changed content automatically. Verify the
+   voice sources against the pins used for the optional download.
 ```bash
 python3 scripts/apply_lexicon_translations.py       # when translation caches exist
 python3 scripts/prepare_bible_db.py
@@ -154,8 +151,8 @@ trees, the personalized reader mode, passage memorization in Hebrew).
 - Syntax trees and participant data ("who is the subject of this verb", "what does this pronoun refer to"): [MACULA Hebrew](https://github.com/Clear-Bible/macula-hebrew) & [MACULA Greek](https://github.com/Clear-Bible/macula-greek) (Clear Bible, CC BY 4.0)
 - Scholarly lexicons, including their numbered sense hierarchies: [BDB](https://github.com/openscriptures/HebrewLexicon) and [Abbott-Smith](https://github.com/translatable-exegetical-tools/Abbott-Smith) (public domain digitizations)
 - Hebrew root (shoresh) grouping: TWOT root numbers from the [Open Scriptures HebrewLexicon](https://github.com/openscriptures/HebrewLexicon) index (public domain)
-- Bundled recitation voice: [Piper](https://huggingface.co/rhasspy/piper-voices) `el_GR/rapunzelina` (voice MIT, dataset CC0), run by [sherpa-onnx 2.0.1](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) with generated corpus pronunciations. eSpeak code and dictionary data are excluded from the bundle; see [the runtime migration](docs/tasks/greek-speech-2.md). No suitable Hebrew model has been validated for this project (see `docs/tasks/embedded-voices-findings.md`).
-- Long-form lexicon translations: the offline pipeline is implemented, but the seven-language translation cache has not been generated. English originals remain visible with a localized notice until translated content is incorporated.
+- Optional offline recitation voice: [Piper](https://huggingface.co/rhasspy/piper-voices) `el_GR/rapunzelina` (voice MIT, dataset CC0), run by [sherpa-onnx 2.0.4](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) with generated corpus pronunciations. eSpeak code and dictionary data are excluded from the bundle; see [the runtime migration](docs/tasks/greek-speech-2.md). No suitable Hebrew model has been validated for this project (see `docs/tasks/embedded-voices-findings.md`).
+- Long-form lexicon translations: the build imports the seven language caches in `data/lexicon_translations/`. All translations stay available offline.
 
 
 ## Android Signing

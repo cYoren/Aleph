@@ -359,11 +359,8 @@ class DatabaseHelper {
 
 /// Unpacks the bundled database into [targetPath], off the UI isolate.
 ///
-/// The asset is ~78 MB compressed and ~234 MB on disk. Decompressing and writing
-/// it on the main isolate blocks the Flutter UI for 2.5–4.1 s: Sentry ALEPH-1
-/// and ALEPH-2 are exactly that, "App Hang Fully Blocked" on iPads, once per
-/// fresh install. The bytes are handed to the isolate as
-/// [TransferableTypedData] so the 78 MB is not copied a second time.
+/// First-launch decompression used to stall the UI on iPads (ALEPH-1 and
+/// ALEPH-2). [TransferableTypedData] avoids a second copy of the asset.
 Future<void> unpackBundledDatabase(String targetPath) async {
   final ByteData data = await rootBundle.load(kBundledDatabaseAsset);
   final tempPath = '$targetPath.part';

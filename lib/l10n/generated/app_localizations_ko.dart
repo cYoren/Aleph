@@ -702,8 +702,45 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recitationVoiceTitle => '낭독 음성';
 
   @override
-  String get recitationVoiceDesc =>
-      '속도를 정하고 단어를 들어 보세요. 개별 단어와 히브리어 장은 기기 음성으로 읽어요. 그리스어 장은 앱 내장 음성으로도 읽을 수 있어요. 두 언어 모두 현대 발음을 사용해요.';
+  String get recitationVoiceDesc => '기기가 현대 발음으로 단어와 장을 읽습니다.';
+
+  @override
+  String get voicePackHelp =>
+      '음성을 내려받은 후 자동을 선택하면 그리스어 장을 Piper 음성으로 들을 수 있습니다.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Piper 오프라인 그리스어 음성($size바이트)';
+  }
+
+  @override
+  String get voicePackDownload => '음성 다운로드';
+
+  @override
+  String voicePackCancel(int percent) {
+    return '취소($percent%)';
+  }
+
+  @override
+  String get voicePackVerifying => '파일 확인 중. 취소';
+
+  @override
+  String get voicePackRetry => '다시 다운로드';
+
+  @override
+  String get voicePackDelete => '음성 삭제';
+
+  @override
+  String get voicePackNetwork => '음성을 다운로드할 수 없습니다. 인터넷 연결을 확인하세요.';
+
+  @override
+  String get voicePackIntegrity => '음성 파일을 확인하지 못했습니다. 다시 다운로드하세요.';
+
+  @override
+  String get voicePackStorage => '음성을 업데이트할 수 없습니다. 여유 공간을 확인하세요.';
+
+  @override
+  String get voicePackReady => '그리스어 음성이 준비되었습니다. 재생을 다시 누르세요.';
 
   @override
   String get voiceMissing =>
@@ -751,7 +788,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      '재생을 누르면 어떤 장이든 소리 내어 들을 수 있습니다. 신약은 앱에 내장된 현대 그리스어 음성으로 낭독되므로 새로 설치해도 오프라인에서 작동합니다. 히브리어는 기기의 음성을 사용합니다. 속도 조절로 아주 느리게 낮춰 귀가 따라올 때까지 들어 보세요.';
+      '재생을 눌러 기기 음성으로 한 장을 듣고 속도를 조절하세요. 설정에 Piper 음성이 있으면 다운로드하여 오프라인에서 그리스어 낭독을 들을 수 있습니다.';
 
   @override
   String get readingHintTitle => '시작하는 세 가지 방법';

@@ -730,7 +730,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recitationVoiceDesc =>
-      'Escolha a velocidade e ouça uma palavra. Seu aparelho lê palavras avulsas e capítulos em hebraico. Em grego, os capítulos podem usar a voz do app. A pronúncia é moderna nos dois idiomas.';
+      'Seu aparelho lê palavras e capítulos com pronúncia moderna.';
+
+  @override
+  String get voicePackHelp =>
+      'Selecione Automática para usar a voz Piper nos capítulos em grego depois de baixá-la.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Voz grega offline Piper ($size bytes)';
+  }
+
+  @override
+  String get voicePackDownload => 'Baixar voz';
+
+  @override
+  String voicePackCancel(int percent) {
+    return 'Cancelar ($percent%)';
+  }
+
+  @override
+  String get voicePackVerifying => 'Verificando arquivos. Cancelar';
+
+  @override
+  String get voicePackRetry => 'Tentar baixar de novo';
+
+  @override
+  String get voicePackDelete => 'Excluir voz';
+
+  @override
+  String get voicePackNetwork =>
+      'Não foi possível baixar a voz. Confira sua conexão.';
+
+  @override
+  String get voicePackIntegrity =>
+      'Os arquivos de voz não passaram na verificação. Baixe-os novamente.';
+
+  @override
+  String get voicePackStorage =>
+      'Não foi possível atualizar a voz. Confira o espaço livre.';
+
+  @override
+  String get voicePackReady =>
+      'Voz grega pronta. Toque em reproduzir novamente.';
 
   @override
   String get voiceMissing =>
@@ -780,7 +822,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      'Toque em reproduzir para ouvir qualquer capítulo em voz alta. O Novo Testamento é lido por uma voz de grego moderno integrada ao aplicativo, então funciona offline numa instalação nova. O hebraico usa a voz do seu aparelho. Reduza bastante a velocidade no controle até seu ouvido acompanhar.';
+      'Toque em reproduzir para ouvir um capítulo com a voz do aparelho. Ajuste a velocidade enquanto ouve. Para ouvir em grego offline, baixe a voz Piper nos ajustes, se disponível.';
 
   @override
   String get readingHintTitle => 'Três formas de começar';

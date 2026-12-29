@@ -33,7 +33,7 @@ Future<void> main() async {
   await dir.create(recursive: true);
   final tts = FlutterTts();
   final service = RecitationService(tts: tts);
-  final embedded = EmbeddedTtsEngine();
+  final embedded = EmbeddedTtsEngine(provision: service.voicePack.paths);
   try {
     await tts.awaitSynthCompletion(true);
     for (final hebrew in [true, false]) {
@@ -72,6 +72,7 @@ Future<void> main() async {
         }
       }
       if (!hebrew) {
+        await service.voicePack.download();
         if (!await embedded.prepare(kEmbeddedGreekVoice)) {
           throw StateError('Greek model unavailable');
         }

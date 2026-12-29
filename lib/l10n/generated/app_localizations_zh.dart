@@ -695,8 +695,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recitationVoiceTitle => '朗读语音';
 
   @override
-  String get recitationVoiceDesc =>
-      '选择语速，试听单词。单词和希伯来语章节由设备朗读。希腊语章节可使用应用内置语音。两种语言均采用现代发音。';
+  String get recitationVoiceDesc => '设备会用现代发音朗读单词和章节。';
+
+  @override
+  String get voicePackHelp => '下载后选择“自动”，即可使用 Piper 朗读希腊语章节。';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Piper 离线希腊语语音（$size 字节）';
+  }
+
+  @override
+  String get voicePackDownload => '下载语音';
+
+  @override
+  String voicePackCancel(int percent) {
+    return '取消（$percent%）';
+  }
+
+  @override
+  String get voicePackVerifying => '正在验证文件。取消';
+
+  @override
+  String get voicePackRetry => '重新下载';
+
+  @override
+  String get voicePackDelete => '删除语音';
+
+  @override
+  String get voicePackNetwork => '无法下载语音。请检查网络连接。';
+
+  @override
+  String get voicePackIntegrity => '语音文件未通过验证。请重新下载。';
+
+  @override
+  String get voicePackStorage => '无法更新语音。请检查剩余空间。';
+
+  @override
+  String get voicePackReady => '希腊语语音已就绪。请再次点击播放。';
 
   @override
   String get voiceMissing => '朗读需要设备安装希伯来语或希腊语语音。安装只需片刻，且只需一次。';
@@ -743,7 +779,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      '点按播放即可聆听任何章节的朗读。新约由内置于应用中的现代希腊语语音朗读，因此全新安装后也能离线使用。希伯来语使用您设备的语音。用速度控制大幅调慢，直到您的耳朵跟上。';
+      '点按播放，使用设备语音收听章节，听读时可调整语速。如果设置中提供 Piper 语音，下载后即可离线收听希腊语朗读。';
 
   @override
   String get readingHintTitle => '三种入门方式';

@@ -738,7 +738,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recitationVoiceDesc =>
-      'Выберите скорость и послушайте слово. Отдельные слова и главы на иврите озвучивает устройство. Для глав на греческом доступен встроенный голос. В обоих языках используется современное произношение.';
+      'Устройство читает слова и главы с современным произношением.';
+
+  @override
+  String get voicePackHelp =>
+      'После загрузки выберите автоматический режим, чтобы слушать главы на греческом с голосом Piper.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Греческий голос Piper для чтения без интернета ($size байт)';
+  }
+
+  @override
+  String get voicePackDownload => 'Скачать голос';
+
+  @override
+  String voicePackCancel(int percent) {
+    return 'Отменить ($percent %)';
+  }
+
+  @override
+  String get voicePackVerifying => 'Проверка файлов. Отменить';
+
+  @override
+  String get voicePackRetry => 'Повторить загрузку';
+
+  @override
+  String get voicePackDelete => 'Удалить голос';
+
+  @override
+  String get voicePackNetwork =>
+      'Не удалось скачать голос. Проверьте подключение к интернету.';
+
+  @override
+  String get voicePackIntegrity =>
+      'Файлы голоса не прошли проверку. Скачайте их заново.';
+
+  @override
+  String get voicePackStorage =>
+      'Не удалось обновить голос. Проверьте свободное место.';
+
+  @override
+  String get voicePackReady =>
+      'Греческий голос готов. Снова нажмите кнопку воспроизведения.';
 
   @override
   String get voiceMissing =>
@@ -788,7 +830,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      'Нажмите воспроизведение, чтобы услышать чтение любой главы вслух. Новый Завет читает голос новогреческого, встроенный в приложение, поэтому он работает офлайн сразу после установки. Для иврита используется голос вашего устройства. Сильно замедлите чтение с помощью регулятора скорости, пока слух не начнёт успевать.';
+      'Нажмите кнопку воспроизведения, чтобы послушать главу голосом устройства. Скорость можно менять во время чтения. Чтобы слушать греческий текст без интернета, скачайте голос Piper в настройках, если он доступен.';
 
   @override
   String get readingHintTitle => 'Три способа начать';
