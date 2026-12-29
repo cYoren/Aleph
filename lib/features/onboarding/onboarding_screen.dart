@@ -45,6 +45,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         color: scheme.primary,
         isTraditionChoice: true,
       ),
+      // Always shown, even in builds without the AI proxy: crash reporting
+      // starts on by default in release builds, so the reader sees it and can
+      // switch it off before finishing onboarding.
+      _OnboardingPageData(
+        icon: Icons.privacy_tip_outlined,
+        title: l10n.onboardingPrivacyTitle,
+        description: l10n.onboardingPrivacyDesc,
+        color: scheme.primary,
+        isPrivacy: true,
+      ),
       // Only offered when configured. New installs stay offline until the reader
       // explicitly enables the tutor after seeing what leaves the device.
       if (ref.read(explainConfiguredProvider))
@@ -188,6 +198,9 @@ class _OnboardingPageData {
   /// Renders the Christian / Jewish chooser under the description.
   final bool isTraditionChoice;
 
+  /// Shows the crash-reporting switch and disclosure.
+  final bool isPrivacy;
+
   const _OnboardingPageData({
     required this.icon,
     required this.title,
@@ -196,6 +209,7 @@ class _OnboardingPageData {
     this.isWordPreview = false,
     this.isAiConsent = false,
     this.isTraditionChoice = false,
+    this.isPrivacy = false,
   });
 }
 
@@ -311,6 +325,42 @@ class _OnboardingPage extends ConsumerWidget {
                     ),
                   ],
 
+                  if (data.isPrivacy) ...[
+                    const SizedBox(height: 24),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final l10n = AppLocalizations.of(context)!;
+                        final enabled = ref.watch(
+                          settingsProvider.select(
+                            (s) => s.crashReportingEnabled,
+                          ),
+                        );
+                        return SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            l10n.crashReportingTitle,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          value: enabled,
+                          onChanged: (value) async {
+                            final ok = await ref
+                                .read(settingsProvider.notifier)
+                                .setCrashReportingEnabled(value);
+                            if (!ok && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.settingsSaveFailed),
+                                ),
+                              );
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ],
+
                   // AI opt-in: preserve an existing choice; new installs default off.
                   // Skipping onboarding never grants consent.
                   if (data.isAiConsent) ...[
@@ -332,9 +382,18 @@ class _OnboardingPage extends ConsumerWidget {
                                 ),
                               ),
                               value: enabled,
-                              onChanged: (value) => ref
-                                  .read(settingsProvider.notifier)
-                                  .setAiExplainEnabled(value),
+                              onChanged: (value) async {
+                                final ok = await ref
+                                    .read(settingsProvider.notifier)
+                                    .setAiExplainEnabled(value);
+                                if (!ok && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.settingsSaveFailed),
+                                    ),
+                                  );
+                                }
+                              },
                             ),
                             const SizedBox(height: 8),
                             Text(

@@ -36,6 +36,7 @@ migrate_working_dir/
 # Large files
 assets/*.db
 assets/*.db.gz
+assets/*_manifest.json
 *.db
 *.db.gz
 
@@ -69,8 +70,6 @@ fastlane/report.xml
 tool/capture/raw/
 tool/capture/failures/
 
-# Bundled TTS voices: large, redistributable, and NOT committed. Prepare them
-# with `python3 scripts/fetch_embedded_voices.py` (pinned URLs + SHA-256), which
-# also writes manifest.json. `assets/voices/` is listed in pubspec.yaml so a
-# build without them fails loudly instead of shipping a silent app.
+# Local build tools may fetch the upstream archive. The pinned source files
+# already tracked here are checked by the release validation suite.
 assets/voices/

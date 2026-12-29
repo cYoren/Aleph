@@ -45,57 +45,55 @@ class BookmarkNotifier extends StateNotifier<AsyncValue<void>> {
 
   BookmarkNotifier(this._dao, this._ref) : super(const AsyncValue.data(null));
 
-  /// Toggle bookmark for a verse
-  Future<bool> toggleBookmark(String verseId) async {
+  void _refresh() {
+    _ref.invalidate(bookmarksProvider);
+    _ref.invalidate(bookmarkedVerseIdsProvider);
+    _ref.invalidate(bookmarkCountProvider);
+  }
+
+  /// Toggle bookmark for a verse. Returns the new state, or null when the
+  /// write failed so the caller can show the error and offer a retry.
+  Future<bool?> toggleBookmark(String verseId) async {
     state = const AsyncValue.loading();
 
     try {
       final result = await _dao.toggleBookmark(verseId);
-
-      // Invalidate related providers to trigger refresh
-      _ref.invalidate(bookmarksProvider);
-      _ref.invalidate(bookmarkedVerseIdsProvider);
-      _ref.invalidate(bookmarkCountProvider);
-
+      _refresh();
       state = const AsyncValue.data(null);
       return result;
+    } catch (e, stack) {
+      state = AsyncValue.error(e, stack);
+      return null;
+    }
+  }
+
+  /// Add a bookmark. Returns false when the write failed.
+  Future<bool> addBookmark(String verseId, {String? collectionName}) async {
+    state = const AsyncValue.loading();
+
+    try {
+      await _dao.addBookmark(verseId, collectionName: collectionName);
+      _refresh();
+      state = const AsyncValue.data(null);
+      return true;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
       return false;
     }
   }
 
-  /// Add a bookmark
-  Future<void> addBookmark(String verseId, {String? collectionName}) async {
-    state = const AsyncValue.loading();
-
-    try {
-      await _dao.addBookmark(verseId, collectionName: collectionName);
-
-      _ref.invalidate(bookmarksProvider);
-      _ref.invalidate(bookmarkedVerseIdsProvider);
-      _ref.invalidate(bookmarkCountProvider);
-
-      state = const AsyncValue.data(null);
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
-  }
-
-  /// Remove a bookmark
-  Future<void> removeBookmark(String verseId) async {
+  /// Remove a bookmark. Returns false when the write failed.
+  Future<bool> removeBookmark(String verseId) async {
     state = const AsyncValue.loading();
 
     try {
       await _dao.removeBookmark(verseId);
-
-      _ref.invalidate(bookmarksProvider);
-      _ref.invalidate(bookmarkedVerseIdsProvider);
-      _ref.invalidate(bookmarkCountProvider);
-
+      _refresh();
       state = const AsyncValue.data(null);
+      return true;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
+      return false;
     }
   }
 }

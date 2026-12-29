@@ -8,6 +8,7 @@ import '../../features/settings/settings_provider.dart';
 import '../../providers/visual_context_provider.dart';
 import '../utils/hebrew_display.dart';
 import 'definition_sheet.dart';
+import 'transliteration_text.dart';
 
 class TappableWord extends ConsumerStatefulWidget {
   final Word word;
@@ -151,7 +152,7 @@ class _TappableWordState extends ConsumerState<TappableWord> {
                       if (widget.transliteration != null &&
                           widget.transliteration!.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(
+                        TransliterationText(
                           widget.transliteration!,
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -275,7 +276,7 @@ class _TappableWordState extends ConsumerState<TappableWord> {
       children: [
         if (showTransliteration) ...[
           // Latin transliteration above
-          Text(
+          TransliterationText(
             widget.transliteration!,
             style: TextStyle(
               fontSize: widget.fontSize * 0.6,

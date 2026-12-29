@@ -11,6 +11,7 @@ import 'package:original_bible/data/models/translation.dart';
 import 'package:original_bible/data/models/verse.dart';
 import 'package:original_bible/data/models/word.dart';
 import 'package:original_bible/features/bookmarks/bookmarks_screen.dart';
+import 'package:original_bible/features/home/home_screen.dart';
 import 'package:original_bible/l10n/generated/app_localizations.dart';
 import 'package:original_bible/main.dart';
 import 'package:original_bible/providers/bookmarks_provider.dart';
@@ -226,7 +227,7 @@ void main() {
       expect(renderedTexts, contains(expected));
     });
 
-    testWidgets('onboarding skip reaches reader without exceptions', (
+    testWidgets('onboarding skip lands on home with the lesson offered', (
       WidgetTester tester,
     ) async {
       SharedPreferences.setMockInitialValues({
@@ -254,9 +255,15 @@ void main() {
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
-      // Finishing onboarding lands on the on-ramp, not on home: a reader who
-      // has never read a verse of Hebrew has nothing to do in a library yet.
-      expect(find.text('Your first verse'), findsOneWidget);
+      // Finishing onboarding lands on home, with the first-steps lesson one
+      // tap away on its "Start here" card rather than forced (#56, "Reading
+      // first: the lesson is an option").
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(
+        find.text('Three letters, one verse, five words.'),
+        findsOneWidget,
+      );
+      expect(find.text('Your first verse'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

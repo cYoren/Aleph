@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 import 'package:original_bible/data/database/migrations/srs_fsrs_migration.dart';
+import 'package:original_bible/data/database/reader_progress.dart';
 import 'package:original_bible/shared/utils/async_once.dart';
 
 /// Separate database for user-generated content (bookmarks, notes, highlights)
@@ -33,12 +34,18 @@ class UserDatabaseHelper {
     // Ensure directory exists
     await Directory(path.dirname(dbFilePath)).create(recursive: true);
 
-    return await openDatabase(
+    final db = await openDatabase(
       dbFilePath,
-      version: 6,
+      version: 7,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
+    try {
+      await migrateReaderProgressFromPreferences(db);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Reader progress migration failed: $e');
+    }
+    return db;
   }
 
   /// Per-review history, one row per answered card.
@@ -68,6 +75,15 @@ class UserDatabaseHelper {
       'CREATE INDEX IF NOT EXISTS idx_srs_reviews_strongs '
       'ON srs_reviews(strongs_id)',
     );
+  }
+
+  Future<void> _createReaderProgressTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS reader_progress (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
   }
 
   Future<void> _createMemorizationTable(Database db) async {
@@ -167,6 +183,7 @@ class UserDatabaseHelper {
 
     // Passage memorization table
     await _createMemorizationTable(db);
+    await _createReaderProgressTable(db);
 
     if (kDebugMode) {
       debugPrint('UserDatabaseHelper: Tables created successfully');
@@ -210,6 +227,10 @@ class UserDatabaseHelper {
       // that can seed it, so this runs after every earlier step has guaranteed
       // the columns it reads.
       await migrateSrsToFsrs(db);
+    }
+
+    if (oldVersion < 7) {
+      await _createReaderProgressTable(db);
     }
   }
 

@@ -13,6 +13,7 @@ import '../../models/translation.dart';
 import '../../../shared/utils/vocabulary_filter.dart';
 import '../database_helper.dart';
 import '../gunzip.dart';
+import 'lexicon_headword.dart';
 
 @visibleForTesting
 List<String> buildSearchQueryVariants(String query) {
@@ -330,7 +331,40 @@ class BibleDAO {
     return null;
   }
 
-  /// Batch fetch lexicon entries for a list of Strong's numbers
+  /// How many words of the text carry each of [lemmas]. Empty when the
+  /// database has no words table (lexicon-only test fixtures). Queried in
+  /// chunks, because older Android SQLite allows 999 bound variables.
+  Future<Map<String, int>> _lemmaTokenCounts(Iterable<String> lemmas) async {
+    final keys = lemmas.where((l) => l.isNotEmpty).toSet().toList();
+    if (keys.isEmpty) return {};
+    try {
+      final db = await _dbHelper.database;
+      final counts = <String, int>{};
+      for (var start = 0; start < keys.length; start += _sqlChunk) {
+        final chunk = keys.sublist(
+          start,
+          start + _sqlChunk > keys.length ? keys.length : start + _sqlChunk,
+        );
+        final placeholders = chunk.map((_) => '?').join(',');
+        final rows = await db.rawQuery(
+          'SELECT lemma, COUNT(*) AS n FROM words '
+          'WHERE lemma IN ($placeholders) GROUP BY lemma',
+          chunk,
+        );
+        for (final row in rows) {
+          counts[row['lemma'].toString()] = (row['n'] as num?)?.toInt() ?? 0;
+        }
+      }
+      return counts;
+    } catch (e) {
+      if (kDebugMode) debugPrint('lemma token counts unavailable: $e');
+      return {};
+    }
+  }
+
+  static const int _sqlChunk = 500;
+
+  /// Batch fetch lexicon entries for a list of Strong's numbers.
   Future<Map<String, LexiconEntry>> getLexiconEntriesForStrongs(
     List<String> strongsNumbers,
   ) async {
@@ -341,12 +375,22 @@ class BibleDAO {
 
     try {
       final db = await _dbHelper.database;
-      final placeholders = lookupKeys.map((_) => '?').join(',');
-
-      final List<Map<String, dynamic>> maps = await db.rawQuery(
-        'SELECT * FROM lexicon WHERE strongs_id IN ($placeholders)',
-        lookupKeys,
-      );
+      final List<Map<String, dynamic>> maps = [];
+      for (var start = 0; start < lookupKeys.length; start += _sqlChunk) {
+        final chunk = lookupKeys.sublist(
+          start,
+          start + _sqlChunk > lookupKeys.length
+              ? lookupKeys.length
+              : start + _sqlChunk,
+        );
+        final placeholders = chunk.map((_) => '?').join(',');
+        maps.addAll(
+          await db.rawQuery(
+            'SELECT * FROM lexicon WHERE strongs_id IN ($placeholders)',
+            chunk,
+          ),
+        );
+      }
 
       final translations = await _translatedGlosses(
         maps.map((m) => m['strongs_id']?.toString() ?? ''),
@@ -355,17 +399,45 @@ class BibleDAO {
         maps.map((m) => m['lemma']?.toString() ?? ''),
       );
 
+      // One Strong's number can own several lexicon rows, one per lemma the
+      // source text uses (בֵּן and the inflected בְּנוֹ are both H1121).
+      // prefersHeadword (lexicon_headword.dart) picks the one to show, so a
+      // rare form and its gloss ("beno") never stand in for the dictionary
+      // word ("son"). Only numbers with more than one row need counting.
+      final rowsPerId = <String, int>{};
+      for (final m in maps) {
+        final id = m['strongs_id']?.toString() ?? '';
+        rowsPerId[id] = (rowsPerId[id] ?? 0) + 1;
+      }
+      final tokenCounts = await _lemmaTokenCounts(
+        maps
+            .where(
+              (m) => (rowsPerId[m['strongs_id']?.toString() ?? ''] ?? 0) > 1,
+            )
+            .map((m) => m['lemma']?.toString() ?? ''),
+      );
       final Map<String, LexiconEntry> result = {};
+      final Map<String, HeadwordCandidate> chosen = {};
       for (final map in maps) {
         final strongsId = map['strongs_id']?.toString() ?? '';
-        if (strongsId.isNotEmpty && requestedKeys.contains(strongsId)) {
-          result[strongsId] = LexiconEntry.fromMap(
-            _withTranslatedContent(
-              _withTranslatedGloss(map, translations),
-              definitions,
-            ),
-          );
+        if (strongsId.isEmpty || !requestedKeys.contains(strongsId)) continue;
+        final candidate = HeadwordCandidate(
+          strongsId: strongsId,
+          lemma: map['lemma']?.toString() ?? '',
+          count: tokenCounts[map['lemma']?.toString() ?? ''] ?? 0,
+          transliteration: map['transliteration']?.toString(),
+        );
+        final previous = chosen[strongsId];
+        if (previous != null && !prefersHeadword(candidate, previous)) {
+          continue;
         }
+        chosen[strongsId] = candidate;
+        result[strongsId] = LexiconEntry.fromMap(
+          _withTranslatedContent(
+            _withTranslatedGloss(map, translations),
+            definitions,
+          ),
+        );
       }
 
       if (result.isNotEmpty) {

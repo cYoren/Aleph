@@ -27,7 +27,7 @@ STUDY LIKE A SCHOLAR
 • Read in Tanakh order (Torah, Nevi'im, Ketuvim) or in Christian canon order
 • Bookmarks and beautiful verse images to share
 
-EVERYTHING WORKS OFFLINE
-The whole Bible, both lexicons and all translations live on your phone. No account, no signal needed, no ads.
+WORKS OFFLINE
+The whole Bible, both lexicons and all translations live on your phone. No account, no ads. Crash reports are on by default and can be switched off in Settings; anonymous usage counts stay off unless you turn them on, and the optional AI tutor needs a connection.
 
 Made for seminary students, pastors, Bible teachers and anyone who wants to read the original text.

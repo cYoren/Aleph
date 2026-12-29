@@ -31,7 +31,7 @@ https://www.openbible.info/labs/cross-references/
 Bible translations: seven1m/open-bibles; individual source notices and provenance apply. The internal KJV identifier displays the Berean Standard Bible as BSB. Enabled translations: BSB, Luther 1912, Synodal, Almeida, Ostervald, Reina-Valera 1909, Chinese Union Version Simplified, and Korean.
 https://github.com/seven1m/open-bibles
 
-Greek recitation: Piper el_GR/rapunzelina-low, MIT voice weights; Rapunzelina training corpus CC0. Runtime: sherpa-onnx 2.0.1, Apache-2.0. The bundled pronunciation table consists of generated IPA output. eSpeak NG code and dictionaries are not distributed in the app.
+Greek recitation: Piper el_GR/rapunzelina-low, MIT voice weights; Rapunzelina training corpus CC0. Runtime: sherpa-onnx 2.0.4, Apache-2.0. The downloaded pronunciation table consists of generated IPA output. eSpeak NG code and dictionaries are not distributed in the app.
 https://huggingface.co/rhasspy/piper-voices
 https://github.com/k2-fsa/sherpa-onnx
 https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset

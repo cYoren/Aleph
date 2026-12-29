@@ -79,6 +79,46 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
     _pageController = PageController(initialPage: 1);
   }
 
+  Future<void> _saveVersePosition(
+    String bookId,
+    int chapter,
+    int verse,
+    AppLocalizations l10n,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await ref
+        .read(settingsProvider.notifier)
+        .rememberVerse(bookId, chapter, verse);
+    if (saved || !mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.settingsSaveFailed),
+        action: SnackBarAction(
+          label: l10n.tryAgain,
+          onPressed: () =>
+              _saveVersePosition(bookId, chapter, verse, l10n),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleBookmark(String verseId, AppLocalizations l10n) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await ref
+        .read(bookmarkNotifierProvider.notifier)
+        .toggleBookmark(verseId);
+    if (result != null || !mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.bookmarkSaveFailed),
+        action: SnackBarAction(
+          label: l10n.tryAgain,
+          onPressed: () => _toggleBookmark(verseId, l10n),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -162,6 +202,22 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
     final notifier = ref.read(readingProvider.notifier);
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+
+    ref.listen<int>(
+      readingProvider.select((s) => s.positionSaveFailures),
+      (previous, next) {
+        if (next <= (previous ?? 0)) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.settingsSaveFailed),
+            action: SnackBarAction(
+              label: l10n.tryAgain,
+              onPressed: () => notifier.retrySavePosition(),
+            ),
+          ),
+        );
+      },
+    );
 
     // Listen for translation changes and reload
     ref.listen<SettingsState>(settingsProvider, (previous, next) {
@@ -421,13 +477,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
             if (notification.depth == 0) {
               final verse = _firstVisibleVerseNumber();
               if (verse != null) {
-                ref
-                    .read(settingsProvider.notifier)
-                    .rememberVerse(
-                      readingState.bookId,
-                      readingState.chapter,
-                      verse,
-                    );
+                _saveVersePosition(
+                  readingState.bookId,
+                  readingState.chapter,
+                  verse,
+                  AppLocalizations.of(context)!,
+                );
               }
             }
             return false;
@@ -610,11 +665,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                         tooltip: isBookmarked
                             ? l10n.removeBookmark
                             : l10n.addBookmark,
-                        onPressed: () {
-                          ref
-                              .read(bookmarkNotifierProvider.notifier)
-                              .toggleBookmark(verse.id);
-                        },
+                        onPressed: () =>
+                            _toggleBookmark(verse.id, l10n),
                       );
                     },
                   ),

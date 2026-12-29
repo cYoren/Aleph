@@ -1,41 +1,27 @@
-/// Offline speech synthesis using the voices bundled with the app.
-///
-/// Three responsibilities, kept apart from the recitation state machine:
-///
-///  * **Provisioning** — the model and its phonemizer data are Flutter assets,
-///    which on Android live inside the APK and are not real files. The engine
-///    copies them once into the app-support directory (stamped by version) so
-///    the native library can open them by path.
-///  * **Synthesis** — a sherpa-onnx VITS voice runs in a dedicated **background
-///    isolate** that owns the loaded model. The UI thread only sends text and
-///    receives PCM, so a long verse can never jank the reader.
-///  * **Encoding** — the returned samples are wrapped in a 16-bit PCM WAV, which
-///    is what the audio player consumes.
-///
-/// Nothing here reaches the network. The device voice remains the fallback for
-/// languages with no bundled voice (see `RecitationService`).
+/// Synthesizes speech on a worker isolate using a verified local Piper pack.
 library;
 
 import 'dart:async';
-import 'dart:io' show Directory, File;
 import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:flutter/services.dart' show AssetManifest, rootBundle;
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 import 'embedded_voices.dart';
+import 'voice_pack.dart';
 import 'wav_encoder.dart';
 
-/// Bump when the bundled voice files change so installed copies re-provision.
-///
-/// 3: the phonemizer data is trimmed to the languages the voice speaks
-/// (`scripts/fetch_embedded_voices.py`), so an installed copy holding the
-/// full eSpeak NG data set is replaced.
-const int kBundledVoiceVersion = 4;
+export 'voice_pack.dart' show VoicePaths;
+
+bool hasPiperRuntime() {
+  try {
+    sherpa.initBindings();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 
 /// Synthesized audio: mono PCM plus its sample rate.
 class EmbeddedSynthesis {
@@ -47,7 +33,7 @@ class EmbeddedSynthesis {
   double get durationSeconds =>
       sampleRate == 0 ? 0 : samples.length / sampleRate;
 
-  /// The bundled Greek voice measured ~10 dB below device speech on John 1:1.
+  /// The Piper Greek voice measured ~10 dB below device speech on John 1:1.
   /// Use a fixed boost across verses, limited by each verse's loudest peak.
   Uint8List toWav() {
     var peak = 0.0;
@@ -59,7 +45,7 @@ class EmbeddedSynthesis {
   }
 }
 
-/// Loads a bundled voice and synthesizes with it off the UI thread.
+/// Loads a local voice and synthesizes with it off the UI thread.
 abstract interface class EmbeddedSpeechEngine {
   Future<bool> prepare(EmbeddedVoice voice);
   Future<EmbeddedSynthesis?> synthesize(String text, {double speed = 1.0});
@@ -67,10 +53,9 @@ abstract interface class EmbeddedSpeechEngine {
 }
 
 class EmbeddedTtsEngine implements EmbeddedSpeechEngine {
-  EmbeddedTtsEngine({Future<VoicePaths> Function(EmbeddedVoice)? provision})
-    : _provision = provision ?? provisionVoiceAssets;
+  EmbeddedTtsEngine({required this._provision});
 
-  final Future<VoicePaths> Function(EmbeddedVoice) _provision;
+  final Future<VoicePaths?> Function(EmbeddedVoice) _provision;
   Isolate? _isolate;
   ReceivePort? _receive;
   SendPort? _toWorker;
@@ -101,7 +86,7 @@ class EmbeddedTtsEngine implements EmbeddedSpeechEngine {
   Future<bool> _prepare(EmbeddedVoice voice, int generation) async {
     try {
       final paths = await _provision(voice);
-      if (generation != _generation) return false;
+      if (paths == null || generation != _generation) return false;
       final receive = ReceivePort();
       _receive = receive;
       final handshake = Completer<SendPort?>();
@@ -254,7 +239,7 @@ class EmbeddedTtsEngine implements EmbeddedSpeechEngine {
 void _voiceIsolateMain(SendPort toMain) {
   final receive = ReceivePort();
   toMain.send(receive.sendPort);
-  sherpa.initBindings();
+
   sherpa.OfflineTts? tts;
 
   receive.listen((message) {
@@ -271,6 +256,7 @@ void _voiceIsolateMain(SendPort toMain) {
 
     if (cmd == 'load') {
       try {
+        sherpa.initBindings();
         tts = sherpa.OfflineTts(
           sherpa.OfflineTtsConfig(
             model: sherpa.OfflineTtsModelConfig(
@@ -315,81 +301,4 @@ void _voiceIsolateMain(SendPort toMain) {
       }
     }
   });
-}
-
-/// Filesystem paths the native library can open for one voice.
-class VoicePaths {
-  const VoicePaths(this.model, this.tokens, this.lexicon);
-  final String model;
-  final String tokens;
-  final String lexicon;
-}
-
-/// Copies a bundled voice's assets into a real directory, once per version.
-Future<VoicePaths> provisionVoiceAssets(EmbeddedVoice voice) async {
-  final support = await getApplicationSupportDirectory();
-  final base = Directory(p.join(support.path, 'voices', voice.id));
-  final stamp = File(p.join(base.path, '.version'));
-
-  var current = false;
-  try {
-    current =
-        stamp.existsSync() &&
-        int.tryParse(stamp.readAsStringSync().trim()) == kBundledVoiceVersion;
-  } catch (_) {
-    current = false;
-  }
-
-  final prefix = 'assets/voices/${voice.id}/';
-  final requiredAssets = [
-    voice.modelAsset,
-    voice.tokensAsset,
-    voice.lexiconAsset,
-  ];
-  String localPath(String asset) =>
-      p.join(base.path, asset.substring(prefix.length));
-  if (current) {
-    for (final asset in requiredAssets) {
-      if (!await File(localPath(asset)).exists()) current = false;
-    }
-  }
-
-  if (!current) {
-    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-    final assets = manifest
-        .listAssets()
-        .where((a) => a.startsWith(prefix))
-        .toList();
-    if (!requiredAssets.every(assets.contains)) {
-      throw StateError(
-        'Bundled voice ${voice.id} is missing model or pronunciation assets',
-      );
-    }
-    for (final asset in assets) {
-      final relative = asset.substring(prefix.length);
-      final target = File(p.join(base.path, relative));
-      await target.parent.create(recursive: true);
-      final data = await rootBundle.load(asset);
-      await target.writeAsBytes(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        flush: false,
-      );
-    }
-    await base.create(recursive: true);
-    // Written only after every file is in place, so an interrupted copy is
-    // retried rather than trusted.
-    await stamp.writeAsString('$kBundledVoiceVersion', flush: true);
-  }
-
-  String at(String relative) => p.join(base.path, relative);
-  final modelFile = voice.modelAsset.substring(
-    'assets/voices/${voice.id}/'.length,
-  );
-  final tokensFile = voice.tokensAsset.substring(
-    'assets/voices/${voice.id}/'.length,
-  );
-  final lexicon = voice.lexiconAsset.substring(
-    'assets/voices/${voice.id}/'.length,
-  );
-  return VoicePaths(at(modelFile), at(tokensFile), at(lexicon));
 }

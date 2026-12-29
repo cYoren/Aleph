@@ -17,6 +17,10 @@ class ReadingState {
   final bool isLoading;
   final String? errorMessage;
 
+  /// Increments when saving the reading position fails, so the screen can
+  /// show a retry without replacing the loaded chapter with an error state.
+  final int positionSaveFailures;
+
   const ReadingState({
     this.bookId = 'GEN',
     this.chapter = 1,
@@ -24,6 +28,7 @@ class ReadingState {
     this.translations = const {},
     this.isLoading = false,
     this.errorMessage,
+    this.positionSaveFailures = 0,
   });
 
   ReadingState copyWith({
@@ -33,6 +38,7 @@ class ReadingState {
     Map<String, String>? translations,
     bool? isLoading,
     Object? errorMessage = _unsetError,
+    int? positionSaveFailures,
   }) {
     return ReadingState(
       bookId: bookId ?? this.bookId,
@@ -43,6 +49,8 @@ class ReadingState {
       errorMessage: identical(errorMessage, _unsetError)
           ? this.errorMessage
           : errorMessage as String?,
+      positionSaveFailures:
+          positionSaveFailures ?? this.positionSaveFailures,
     );
   }
 
@@ -54,6 +62,9 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
   final BibleDAO _dao;
   final Ref _ref;
   int _loadRequestId = 0;
+  String? _pendingPositionBook;
+  int? _pendingPositionChapter;
+  int? _pendingPositionVerse;
 
   ReadingNotifier(this._dao, this._ref) : super(const ReadingState()) {
     _loadLastRead();
@@ -71,6 +82,9 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
 
   Future<void> loadChapter(String bookId, int chapter, {int? verse}) async {
     final requestId = ++_loadRequestId;
+    _pendingPositionBook = null;
+    _pendingPositionChapter = null;
+    _pendingPositionVerse = null;
     if (kDebugMode) {
       debugPrint('ReadingNotifier: loadChapter($bookId, $chapter)');
     }
@@ -113,14 +127,29 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
         errorMessage: null,
       );
 
-      // Save reading progress
+      // Save reading progress. A failed position write must not hide the
+      // chapter that already loaded; remember the destination for retry.
       final destination =
           verse != null && verses.any((v) => v.verseNumber == verse)
           ? verse
           : null;
-      await _ref
+      final saved = await _ref
           .read(settingsProvider.notifier)
           .setLastRead(bookId, chapter, verse: destination);
+      if (mounted && requestId == _loadRequestId) {
+        if (saved) {
+          _pendingPositionBook = null;
+          _pendingPositionChapter = null;
+          _pendingPositionVerse = null;
+        } else {
+          _pendingPositionBook = bookId;
+          _pendingPositionChapter = chapter;
+          _pendingPositionVerse = destination;
+          state = state.copyWith(
+            positionSaveFailures: state.positionSaveFailures + 1,
+          );
+        }
+      }
     } catch (e) {
       if (!mounted || requestId != _loadRequestId) {
         return;
@@ -129,6 +158,34 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
         debugPrint('ReadingNotifier ERROR: $e');
       }
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
+    }
+  }
+
+  /// Retries the last reading-position write that failed.
+  Future<void> retrySavePosition() async {
+    final book = _pendingPositionBook;
+    final chapter = _pendingPositionChapter;
+    if (book == null || chapter == null) return;
+    // The reader may have moved on while the retry snackbar was visible; never
+    // overwrite a newer loaded chapter with the old pending destination.
+    if (state.bookId != book || state.chapter != chapter) {
+      _pendingPositionBook = null;
+      _pendingPositionChapter = null;
+      _pendingPositionVerse = null;
+      return;
+    }
+    final saved = await _ref
+        .read(settingsProvider.notifier)
+        .setLastRead(book, chapter, verse: _pendingPositionVerse);
+    if (!mounted) return;
+    if (saved) {
+      _pendingPositionBook = null;
+      _pendingPositionChapter = null;
+      _pendingPositionVerse = null;
+    } else {
+      state = state.copyWith(
+        positionSaveFailures: state.positionSaveFailures + 1,
+      );
     }
   }
 

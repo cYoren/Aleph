@@ -103,7 +103,7 @@ the sheet says so before the buttons.
 | `support_small` | 2.99 | CONSUMABLE | App Store: created, IAP version + en-US localization, needs a review screenshot |
 | `support_medium` | 9.99 | CONSUMABLE | same |
 | `support_large` | 24.99 | CONSUMABLE | same |
-| all three | — | — | **Google Play: the products do not exist yet.** Create them in the Play Console (consumables, same ids and prices) before shipping: the Play publishing API refuses every IAP call with `403: migrate to the new publishing API` |
+| all three | — | — | **Google Play: the products do not exist yet.** Create them in the Play Console (consumables, same ids and prices) before shipping: the Play publishing API refuses every IAP call with `403: migrate to the new publishing API`. The default 1.0.9+33 candidate keeps `ALEPH_TIPS` off until both stores have the products and a sandbox purchase passes |
 
 Code: `lib/core/support_service.dart` (products, pricing from the store, purchase
 and completion handling) and `lib/features/settings/support_sheet.dart` (the
@@ -120,8 +120,9 @@ Before a store release of this change:
    eleven support strings exist in all eight `lib/l10n/app_*.arb` files and the
    generated files under `lib/l10n/generated/` are committed (regenerate with
    `flutter gen-l10n` after any string change).
-2. Build on the Mac; version is `1.0.7+30`, and build 30 is still free on App
-   Store Connect, so keep it unless another upload took it.
+2. Build on the Mac; the current source version is `1.0.9+33` in `pubspec.yaml`
+   and `RELEASE_SUMMARY.md`. Check the next free build number on App Store
+   Connect before uploading; do not reuse a number another upload took.
 3. Attach a review screenshot to each of the three IAP versions
    (`asc iap versions images create`), then add them to the same review
    submission as the app version (`asc iap versions submit`).

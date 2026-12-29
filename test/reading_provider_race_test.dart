@@ -9,6 +9,8 @@ import 'package:original_bible/features/settings/settings_provider.dart';
 import 'package:original_bible/providers/database_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/temp_user_db.dart';
+
 class _DelayedBibleDao extends BibleDAO {
   _DelayedBibleDao(this._chapterDelays);
 
@@ -76,6 +78,8 @@ Future<void> _waitForInitialReadingLoad(ProviderContainer container) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(setUpTempUserDatabase);
+  tearDown(tearDownTempUserDatabase);
 
   test('latest chapter load wins when requests overlap', () async {
     SharedPreferences.setMockInitialValues({

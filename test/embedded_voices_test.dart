@@ -1,4 +1,8 @@
 import 'dart:io';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:original_bible/features/audio/voice_pack.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,39 +11,41 @@ import 'package:original_bible/features/audio/embedded_voices.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'the bundle includes the model and corpus lexicon, with no GPL data',
-    () async {
-      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      final bundled = manifest.listAssets().toSet();
-      for (final voice in kEmbeddedVoices.values) {
-        expect(
-          bundled,
-          containsAll([
-            voice.modelAsset,
-            voice.tokensAsset,
-            voice.lexiconAsset,
-          ]),
-        );
-        final files = bundled
-            .where((a) => a.startsWith('assets/voices/${voice.id}/'))
-            .toSet();
-        expect(files, {
-          voice.modelAsset,
-          voice.tokensAsset,
-          voice.lexiconAsset,
-        });
-        expect(File(voice.lexiconAsset).lengthSync(), greaterThan(100000));
-      }
+  test('voice stays out of the bundle and both reading fonts load', () async {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    expect(
+      manifest.listAssets().where((a) => a.startsWith('assets/voices/')),
+      isEmpty,
+    );
+    final fonts =
+        jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+    for (final (family, file) in [
+      ('EzraSIL', 'EzraSIL.ttf'),
+      ('Gentium', 'Gentium-Regular.ttf'),
+    ]) {
+      final asset = 'assets/fonts/$file';
+      final font = fonts.singleWhere((f) => f['family'] == family);
+      expect(font['fonts'].single['asset'], asset);
       expect(
-        bundled.any((a) => a.contains('espeak-ng-data') || a.endsWith('_dict')),
-        isFalse,
+        (await rootBundle.load(asset)).lengthInBytes,
+        File(asset).lengthSync(),
       );
-    },
-  );
+    }
+  });
+
+  test('download pins match the verified sherpa and corpus files', () async {
+    for (final item in greekVoiceFiles) {
+      final source = File(item.asset);
+      expect(await source.length(), item.bytes);
+      expect(
+        (await sha256.bind(source.openRead()).first).toString(),
+        item.sha256,
+      );
+    }
+  });
 
   group('embedded voice registry', () {
-    test('ships a Greek voice and no Hebrew voice', () {
+    test('offers a Greek voice and no Hebrew voice', () {
       expect(kEmbeddedVoices.containsKey('el-GR'), isTrue);
       expect(kEmbeddedVoices.containsKey('he-IL'), isFalse);
 

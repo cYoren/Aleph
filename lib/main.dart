@@ -44,7 +44,10 @@ Future<void> _runApp() async {
   // reflects the reviews they just did.
   AppLifecycleListener(
     onPause: ReviewReminder.reschedule,
-    onResume: () => UsageEvents.record(UsageEvent.appOpen),
+    onResume: () {
+      UsageEvents.record(UsageEvent.appOpen);
+      ReviewReminder.reschedule();
+    },
   );
   UsageEvents.record(UsageEvent.appOpen);
   // Riverpod 3 retries a failed provider up to ten times with a growing delay

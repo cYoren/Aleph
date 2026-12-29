@@ -59,6 +59,77 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
+  String get settingsSaveFailed =>
+      'Diese Einstellung konnte nicht gespeichert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get readerDataSectionTitle => 'Deine Daten';
+
+  @override
+  String get readerDataExportTitle => 'Leserdaten exportieren';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Speichere deinen Fortschritt, Lesezeichen, Wiederholungsverlauf und Einstellungen in einer Datei.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Deine Daten konnten nicht exportiert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get readerDataDeleteTitle => 'Alle Leserdaten löschen';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Fortschritt, Lesezeichen und Einstellungen von diesem Gerät entfernen.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Alle Leserdaten löschen?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Dadurch werden dein Wiederholungsfortschritt, Wiederholungsverlauf, Lesezeichen, Auswendiglernen, Serie, Leseposition, Einstellungen, Einwilligungen, Analyse-ID und KI-Nutzungszähler entfernt. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Alles löschen';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Alle Leserdaten konnten nicht gelöscht werden. Versuchen Sie es erneut.';
+
+  @override
+  String get databaseRecoveryTitle =>
+      'Der Bibeltext konnte nicht vorbereitet werden';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Es ist nicht genug freier Speicherplatz vorhanden, um die Bibeldatenbank zu entpacken. Schaffe Platz und versuche es erneut.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Die Bibeldatenbank konnte nicht vorbereitet werden. Versuchen Sie es erneut.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'Fortschritt und Lesezeichen';
+
+  @override
+  String get readerDataFailedPartSettings => 'Einstellungen und Einwilligung';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'Analyse-ID';
+
+  @override
+  String get readerDataFailedPartReminder => 'Wiederholungserinnerung';
+
+  @override
+  String get readerDataFailedPartExports => 'exportierte Dateien';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Noch zu entfernen: $parts';
+  }
+
+  @override
   String get translation => 'Übersetzung';
 
   @override
@@ -357,6 +428,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Weiter üben. Dieses Wort zeigen wir häufiger.';
 
   @override
+  String get srsSaveFailed =>
+      'Diese Wiederholung konnte nicht gespeichert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Dieses Lesezeichen konnte nicht aktualisiert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Dieses Lesezeichen konnte nicht entfernt werden. Versuchen Sie es erneut.';
+
+  @override
   String get exportVerseTitle => 'Vers exportieren';
 
   @override
@@ -646,7 +729,49 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recitationVoiceDesc =>
-      'Wähle das Tempo und höre dir ein Wort an. Dein Gerät liest einzelne Wörter und hebräische Kapitel vor. Für griechische Kapitel gibt es auch eine integrierte Stimme. Beide Sprachen verwenden die moderne Aussprache.';
+      'Dein Gerät liest Wörter und Kapitel mit moderner Aussprache vor.';
+
+  @override
+  String get voicePackHelp =>
+      'Wähle nach dem Download die automatische Auswahl, um griechische Kapitel mit Piper zu hören.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Griechische Offline-Stimme Piper ($size Byte)';
+  }
+
+  @override
+  String get voicePackDownload => 'Stimme herunterladen';
+
+  @override
+  String voicePackCancel(int percent) {
+    return 'Abbrechen ($percent %)';
+  }
+
+  @override
+  String get voicePackVerifying => 'Dateien werden geprüft. Abbrechen';
+
+  @override
+  String get voicePackRetry => 'Erneut herunterladen';
+
+  @override
+  String get voicePackDelete => 'Stimme löschen';
+
+  @override
+  String get voicePackNetwork =>
+      'Download fehlgeschlagen. Prüfe deine Verbindung.';
+
+  @override
+  String get voicePackIntegrity =>
+      'Die Sprachdateien sind fehlerhaft. Lade sie erneut herunter.';
+
+  @override
+  String get voicePackStorage =>
+      'Die Stimme konnte nicht aktualisiert werden. Prüfe den freien Speicherplatz.';
+
+  @override
+  String get voicePackReady =>
+      'Die griechische Stimme ist bereit. Starte die Wiedergabe erneut.';
 
   @override
   String get voiceMissing =>
@@ -696,7 +821,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      'Tippe auf Wiedergabe, um dir jedes Kapitel vorlesen zu lassen. Das Neue Testament wird von einer in die App integrierten Stimme für modernes Griechisch gelesen, funktioniert also offline bei einer frischen Installation. Hebräisch nutzt die Stimme deines Geräts. Stelle die Geschwindigkeit stark herunter, bis dein Ohr mitkommt.';
+      'Tippe auf Wiedergabe, um ein Kapitel mit der Stimme deines Geräts zu hören. Passe das Tempo beim Hören an. Für Griechisch kannst du in den Einstellungen die Offline-Stimme Piper herunterladen, sofern verfügbar.';
 
   @override
   String get readingHintTitle => 'Drei Wege zum Einstieg';
@@ -723,11 +848,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'Standardmäßig aus. Wenn aktiviert, wird die gelesene Stelle über das Internet zur Erklärung gesendet. Alles andere in dieser App funktioniert vollständig offline.';
+      'Standardmäßig aus. Wenn aktiviert, wird die gelesene Stelle über das Internet zur Erklärung gesendet. Absturzberichte, optionale Nutzungszahlen, Trinkgelder und Update-Prüfungen nutzen ebenfalls das Internet.';
 
   @override
   String get explainErrorOffline =>
-      'Keine Verbindung. Dies ist die einzige Funktion, die eine benötigt.';
+      'Keine Verbindung. Der KI-Tutor benötigt das Internet.';
 
   @override
   String get explainErrorRateLimited =>
@@ -736,6 +861,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get explainErrorGeneric =>
       'Die Erklärung konnte nicht erstellt werden.';
+
+  @override
+  String get explainErrorDisabled =>
+      'KI-Erklärungen sind in den Einstellungen ausgeschaltet.';
+
+  @override
+  String get explainErrorMisconfigured =>
+      'Der KI-Dienst ist gerade nicht eingerichtet. Versuchen Sie es später erneut.';
 
   @override
   String get explainRetry => 'Erneut versuchen';
@@ -752,6 +885,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get explainLimitReached =>
       'Sie haben die kostenlosen Erklärungen für heute aufgebraucht.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Tageslimit erreicht. Kostenlose Erklärungen werden um $time zurückgesetzt.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Unbegrenzt und ein besseres Modell';
@@ -781,7 +919,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Dies ist der einzige Teil der App, der das Internet nutzt: der Vers, zu dem Sie fragen, wird zur Erklärung gesendet. Alles andere — Text, Wörterbücher, Grammatik, Audio — funktioniert vollständig offline. Sie können das jederzeit in den Einstellungen ändern.';
+      'Wenn aktiviert, wird der Vers, zu dem Sie fragen, über das Internet zur Erklärung gesendet. Absturzberichte, optionale Nutzungszahlen, Trinkgelder und Update-Prüfungen nutzen ebenfalls das Internet; Absturzberichte und Nutzungszahlen haben eigene Schalter in den Einstellungen. Alles andere funktioniert offline.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Absturzberichte und Datenschutz';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph sendet standardmäßig Absturzberichte, damit Abstürze behoben werden. Nie Versinhalt, Fragen oder Leseverlauf. Sie können das jederzeit in den Einstellungen ändern; die Änderung gilt beim nächsten Start der App.';
 
   @override
   String get reciteFromHere => 'Ab hier vorlesen';
@@ -873,6 +1018,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reviewReminderSettingSubtitle =>
       'Ein Hinweis am Abend, wenn Wörter fällig sind';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'Benachrichtigungen für Aleph sind aus. Erlaube sie in den Geräteeinstellungen, um die Erinnerung einzuschalten.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Erinnerungen sind auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Die Erinnerung konnte nicht geplant werden. Versuchen Sie es erneut.';
 
   @override
   String reminderDueTitle(int count) {
@@ -1025,7 +1182,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Welche Funktionen genutzt werden und welches Buch der Bibel geöffnet wird. Nie das Kapitel oder der Vers, und nichts, was dich identifiziert.';
+      'Welche Funktionen genutzt werden und welches Buch der Bibel geöffnet wird. Nie das Kapitel oder der Vers, und nichts, was Sie identifiziert. Beim Ausschalten wird eine letzte Zahl gesendet und die anonyme Kennung gelöscht.';
+
+  @override
+  String get crashReportingTitle => 'Absturzberichte senden';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Sendet Absturzdetails, damit Abstürze behoben werden. Nie Versinhalt, Fragen oder Leseverlauf. Die Änderung gilt beim nächsten Start der App.';
 
   @override
   String get supportTitle => 'Aleph unterstützen';

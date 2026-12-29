@@ -59,6 +59,77 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings => 'Configurações';
 
   @override
+  String get settingsSaveFailed =>
+      'Não foi possível salvar esta configuração. Tente novamente.';
+
+  @override
+  String get readerDataSectionTitle => 'Seus dados';
+
+  @override
+  String get readerDataExportTitle => 'Exportar dados do leitor';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Salve seu progresso, favoritos, histórico de revisões e configurações em um arquivo.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Não foi possível exportar seus dados. Tente novamente.';
+
+  @override
+  String get readerDataDeleteTitle => 'Apagar todos os dados do leitor';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Remover progresso, favoritos e configurações deste aparelho.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Apagar todos os dados do leitor?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Isso remove seu progresso de repetição espaçada, histórico de revisões, favoritos, memorização, sequência de dias, posição de leitura, configurações, escolhas de consentimento, identidade de análise e contadores de uso da IA. Não é possível desfazer.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Apagar tudo';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Não foi possível apagar todos os dados do leitor. Tente novamente.';
+
+  @override
+  String get databaseRecoveryTitle =>
+      'Não foi possível preparar o texto da Bíblia';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Não há espaço livre suficiente para descompactar o banco de dados da Bíblia. Libere espaço e tente novamente.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Não foi possível preparar o banco de dados da Bíblia. Tente novamente.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'progresso e favoritos';
+
+  @override
+  String get readerDataFailedPartSettings => 'configurações e consentimento';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'identidade de análise';
+
+  @override
+  String get readerDataFailedPartReminder => 'lembrete de revisão';
+
+  @override
+  String get readerDataFailedPartExports => 'arquivos exportados';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Ainda falta remover: $parts';
+  }
+
+  @override
   String get translation => 'Tradução';
 
   @override
@@ -357,6 +428,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Continue praticando. Mostraremos esta palavra com mais frequência.';
 
   @override
+  String get srsSaveFailed =>
+      'Não foi possível salvar esta revisão. Tente novamente.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Não foi possível atualizar este favorito. Tente novamente.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Não foi possível remover este favorito. Tente novamente.';
+
+  @override
   String get exportVerseTitle => 'Exportar versículo';
 
   @override
@@ -647,7 +730,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recitationVoiceDesc =>
-      'Escolha a velocidade e ouça uma palavra. Seu aparelho lê palavras avulsas e capítulos em hebraico. Em grego, os capítulos podem usar a voz do app. A pronúncia é moderna nos dois idiomas.';
+      'Seu aparelho lê palavras e capítulos com pronúncia moderna.';
+
+  @override
+  String get voicePackHelp =>
+      'Selecione Automática para usar a voz Piper nos capítulos em grego depois de baixá-la.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Voz grega offline Piper ($size bytes)';
+  }
+
+  @override
+  String get voicePackDownload => 'Baixar voz';
+
+  @override
+  String voicePackCancel(int percent) {
+    return 'Cancelar ($percent%)';
+  }
+
+  @override
+  String get voicePackVerifying => 'Verificando arquivos. Cancelar';
+
+  @override
+  String get voicePackRetry => 'Tentar baixar de novo';
+
+  @override
+  String get voicePackDelete => 'Excluir voz';
+
+  @override
+  String get voicePackNetwork =>
+      'Não foi possível baixar a voz. Confira sua conexão.';
+
+  @override
+  String get voicePackIntegrity =>
+      'Os arquivos de voz não passaram na verificação. Baixe-os novamente.';
+
+  @override
+  String get voicePackStorage =>
+      'Não foi possível atualizar a voz. Confira o espaço livre.';
+
+  @override
+  String get voicePackReady =>
+      'Voz grega pronta. Toque em reproduzir novamente.';
 
   @override
   String get voiceMissing =>
@@ -697,7 +822,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      'Toque em reproduzir para ouvir qualquer capítulo em voz alta. O Novo Testamento é lido por uma voz de grego moderno integrada ao aplicativo, então funciona offline numa instalação nova. O hebraico usa a voz do seu aparelho. Reduza bastante a velocidade no controle até seu ouvido acompanhar.';
+      'Toque em reproduzir para ouvir um capítulo com a voz do aparelho. Ajuste a velocidade enquanto ouve. Para ouvir em grego offline, baixe a voz Piper nos ajustes, se disponível.';
 
   @override
   String get readingHintTitle => 'Três formas de começar';
@@ -724,11 +849,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'Desativado por padrão. Quando ativado, a passagem que você está lendo é enviada pela internet para ser explicada. Todo o resto do app funciona totalmente offline.';
+      'Desativado por padrão. Quando ativado, a passagem que você está lendo é enviada pela internet para ser explicada. Relatórios de falhas, contagens opcionais de uso, gorjetas e verificações de atualização também usam a internet.';
 
   @override
   String get explainErrorOffline =>
-      'Sem conexão. Este é o único recurso que precisa dela.';
+      'Sem conexão. O tutor de IA precisa da internet.';
 
   @override
   String get explainErrorRateLimited =>
@@ -736,6 +861,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get explainErrorGeneric => 'Não foi possível gerar a explicação.';
+
+  @override
+  String get explainErrorDisabled =>
+      'As explicações por IA estão desativadas nas Configurações.';
+
+  @override
+  String get explainErrorMisconfigured =>
+      'O serviço de IA não está configurado agora. Tente novamente mais tarde.';
 
   @override
   String get explainRetry => 'Tentar novamente';
@@ -752,6 +885,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get explainLimitReached =>
       'Você usou as explicações gratuitas de hoje.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Limite diário atingido. As explicações gratuitas voltam às $time.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Ilimitado, com um modelo melhor';
@@ -781,7 +919,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Esta é a única parte do app que usa a internet: o versículo sobre o qual você pergunta é enviado para ser explicado. Todo o resto — texto, dicionários, gramática, áudio — funciona totalmente offline. Você pode mudar isso quando quiser nas Configurações.';
+      'Quando ativado, o versículo sobre o qual você pergunta é enviado pela internet para ser explicado. Relatórios de falhas, contagens opcionais de uso, gorjetas e verificações de atualização também usam a internet; relatórios de falhas e contagens de uso têm suas próprias chaves nas Configurações. Todo o resto funciona offline.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Relatórios de falhas e privacidade';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'O Aleph envia relatórios de falhas por padrão para que falhas sejam corrigidas. Nunca texto dos versículos, perguntas ou histórico de leitura. Você pode mudar isso quando quiser nas Configurações; a mudança vale quando o app abrir de novo.';
 
   @override
   String get reciteFromHere => 'Recitar a partir daqui';
@@ -873,6 +1018,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get reviewReminderSettingSubtitle =>
       'Um aviso à noite quando houver palavras para revisar';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'As notificações do Aleph estão desligadas. Permita-as nas configurações do aparelho para ativar o lembrete.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Lembretes não estão disponíveis neste aparelho.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Não foi possível agendar o lembrete. Tente novamente.';
 
   @override
   String reminderDueTitle(int count) {
@@ -1026,7 +1183,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Quais recursos são usados e qual livro da Bíblia é aberto. Nunca o capítulo ou o versículo, nem nada que identifique você.';
+      'Quais recursos são usados e qual livro da Bíblia é aberto. Nunca o capítulo ou o versículo, nem nada que identifique você. Ao desativar, uma última contagem é enviada e o identificador anônimo é apagado.';
+
+  @override
+  String get crashReportingTitle => 'Enviar relatórios de falhas';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Envia detalhes de falhas para que sejam corrigidas. Nunca o texto dos versículos, perguntas ou histórico de leitura. A mudança vale quando o app abrir de novo.';
 
   @override
   String get supportTitle => 'Apoiar o Aleph';

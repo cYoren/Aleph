@@ -15,12 +15,27 @@ Primary upstream evidence:
 - The pinned v2.0.1 Dart example uses `OfflineTtsVitsModelConfig.lexicon`:
   https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.1/dart-api-examples/tts/bin/piper-lexicon.dart
 
+## Optional Greek download
+
+In Settings, Automatic uses the downloaded voice for Greek chapters. Before
+download and after deletion, the device reads Greek. A specific device voice
+selection takes precedence. Hebrew and single words always use device speech.
+
+`lib/features/audio/voice_pack.dart` pins all three files to Aleph commit
+`ff369ecfb664dfc85212578ba9fd3bb5464230f1` on raw.githubusercontent.com.
+Only a download action sends requests. They include no reader text. The
+client checks byte counts and SHA-256, then publishes the complete directory
+under Application Support in one rename. The same checks let upgrades reuse
+the old extracted files. When updating the pack, publish and verify the
+matching model, tokens and lexicon before changing the revision and hashes.
+The native readiness test needs network access for the initial download.
+
 The original Greek model and token file keep their pinned hashes. A table of
 28,475 Greek word forms is generated from all New Testament verses, Greek
 tokens and lexicon lemmas. It contains IPA output only. The model remains MIT
 (the original Hugging Face repository declares MIT); its dataset is CC0.
 The build-time eSpeak NG executable, source and dictionary data are excluded
-from Flutter assets. The bundle test asserts the exact three voice files.
+from Flutter assets. The bundle test excludes all voice files and verifies the download pins.
 
 `data/greek_pronunciation_lexicon.json` records generation provenance and the
 content hash. `scripts/fetch_embedded_voices.py` verifies each individual file,
@@ -38,8 +53,7 @@ python3 scripts/build_greek_pronunciation_lexicon.py --check
 ```
 
 The tool source is the official espeak-ng 1.52.0 tag. It is used during
-preparation, not runtime. The original verified voice archive retains its
-build-time data, so no new copy is distributed with the app.
+preparation, not runtime. The archive is a local build cache. It is excluded from the app.
 
 The native probe produces non-silent 16 kHz WAV for John 1:1 and individual
 words at ordinary and slow speeds. A reference probe on 1.13.8 confirms that

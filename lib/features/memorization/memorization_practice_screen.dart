@@ -10,6 +10,7 @@ import '../../shared/utils/hebrew_display.dart';
 import '../../shared/utils/hebrew_syllables.dart';
 import '../../shared/utils/memorization.dart';
 import '../../shared/utils/transliterator.dart';
+import '../../shared/widgets/transliteration_text.dart';
 import '../settings/settings_provider.dart';
 import 'memorization_provider.dart';
 
@@ -194,13 +195,12 @@ class _MemorizationPracticeScreenState
           if (_showTransliteration)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
+              child: TransliterationText(
                 _transliterate(
                   tokens,
                   isOT: isOT,
                   isLastVerse: verseIndex == verseCount - 1,
                 ),
-                textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontSize: fontSize * 0.62,
                   height: 1.5,

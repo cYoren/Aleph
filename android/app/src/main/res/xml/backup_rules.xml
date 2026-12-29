@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier (Auto Backup). -->
+<full-backup-content>
+    <!-- The reader's learning progress lives in its own database file. -->
+    <include domain="database" path="user_data.db" />
+    <!-- SQLite side files: sqflite disables WAL by default on Android, so the
+         normal side file is -journal; include -wal and -shm too in case WAL is
+         ever enabled or another SQLite build leaves them behind. -->
+    <include domain="database" path="user_data.db-journal" />
+    <include domain="database" path="user_data.db-wal" />
+    <include domain="database" path="user_data.db-shm" />
+    <!-- Consent switches, analytics identifiers, AI counters and settings live
+         in Flutter's shared preferences file. Progress (streak, reading
+         position, active path and first-run milestones) lives in
+         user_data.db's reader_progress table. Leaving preferences out keeps
+         consent and identifiers from being restored without a fresh choice
+         while progress comes back. -->
+    <exclude domain="sharedpref" path="FlutterSharedPreferences.xml" />
+</full-backup-content>

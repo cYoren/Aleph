@@ -59,6 +59,76 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settings => 'Настройки';
 
   @override
+  String get settingsSaveFailed =>
+      'Не удалось сохранить эту настройку. Повторите попытку.';
+
+  @override
+  String get readerDataSectionTitle => 'Ваши данные';
+
+  @override
+  String get readerDataExportTitle => 'Экспорт данных читателя';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Сохраните прогресс, закладки, историю повторений и настройки в файл.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Не удалось экспортировать данные. Повторите попытку.';
+
+  @override
+  String get readerDataDeleteTitle => 'Удалить все данные читателя';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Удалить прогресс, закладки и настройки с этого устройства.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Удалить все данные читателя?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Будут удалены прогресс интервальных повторений, история повторений, закладки, заучивание, серия дней, позиция чтения, настройки, выбор согласия, идентификатор аналитики и счётчики использования ИИ. Это действие нельзя отменить.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Удалить всё';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Не удалось удалить все данные читателя. Повторите попытку.';
+
+  @override
+  String get databaseRecoveryTitle => 'Не удалось подготовить текст Библии';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Недостаточно свободного места для распаковки базы данных Библии. Освободите место и повторите попытку.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Не удалось подготовить базу данных Библии. Повторите попытку.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'прогресс и закладки';
+
+  @override
+  String get readerDataFailedPartSettings => 'настройки и согласие';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'идентификатор аналитики';
+
+  @override
+  String get readerDataFailedPartReminder => 'напоминание о повторении';
+
+  @override
+  String get readerDataFailedPartExports => 'экспортированные файлы';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Осталось удалить: $parts';
+  }
+
+  @override
   String get translation => 'Перевод';
 
   @override
@@ -366,6 +436,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Продолжайте практиковаться. Мы будем показывать это слово чаще.';
 
   @override
+  String get srsSaveFailed =>
+      'Не удалось сохранить этот ответ. Повторите попытку.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Не удалось обновить эту закладку. Повторите попытку.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Не удалось удалить эту закладку. Повторите попытку.';
+
+  @override
   String get exportVerseTitle => 'Экспорт стиха';
 
   @override
@@ -656,7 +738,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recitationVoiceDesc =>
-      'Выберите скорость и послушайте слово. Отдельные слова и главы на иврите озвучивает устройство. Для глав на греческом доступен встроенный голос. В обоих языках используется современное произношение.';
+      'Устройство читает слова и главы с современным произношением.';
+
+  @override
+  String get voicePackHelp =>
+      'После загрузки выберите автоматический режим, чтобы слушать главы на греческом с голосом Piper.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Греческий голос Piper для чтения без интернета ($size байт)';
+  }
+
+  @override
+  String get voicePackDownload => 'Скачать голос';
+
+  @override
+  String voicePackCancel(int percent) {
+    return 'Отменить ($percent %)';
+  }
+
+  @override
+  String get voicePackVerifying => 'Проверка файлов. Отменить';
+
+  @override
+  String get voicePackRetry => 'Повторить загрузку';
+
+  @override
+  String get voicePackDelete => 'Удалить голос';
+
+  @override
+  String get voicePackNetwork =>
+      'Не удалось скачать голос. Проверьте подключение к интернету.';
+
+  @override
+  String get voicePackIntegrity =>
+      'Файлы голоса не прошли проверку. Скачайте их заново.';
+
+  @override
+  String get voicePackStorage =>
+      'Не удалось обновить голос. Проверьте свободное место.';
+
+  @override
+  String get voicePackReady =>
+      'Греческий голос готов. Снова нажмите кнопку воспроизведения.';
 
   @override
   String get voiceMissing =>
@@ -706,7 +830,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      'Нажмите воспроизведение, чтобы услышать чтение любой главы вслух. Новый Завет читает голос новогреческого, встроенный в приложение, поэтому он работает офлайн сразу после установки. Для иврита используется голос вашего устройства. Сильно замедлите чтение с помощью регулятора скорости, пока слух не начнёт успевать.';
+      'Нажмите кнопку воспроизведения, чтобы послушать главу голосом устройства. Скорость можно менять во время чтения. Чтобы слушать греческий текст без интернета, скачайте голос Piper в настройках, если он доступен.';
 
   @override
   String get readingHintTitle => 'Три способа начать';
@@ -733,11 +857,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'По умолчанию выключено. При включении читаемый отрывок отправляется через интернет для объяснения. Всё остальное в приложении работает полностью офлайн.';
+      'По умолчанию выключено. При включении читаемый отрывок отправляется через интернет для объяснения. Отчёты о сбоях, необязательная статистика использования, чаевые и проверка обновлений тоже используют интернет.';
 
   @override
   String get explainErrorOffline =>
-      'Нет соединения. Это единственная функция, которой оно требуется.';
+      'Нет соединения. ИИ-наставнику нужен интернет.';
 
   @override
   String get explainErrorRateLimited =>
@@ -745,6 +869,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get explainErrorGeneric => 'Не удалось получить объяснение.';
+
+  @override
+  String get explainErrorDisabled => 'ИИ-объяснения отключены в настройках.';
+
+  @override
+  String get explainErrorMisconfigured =>
+      'ИИ-сервис сейчас не настроен. Повторите попытку позже.';
 
   @override
   String get explainRetry => 'Повторить';
@@ -761,6 +892,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get explainLimitReached =>
       'Вы использовали бесплатные объяснения на сегодня.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Достигнут дневной лимит. Бесплатные объяснения сбросятся в $time.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Без ограничений и с более сильной моделью';
@@ -790,7 +926,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Это единственная часть приложения, использующая интернет: стих, о котором вы спрашиваете, отправляется для объяснения. Всё остальное — текст, словари, грамматика, аудио — работает полностью офлайн. Это можно изменить в любой момент в настройках.';
+      'При включении стих, о котором вы спрашиваете, отправляется через интернет для объяснения. Отчёты о сбоях, необязательная статистика использования, чаевые и проверка обновлений тоже используют интернет; у отчётов о сбоях и статистики использования есть свои переключатели в настройках. Всё остальное работает офлайн.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Отчёты о сбоях и конфиденциальность';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph по умолчанию отправляет отчёты о сбоях, чтобы их исправляли. Никогда текст стихов, вопросы или историю чтения. Это можно изменить в любой момент в настройках; изменение применится при следующем запуске приложения.';
 
   @override
   String get reciteFromHere => 'Читать вслух отсюда';
@@ -882,6 +1025,18 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reviewReminderSettingSubtitle =>
       'Вечернее напоминание, когда пора повторить слова';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'Уведомления Aleph отключены. Разрешите их в настройках устройства, чтобы включить напоминание.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Напоминания недоступны на этом устройстве.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Не удалось запланировать напоминание. Повторите попытку.';
 
   @override
   String reminderDueTitle(int count) {
@@ -1039,7 +1194,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Какие функции используются и какая книга Библии открывается. Никогда не глава или стих, и ничего, что вас идентифицирует.';
+      'Какие функции используются и какая книга Библии открывается. Никогда не глава или стих, и ничего, что вас идентифицирует. При отключении отправляется один последний подсчёт, а анонимный идентификатор удаляется.';
+
+  @override
+  String get crashReportingTitle => 'Отправлять отчёты о сбоях';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Отправляет сведения о сбоях, чтобы их исправляли. Никогда текст стихов, вопросы или историю чтения. Изменение применится при следующем запуске приложения.';
 
   @override
   String get supportTitle => 'Поддержать Aleph';

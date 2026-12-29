@@ -48,6 +48,8 @@ class SrsMicroQuizSheet extends ConsumerStatefulWidget {
 
 class _SrsMicroQuizSheetState extends ConsumerState<SrsMicroQuizSheet> {
   bool _revealed = false;
+  bool _recording = false;
+  bool _saveFailed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -208,15 +210,26 @@ class _SrsMicroQuizSheetState extends ConsumerState<SrsMicroQuizSheet> {
                 ),
               ],
 
+              if (_saveFailed) ...[
+                const SizedBox(height: 16),
+                Text(
+                  l10n.srsSaveFailed,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colorScheme.error),
+                ),
+              ],
+
               const SizedBox(height: 32),
 
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () async {
-                        await _recordSrs(false);
-                      },
+                      onPressed: _recording
+                          ? null
+                          : () async {
+                              await _recordSrs(false);
+                            },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.red,
                         side: const BorderSide(color: Colors.red),
@@ -231,9 +244,11 @@ class _SrsMicroQuizSheetState extends ConsumerState<SrsMicroQuizSheet> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () async {
-                        await _recordSrs(true);
-                      },
+                      onPressed: _recording
+                          ? null
+                          : () async {
+                              await _recordSrs(true);
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
@@ -265,6 +280,11 @@ class _SrsMicroQuizSheetState extends ConsumerState<SrsMicroQuizSheet> {
   }
 
   Future<void> _recordSrs(bool isCorrect) async {
+    if (_recording) return;
+    setState(() {
+      _recording = true;
+      _saveFailed = false;
+    });
     final lookupKey = widget.originalWord.lexiconLookupKey;
     if (lookupKey != null) {
       try {
@@ -279,6 +299,13 @@ class _SrsMicroQuizSheetState extends ConsumerState<SrsMicroQuizSheet> {
         if (kDebugMode) {
           debugPrint('SRS review recording failed: $e');
         }
+        if (mounted) {
+          setState(() {
+            _recording = false;
+            _saveFailed = true;
+          });
+        }
+        return;
       }
     }
 

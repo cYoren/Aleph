@@ -36,7 +36,9 @@ Status: current log, classified 2026-12-24. Owner: open friction items. Dated en
       Skip or finish, and the first thing shown was "Continue reading Genesis 1"
       to someone who cannot sound out a letter. Onboarding now ends in `/start`:
       three letters, one word, one verse with every word glossed, five words as
-      real review cards — and the closing card prints how long it took.
+      real review cards — and the closing card prints how long it took. (Changed by
+      #56 on 2026-12-15: onboarding now lands on home, with this lesson on the
+      "Start here" card.)
 - [x] 2026-11-13: **The startup gate could route a returning reader into the
       on-ramp.** It read `firstRunProvider.isComplete` before the stored stamps
       had finished loading, so for one frame every launch looked like a first

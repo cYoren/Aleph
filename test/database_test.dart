@@ -67,6 +67,27 @@ void main() {
       await db.close();
     });
 
+    test(
+      'packed lookup keys keep translations, glosses and references indexed',
+      () async {
+        final db = await databaseFactory.openDatabase(
+          getDbPath(),
+          options: OpenDatabaseOptions(readOnly: true),
+        );
+        addTearDown(db.close);
+        for (final sql in [
+          "SELECT text FROM translation_verses WHERE translation_id='KJV' AND book_id='GEN' AND chapter=1 AND verse_number=1",
+          "SELECT votes FROM cross_references WHERE from_book='GEN' AND from_chapter=1 AND from_verse=1",
+          "SELECT gloss FROM lexicon_gloss_i18n WHERE lang='pt' AND strongs_id='G3056'",
+          "SELECT definition FROM lexicon_definition_i18n WHERE lang='pt' AND lemma='λόγος'",
+        ]) {
+          final plan = await db.rawQuery('EXPLAIN QUERY PLAN $sql');
+          expect(plan.first['detail'], contains('SEARCH'), reason: sql);
+          expect(await db.rawQuery(sql), isNotEmpty, reason: sql);
+        }
+      },
+    );
+
     test('depth layers are present at release scale', () async {
       final dbPath = getDbPath();
       final db = await databaseFactory.openDatabase(

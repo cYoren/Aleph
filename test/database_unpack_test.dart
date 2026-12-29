@@ -5,8 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:original_bible/data/database/database_mobile.dart';
 
-/// The bundled database is 78 MB compressed and 234 MB unpacked; doing that on
-/// the UI isolate is what Sentry showed as an app hang on iPads (ALEPH-1,
+/// Unpacking the database on the UI isolate caused app hangs on iPads (ALEPH-1,
 /// ALEPH-2), so it now runs in a background isolate. The isolate boundary lives
 /// inside `unpackGzipBytes`; what these tests pin is that the bytes on disk are
 /// still exactly the bundled database.

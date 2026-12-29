@@ -56,6 +56,69 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings => '设置';
 
   @override
+  String get settingsSaveFailed => '无法保存此设置。请重试。';
+
+  @override
+  String get readerDataSectionTitle => '你的数据';
+
+  @override
+  String get readerDataExportTitle => '导出读者数据';
+
+  @override
+  String get readerDataExportSubtitle => '将你的进度、书签、复习记录和设置保存到文件。';
+
+  @override
+  String get readerDataExportFailed => '无法导出你的数据。请重试。';
+
+  @override
+  String get readerDataDeleteTitle => '删除所有读者数据';
+
+  @override
+  String get readerDataDeleteSubtitle => '从此设备移除进度、书签和设置。';
+
+  @override
+  String get readerDataDeleteConfirmTitle => '删除所有读者数据？';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      '这会移除你的间隔复习进度、复习记录、书签、背诵、连续天数、阅读位置、设置、同意选择、分析标识和 AI 使用次数。此操作无法撤销。';
+
+  @override
+  String get readerDataDeleteConfirmAction => '全部删除';
+
+  @override
+  String get readerDataDeleteFailed => '无法删除所有读者数据。请重试。';
+
+  @override
+  String get databaseRecoveryTitle => '无法准备圣经文本';
+
+  @override
+  String get databaseRecoveryNoSpace => '没有足够的可用空间解压圣经数据库。请释放一些存储空间后重试。';
+
+  @override
+  String get databaseRecoveryGeneric => '无法准备圣经数据库。请重试。';
+
+  @override
+  String get readerDataFailedPartDatabase => '进度和书签';
+
+  @override
+  String get readerDataFailedPartSettings => '设置和同意选项';
+
+  @override
+  String get readerDataFailedPartAnalytics => '分析标识';
+
+  @override
+  String get readerDataFailedPartReminder => '复习提醒';
+
+  @override
+  String get readerDataFailedPartExports => '导出的文件';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return '仍需移除：$parts';
+  }
+
+  @override
   String get translation => '译本';
 
   @override
@@ -347,6 +410,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srsNegativeFeedback => '继续练习。我们会更频繁地展示这个词。';
 
   @override
+  String get srsSaveFailed => '无法保存本次复习。请重试。';
+
+  @override
+  String get bookmarkSaveFailed => '无法更新此书签。请重试。';
+
+  @override
+  String get bookmarkRemoveFailed => '无法移除此书签。请重试。';
+
+  @override
   String get exportVerseTitle => '导出经文';
 
   @override
@@ -623,8 +695,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recitationVoiceTitle => '朗读语音';
 
   @override
-  String get recitationVoiceDesc =>
-      '选择语速，试听单词。单词和希伯来语章节由设备朗读。希腊语章节可使用应用内置语音。两种语言均采用现代发音。';
+  String get recitationVoiceDesc => '设备会用现代发音朗读单词和章节。';
+
+  @override
+  String get voicePackHelp => '下载后选择“自动”，即可使用 Piper 朗读希腊语章节。';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Piper 离线希腊语语音（$size 字节）';
+  }
+
+  @override
+  String get voicePackDownload => '下载语音';
+
+  @override
+  String voicePackCancel(int percent) {
+    return '取消（$percent%）';
+  }
+
+  @override
+  String get voicePackVerifying => '正在验证文件。取消';
+
+  @override
+  String get voicePackRetry => '重新下载';
+
+  @override
+  String get voicePackDelete => '删除语音';
+
+  @override
+  String get voicePackNetwork => '无法下载语音。请检查网络连接。';
+
+  @override
+  String get voicePackIntegrity => '语音文件未通过验证。请重新下载。';
+
+  @override
+  String get voicePackStorage => '无法更新语音。请检查剩余空间。';
+
+  @override
+  String get voicePackReady => '希腊语语音已就绪。请再次点击播放。';
 
   @override
   String get voiceMissing => '朗读需要设备安装希伯来语或希腊语语音。安装只需片刻，且只需一次。';
@@ -671,7 +779,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      '点按播放即可聆听任何章节的朗读。新约由内置于应用中的现代希腊语语音朗读，因此全新安装后也能离线使用。希伯来语使用您设备的语音。用速度控制大幅调慢，直到您的耳朵跟上。';
+      '点按播放，使用设备语音收听章节，听读时可调整语速。如果设置中提供 Piper 语音，下载后即可离线收听希腊语朗读。';
 
   @override
   String get readingHintTitle => '三种入门方式';
@@ -696,16 +804,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      '默认关闭。开启后，你正在阅读的经文会通过网络发送以获取解释。本应用的其他功能均可完全离线使用。';
+      '默认关闭。开启后，你正在阅读的经文会通过网络发送以获取解释。崩溃报告、可选的使用统计、打赏和更新检查也会使用网络。';
 
   @override
-  String get explainErrorOffline => '无网络连接。这是唯一需要联网的功能。';
+  String get explainErrorOffline => '无网络连接。AI 导师需要联网。';
 
   @override
   String get explainErrorRateLimited => '当前请求过多，请稍后再试。';
 
   @override
   String get explainErrorGeneric => '无法生成解释。';
+
+  @override
+  String get explainErrorDisabled => 'AI 解释已在设置中关闭。';
+
+  @override
+  String get explainErrorMisconfigured => 'AI 服务目前尚未配置好。请稍后再试。';
 
   @override
   String get explainRetry => '重试';
@@ -720,6 +834,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get explainLimitReached => '你已用完今天的免费解释次数。';
+
+  @override
+  String explainLimitReset(String time) {
+    return '已达到每日上限。免费解释将在 $time 重置。';
+  }
 
   @override
   String get explainUpgradeTitle => '无限次数，且模型更强';
@@ -748,7 +867,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      '这是本应用唯一联网的部分：你所提问的经文会被发送以获取解释。其余一切——经文、词典、语法、音频——均可完全离线使用。你可以随时在设置中更改。';
+      '开启后，你所提问的经文会通过网络发送以获取解释。崩溃报告、可选的使用统计、打赏和更新检查也会使用网络；崩溃报告和使用统计在设置中有各自的开关。其余一切均可离线使用。';
+
+  @override
+  String get onboardingPrivacyTitle => '崩溃报告与隐私';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph 默认发送崩溃报告以便修复问题。绝不发送经文、问题或阅读记录。你可以随时在设置中更改；更改将在下次启动应用时生效。';
 
   @override
   String get reciteFromHere => '从这里开始诵读';
@@ -833,6 +959,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reviewReminderSettingSubtitle => '有单词需要复习时，晚上提醒你';
+
+  @override
+  String get reviewReminderPermissionDenied => 'Aleph 的通知已关闭。请在设备设置中允许通知以开启提醒。';
+
+  @override
+  String get reviewReminderUnavailable => '此设备不支持提醒。';
+
+  @override
+  String get reviewReminderScheduleFailed => '无法安排提醒。请重试。';
 
   @override
   String reminderDueTitle(int count) {
@@ -976,7 +1111,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      '哪些功能被使用，以及打开的是圣经哪一卷。绝不会是章或节，也没有任何能识别你的信息。';
+      '哪些功能被使用，以及打开的是圣经哪一卷。绝不会是章或节，也没有任何能识别你的信息。关闭时会发送最后一次统计并删除匿名标识。';
+
+  @override
+  String get crashReportingTitle => '发送崩溃报告';
+
+  @override
+  String get crashReportingSubtitle =>
+      '发送崩溃详情以便修复问题。绝不发送经文、问题或阅读记录。更改将在下次启动应用时生效。';
 
   @override
   String get supportTitle => '支持 Aleph';

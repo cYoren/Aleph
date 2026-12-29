@@ -197,6 +197,126 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
+  /// No description provided for @settingsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this setting. Try again.'**
+  String get settingsSaveFailed;
+
+  /// No description provided for @readerDataSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get readerDataSectionTitle;
+
+  /// No description provided for @readerDataExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export reader data'**
+  String get readerDataExportTitle;
+
+  /// No description provided for @readerDataExportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your progress, bookmarks, review history and settings to a file.'**
+  String get readerDataExportSubtitle;
+
+  /// No description provided for @readerDataExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export your data. Try again.'**
+  String get readerDataExportFailed;
+
+  /// No description provided for @readerDataDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all reader data'**
+  String get readerDataDeleteTitle;
+
+  /// No description provided for @readerDataDeleteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove progress, bookmarks and settings from this device.'**
+  String get readerDataDeleteSubtitle;
+
+  /// No description provided for @readerDataDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all reader data?'**
+  String get readerDataDeleteConfirmTitle;
+
+  /// No description provided for @readerDataDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your spaced repetition progress, review history, bookmarks, memorization, streak, reading position, settings, consent choices, analytics identity and AI usage counters. This cannot be undone.'**
+  String get readerDataDeleteConfirmBody;
+
+  /// No description provided for @readerDataDeleteConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get readerDataDeleteConfirmAction;
+
+  /// No description provided for @readerDataDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete all reader data. Try again.'**
+  String get readerDataDeleteFailed;
+
+  /// No description provided for @databaseRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the Bible text'**
+  String get databaseRecoveryTitle;
+
+  /// No description provided for @databaseRecoveryNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough free space to unpack the Bible database. Free up some storage and try again.'**
+  String get databaseRecoveryNoSpace;
+
+  /// No description provided for @databaseRecoveryGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The Bible database could not be prepared. Try again.'**
+  String get databaseRecoveryGeneric;
+
+  /// No description provided for @readerDataFailedPartDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'progress and bookmarks'**
+  String get readerDataFailedPartDatabase;
+
+  /// No description provided for @readerDataFailedPartSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'settings and consent'**
+  String get readerDataFailedPartSettings;
+
+  /// No description provided for @readerDataFailedPartAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'analytics identity'**
+  String get readerDataFailedPartAnalytics;
+
+  /// No description provided for @readerDataFailedPartReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'review reminder'**
+  String get readerDataFailedPartReminder;
+
+  /// No description provided for @readerDataFailedPartExports.
+  ///
+  /// In en, this message translates to:
+  /// **'exported files'**
+  String get readerDataFailedPartExports;
+
+  /// No description provided for @readerDataFailedRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to remove: {parts}'**
+  String readerDataFailedRemaining(String parts);
+
   /// No description provided for @translation.
   ///
   /// In en, this message translates to:
@@ -682,6 +802,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep practicing. We\'ll show this word more often.'**
   String get srsNegativeFeedback;
+
+  /// No description provided for @srsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this review. Try again.'**
+  String get srsSaveFailed;
+
+  /// No description provided for @bookmarkSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update this bookmark. Try again.'**
+  String get bookmarkSaveFailed;
+
+  /// No description provided for @bookmarkRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove this bookmark. Try again.'**
+  String get bookmarkRemoveFailed;
 
   /// No description provided for @exportVerseTitle.
   ///
@@ -1208,8 +1346,74 @@ abstract class AppLocalizations {
   /// No description provided for @recitationVoiceDesc.
   ///
   /// In en, this message translates to:
-  /// **'Choose a speed and try a word. Your device reads individual words and Hebrew chapters. Greek chapters can use the built-in voice. Both languages use modern pronunciation.'**
+  /// **'Your device reads words and chapters with modern pronunciation.'**
   String get recitationVoiceDesc;
+
+  /// No description provided for @voicePackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Automatic to use Piper for Greek chapters after downloading it.'**
+  String get voicePackHelp;
+
+  /// No description provided for @voicePackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Piper offline Greek voice ({size} bytes)'**
+  String voicePackTitle(String size);
+
+  /// No description provided for @voicePackDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download voice'**
+  String get voicePackDownload;
+
+  /// No description provided for @voicePackCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ({percent}%)'**
+  String voicePackCancel(int percent);
+
+  /// No description provided for @voicePackVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying files. Cancel'**
+  String get voicePackVerifying;
+
+  /// No description provided for @voicePackRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry download'**
+  String get voicePackRetry;
+
+  /// No description provided for @voicePackDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete voice'**
+  String get voicePackDelete;
+
+  /// No description provided for @voicePackNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the voice. Check your connection.'**
+  String get voicePackNetwork;
+
+  /// No description provided for @voicePackIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice files did not pass verification. Download them again.'**
+  String get voicePackIntegrity;
+
+  /// No description provided for @voicePackStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the voice files. Check your free space.'**
+  String get voicePackStorage;
+
+  /// No description provided for @voicePackReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Greek voice ready. Tap Play again.'**
+  String get voicePackReady;
 
   /// No description provided for @voiceMissing.
   ///
@@ -1280,7 +1484,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingRecitationDesc.
   ///
   /// In en, this message translates to:
-  /// **'Press play to hear any chapter read aloud. The New Testament is read by a Modern Greek voice built into the app, so it works offline on a fresh install. Hebrew uses your device\'s voice. Slow it right down from the speed control until your ear catches up.'**
+  /// **'Tap Play to hear a chapter with a voice on your device. Adjust the speed as you listen. For offline Greek recitation, download Piper in Settings where available.'**
   String get onboardingRecitationDesc;
 
   /// No description provided for @readingHintTitle.
@@ -1328,13 +1532,13 @@ abstract class AppLocalizations {
   /// No description provided for @explainSettingDesc.
   ///
   /// In en, this message translates to:
-  /// **'Off by default. When on, the passage you are reading is sent over the internet to be explained. Everything else in this app works fully offline.'**
+  /// **'Off by default. When on, the passage you are reading is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet.'**
   String get explainSettingDesc;
 
   /// No description provided for @explainErrorOffline.
   ///
   /// In en, this message translates to:
-  /// **'No connection. This is the only feature that needs one.'**
+  /// **'No connection. The AI tutor needs the internet.'**
   String get explainErrorOffline;
 
   /// No description provided for @explainErrorRateLimited.
@@ -1348,6 +1552,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The explanation could not be produced.'**
   String get explainErrorGeneric;
+
+  /// No description provided for @explainErrorDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'AI explanations are turned off in Settings.'**
+  String get explainErrorDisabled;
+
+  /// No description provided for @explainErrorMisconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI service is not set up right now. Try again later.'**
+  String get explainErrorMisconfigured;
 
   /// No description provided for @explainRetry.
   ///
@@ -1372,6 +1588,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ve used today\'s free explanations.'**
   String get explainLimitReached;
+
+  /// No description provided for @explainLimitReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit reached. Free explanations reset at {time}.'**
+  String explainLimitReset(String time);
 
   /// No description provided for @explainUpgradeTitle.
   ///
@@ -1424,8 +1646,20 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAiPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'This is the only part of the app that uses the internet: the verse you ask about is sent to be explained. Everything else — the text, dictionaries, grammar, audio — works fully offline. You can change this any time in Settings.'**
+  /// **'When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; crash reports and usage counts have their own switches in Settings. Everything else works offline.'**
   String get onboardingAiPrivacy;
+
+  /// No description provided for @onboardingPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reports and privacy'**
+  String get onboardingPrivacyTitle;
+
+  /// No description provided for @onboardingPrivacyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings; changes apply when the app starts again.'**
+  String get onboardingPrivacyDesc;
 
   /// Verse menu action: start reading the chapter aloud at this verse instead of the first one.
   ///
@@ -1588,6 +1822,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An evening nudge when words are due'**
   String get reviewReminderSettingSubtitle;
+
+  /// No description provided for @reviewReminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Aleph. Allow them in your device settings to turn on the reminder.'**
+  String get reviewReminderPermissionDenied;
+
+  /// No description provided for @reviewReminderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are not available on this device.'**
+  String get reviewReminderUnavailable;
+
+  /// No description provided for @reviewReminderScheduleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not schedule the reminder. Try again.'**
+  String get reviewReminderScheduleFailed;
 
   /// Notification title when vocabulary is due
   ///
@@ -1802,8 +2054,20 @@ abstract class AppLocalizations {
   /// No description provided for @usageSharingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Which features get used, and which book of the Bible is opened. Never the chapter or the verse, and nothing that identifies you.'**
+  /// **'Which features get used, and which book of the Bible is opened. Never the chapter or the verse, and nothing that identifies you. Turning it off sends one final count and erases the anonymous id.'**
   String get usageSharingSubtitle;
+
+  /// No description provided for @crashReportingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send crash reports'**
+  String get crashReportingTitle;
+
+  /// No description provided for @crashReportingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send crash details so crashes get fixed. Never verse text, questions or browsing history. The change applies when the app starts again.'**
+  String get crashReportingSubtitle;
 
   /// Aleph support (donation) sheet
   ///

@@ -58,6 +58,70 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settings => '설정';
 
   @override
+  String get settingsSaveFailed => '이 설정을 저장하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get readerDataSectionTitle => '내 데이터';
+
+  @override
+  String get readerDataExportTitle => '독자 데이터 내보내기';
+
+  @override
+  String get readerDataExportSubtitle => '진도, 북마크, 복습 기록과 설정을 파일로 저장합니다.';
+
+  @override
+  String get readerDataExportFailed => '데이터를 내보내지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get readerDataDeleteTitle => '모든 독자 데이터 삭제';
+
+  @override
+  String get readerDataDeleteSubtitle => '이 기기에서 진도, 북마크와 설정을 제거합니다.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => '모든 독자 데이터를 삭제할까요?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      '간격 반복 진도, 복습 기록, 북마크, 암송, 연속 일수, 읽기 위치, 설정, 동의 선택, 분석 식별자와 AI 사용 횟수가 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get readerDataDeleteConfirmAction => '모두 삭제';
+
+  @override
+  String get readerDataDeleteFailed => '모든 독자 데이터를 삭제하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get databaseRecoveryTitle => '성경 본문을 준비하지 못했습니다';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      '성경 데이터베이스를 압축 해제할 여유 공간이 부족합니다. 저장 공간을 확보한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get databaseRecoveryGeneric => '성경 데이터베이스를 준비하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get readerDataFailedPartDatabase => '진도와 북마크';
+
+  @override
+  String get readerDataFailedPartSettings => '설정과 동의 선택';
+
+  @override
+  String get readerDataFailedPartAnalytics => '분석 식별자';
+
+  @override
+  String get readerDataFailedPartReminder => '복습 리마인더';
+
+  @override
+  String get readerDataFailedPartExports => '내보낸 파일';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return '아직 삭제할 항목: $parts';
+  }
+
+  @override
   String get translation => '번역';
 
   @override
@@ -349,6 +413,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get srsNegativeFeedback => '계속 연습하세요. 이 단어를 더 자주 보여드릴게요.';
 
   @override
+  String get srsSaveFailed => '이 복습을 저장하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get bookmarkSaveFailed => '이 북마크를 업데이트하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get bookmarkRemoveFailed => '이 북마크를 삭제하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String get exportVerseTitle => '구절 내보내기';
 
   @override
@@ -629,8 +702,45 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recitationVoiceTitle => '낭독 음성';
 
   @override
-  String get recitationVoiceDesc =>
-      '속도를 정하고 단어를 들어 보세요. 개별 단어와 히브리어 장은 기기 음성으로 읽어요. 그리스어 장은 앱 내장 음성으로도 읽을 수 있어요. 두 언어 모두 현대 발음을 사용해요.';
+  String get recitationVoiceDesc => '기기가 현대 발음으로 단어와 장을 읽습니다.';
+
+  @override
+  String get voicePackHelp =>
+      '음성을 내려받은 후 자동을 선택하면 그리스어 장을 Piper 음성으로 들을 수 있습니다.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Piper 오프라인 그리스어 음성($size바이트)';
+  }
+
+  @override
+  String get voicePackDownload => '음성 다운로드';
+
+  @override
+  String voicePackCancel(int percent) {
+    return '취소($percent%)';
+  }
+
+  @override
+  String get voicePackVerifying => '파일 확인 중. 취소';
+
+  @override
+  String get voicePackRetry => '다시 다운로드';
+
+  @override
+  String get voicePackDelete => '음성 삭제';
+
+  @override
+  String get voicePackNetwork => '음성을 다운로드할 수 없습니다. 인터넷 연결을 확인하세요.';
+
+  @override
+  String get voicePackIntegrity => '음성 파일을 확인하지 못했습니다. 다시 다운로드하세요.';
+
+  @override
+  String get voicePackStorage => '음성을 업데이트할 수 없습니다. 여유 공간을 확인하세요.';
+
+  @override
+  String get voicePackReady => '그리스어 음성이 준비되었습니다. 재생을 다시 누르세요.';
 
   @override
   String get voiceMissing =>
@@ -678,7 +788,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      '재생을 누르면 어떤 장이든 소리 내어 들을 수 있습니다. 신약은 앱에 내장된 현대 그리스어 음성으로 낭독되므로 새로 설치해도 오프라인에서 작동합니다. 히브리어는 기기의 음성을 사용합니다. 속도 조절로 아주 느리게 낮춰 귀가 따라올 때까지 들어 보세요.';
+      '재생을 눌러 기기 음성으로 한 장을 듣고 속도를 조절하세요. 설정에 Piper 음성이 있으면 다운로드하여 오프라인에서 그리스어 낭독을 들을 수 있습니다.';
 
   @override
   String get readingHintTitle => '시작하는 세 가지 방법';
@@ -704,16 +814,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      '기본적으로 꺼져 있습니다. 켜면 읽고 있는 구절이 설명을 위해 인터넷으로 전송됩니다. 그 밖의 모든 기능은 완전히 오프라인으로 동작합니다.';
+      '기본적으로 꺼져 있습니다. 켜면 읽고 있는 구절이 설명을 위해 인터넷으로 전송됩니다. 충돌 보고서, 선택적 사용 통계, 팁과 업데이트 확인도 인터넷을 사용합니다.';
 
   @override
-  String get explainErrorOffline => '연결이 없습니다. 인터넷이 필요한 유일한 기능입니다.';
+  String get explainErrorOffline => '연결이 없습니다. AI 튜터는 인터넷이 필요합니다.';
 
   @override
   String get explainErrorRateLimited => '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
 
   @override
   String get explainErrorGeneric => '설명을 생성하지 못했습니다.';
+
+  @override
+  String get explainErrorDisabled => 'AI 설명이 설정에서 꺼져 있습니다.';
+
+  @override
+  String get explainErrorMisconfigured =>
+      'AI 서비스가 지금 제대로 설정되어 있지 않습니다. 나중에 다시 시도해 주세요.';
 
   @override
   String get explainRetry => '다시 시도';
@@ -729,6 +846,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get explainLimitReached => '오늘의 무료 설명을 모두 사용했습니다.';
+
+  @override
+  String explainLimitReset(String time) {
+    return '일일 한도에 도달했습니다. 무료 설명은 $time에 초기화됩니다.';
+  }
 
   @override
   String get explainUpgradeTitle => '무제한, 그리고 더 뛰어난 모델';
@@ -758,7 +880,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      '이 기능만 인터넷을 사용합니다. 질문한 절이 설명을 위해 전송됩니다. 본문, 사전, 문법, 음성 등 나머지는 모두 완전히 오프라인으로 동작합니다. 설정에서 언제든 변경할 수 있습니다.';
+      '켜면 질문한 절이 설명을 위해 인터넷으로 전송됩니다. 충돌 보고서, 선택적 사용 통계, 팁과 업데이트 확인도 인터넷을 사용하며, 충돌 보고서와 사용 통계는 설정에 각각 스위치가 있습니다. 나머지는 모두 오프라인으로 동작합니다.';
+
+  @override
+  String get onboardingPrivacyTitle => '충돌 보고서와 개인정보';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph은 충돌을 고칠 수 있도록 기본적으로 충돌 보고서를 보냅니다. 구절 본문, 질문, 읽기 기록은 보내지 않습니다. 설정에서 언제든 변경할 수 있으며 변경 사항은 앱을 다시 시작할 때 적용됩니다.';
 
   @override
   String get reciteFromHere => '여기서부터 낭독';
@@ -846,6 +975,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reviewReminderSettingSubtitle => '복습할 단어가 있을 때 저녁에 알려 드려요';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'Aleph 알림이 꺼져 있습니다. 기기 설정에서 알림을 허용하면 리마인더를 켤 수 있습니다.';
+
+  @override
+  String get reviewReminderUnavailable => '이 기기에서는 리마인더를 사용할 수 없습니다.';
+
+  @override
+  String get reviewReminderScheduleFailed => '리마인더를 예약하지 못했습니다. 다시 시도해 주세요.';
 
   @override
   String reminderDueTitle(int count) {
@@ -989,7 +1128,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      '어떤 기능이 쓰이는지, 그리고 성경 어느 권이 열리는지를 보냅니다. 장이나 절은 절대 보내지 않으며, 신원을 알 수 있는 정보도 보내지 않아요.';
+      '어떤 기능이 쓰이는지, 그리고 성경 어느 권이 열리는지를 보냅니다. 장이나 절은 절대 보내지 않으며, 신원을 알 수 있는 정보도 보내지 않아요. 끄면 마지막 통계 한 건을 보내고 익명 ID를 삭제합니다.';
+
+  @override
+  String get crashReportingTitle => '충돌 보고서 보내기';
+
+  @override
+  String get crashReportingSubtitle =>
+      '충돌을 고칠 수 있도록 충돌 세부 정보를 보냅니다. 구절 본문, 질문, 읽기 기록은 보내지 않습니다. 변경 사항은 앱을 다시 시작할 때 적용됩니다.';
 
   @override
   String get supportTitle => 'Aleph 후원하기';

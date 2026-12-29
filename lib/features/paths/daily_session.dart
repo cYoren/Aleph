@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/usage_events.dart';
+import '../../data/database/reader_progress.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../providers/database_provider.dart';
 import '../vocabulary/vocabulary_item_tile.dart';
 import '../vocabulary/vocabulary_provider.dart';
@@ -15,21 +17,48 @@ import 'book_path.dart';
 
 const _maxDue = 10;
 const _maxNew = 3;
-const _streakDayKey = 'streakLastDay';
-const _streakCountKey = 'streakCount';
 
 String _day(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// Streak after completing a session on [today], given the last completed day.
+///
+/// A last day after [today] means the clock moved backwards. That is not a
+/// missed day, so a live streak is kept instead of reset to one.
 int nextStreak({
   required String? lastDay,
   required int count,
   required DateTime today,
 }) {
-  if (lastDay == _day(today)) return count;
+  final todayKey = _day(today);
+  if (lastDay == todayKey) return count;
+  final parsed = lastDay == null ? null : DateTime.tryParse(lastDay);
+  final todayDate = DateTime(today.year, today.month, today.day);
+  if (parsed != null && parsed.isAfter(todayDate)) return count;
   final yesterday = DateTime(today.year, today.month, today.day - 1);
   return lastDay == _day(yesterday) ? count + 1 : 1;
+}
+
+/// One stored streak record from preferences (current record key first, then
+/// the v1.0.9 legacy pair). Used as the fallback while the database has no row
+/// or its migration failed.
+({int count, String? day}) readStreak(SharedPreferences prefs) =>
+    readPreferenceStreak(prefs);
+
+Future<({int count, String? day})> _loadStoredStreak({
+  bool forUpdate = false,
+}) async {
+  final store = ReaderProgressStore.instance;
+  final stored = parseStreakRecord(
+    // Before an update, a failed read must stop: the preference value can be
+    // months old, and writing it back would replace the newer streak.
+    forUpdate
+        ? await store.readOrThrow(kProgressStreak)
+        : await store.read(kProgressStreak),
+  );
+  if (stored != null) return stored;
+  final prefs = await SharedPreferences.getInstance();
+  return readStreak(prefs);
 }
 
 /// Current streak, or 0 when the last session was before yesterday.
@@ -39,27 +68,56 @@ final streakProvider = StateNotifierProvider<StreakNotifier, int>(
 
 class StreakNotifier extends StateNotifier<int> {
   StreakNotifier() : super(0) {
-    SharedPreferences.getInstance().then((prefs) {
-      final count = prefs.getInt(_streakCountKey) ?? 0;
-      final last = prefs.getString(_streakDayKey);
-      final today = DateTime.now();
-      final alive =
-          last == _day(today) ||
-          last == _day(DateTime(today.year, today.month, today.day - 1));
-      if (mounted) state = alive ? count : 0;
-    });
+    _loaded = _load();
   }
 
-  Future<void> completeToday() async {
-    final prefs = await SharedPreferences.getInstance();
-    final next = nextStreak(
-      lastDay: prefs.getString(_streakDayKey),
-      count: prefs.getInt(_streakCountKey) ?? 0,
-      today: DateTime.now(),
-    );
-    await prefs.setInt(_streakCountKey, next);
-    await prefs.setString(_streakDayKey, _day(DateTime.now()));
-    state = next;
+  late final Future<void> _loaded;
+
+  Future<void> _load() async {
+    try {
+      final record = await _loadStoredStreak();
+      final today = DateTime.now();
+      final last = record.day;
+      final alive =
+          last == _day(today) ||
+          last == _day(DateTime(today.year, today.month, today.day - 1)) ||
+          (last != null &&
+              DateTime.tryParse(last)?.isAfter(
+                    DateTime(today.year, today.month, today.day),
+                  ) ==
+                  true);
+      if (mounted) state = alive ? record.count : 0;
+    } catch (_) {
+      if (mounted) state = 0;
+    }
+  }
+
+  Future<bool> completeToday() async {
+    await _loaded;
+    try {
+      final record = await _loadStoredStreak(forUpdate: true);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final next = nextStreak(
+        lastDay: record.day,
+        count: record.count,
+        today: now,
+      );
+      final storedDay =
+          record.day != null &&
+              (DateTime.tryParse(record.day!)?.isAfter(today) ?? false)
+          ? record.day!
+          : _day(now);
+      final saved = await ReaderProgressStore.instance.write(
+        kProgressStreak,
+        encodeStreakRecord(next, storedDay),
+      );
+      if (!saved) return false;
+      state = next;
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }
 
@@ -103,7 +161,19 @@ Future<int?> runDailySession(BuildContext context, WidgetRef ref) async {
     if (active != null) ref.invalidate(bookPathProvider(active));
   }
 
-  await ref.read(streakProvider.notifier).completeToday();
+  final streakSaved = await ref.read(streakProvider.notifier).completeToday();
+  if (!streakSaved && context.mounted) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.settingsSaveFailed),
+        action: SnackBarAction(
+          label: l10n.tryAgain,
+          onPressed: () => ref.read(streakProvider.notifier).completeToday(),
+        ),
+      ),
+    );
+  }
   UsageEvents.record(UsageEvent.dailySessionDone);
   return queue.length;
 }

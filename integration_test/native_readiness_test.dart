@@ -14,6 +14,8 @@ import 'package:original_bible/features/home/home_screen.dart';
 import 'package:original_bible/data/database/daos/bible_dao.dart';
 import 'package:original_bible/features/audio/embedded_tts_engine.dart';
 import 'package:original_bible/features/audio/embedded_voices.dart';
+import 'package:original_bible/features/audio/recitation_provider.dart';
+import 'package:original_bible/features/audio/voice_pack.dart';
 import 'package:original_bible/features/audio/recitation_text.dart';
 import 'package:original_bible/features/audio/embedded_player.dart';
 import 'package:original_bible/shared/widgets/tappable_word.dart';
@@ -83,7 +85,10 @@ void main() {
     await container
         .read(settingsProvider.notifier)
         .setThemeMode(ThemeMode.light);
-    final engine = EmbeddedTtsEngine();
+    final pack = container.read(recitationServiceProvider).voicePack;
+    await pack.download();
+    expect(pack.status, PackStatus.installed, reason: pack.error?.name);
+    final engine = EmbeddedTtsEngine(provision: pack.paths);
     final nativePlayer = AudioPlayer();
     await nativePlayer.setVolume(
       0,
