@@ -47,6 +47,11 @@ Future<void> startWithTelemetry({
       options.sendDefaultPii = false;
       // The reader's text, questions and URL parameters never leave the device.
       options.beforeSend = (event, hint) => scrubSentryEvent(event);
+      options.beforeSendTransaction = (transaction, hint) {
+        scrubSentryEvent(transaction);
+        transaction.spans.clear();
+        return transaction;
+      };
       options.beforeBreadcrumb = (breadcrumb, hint) =>
           scrubBreadcrumb(breadcrumb);
     },

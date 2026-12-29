@@ -146,20 +146,31 @@ class UsageEvents {
     if (firstValue) _pendingFirstValue = null;
   }
 
-  /// Returns a valid install day (yyyy-mm-dd), resetting corrupt or future
-  /// values to today so they cannot drop or skew every event.
-  static Future<String> _validInstallDay(
+  /// Computes a valid install day (yyyy-mm-dd) without writing it, so a
+  /// concurrent opt-out cannot be followed by this call recreating the key.
+  static ({String day, bool needsWrite}) _installDayValue(
     SharedPreferences prefs,
     DateTime now,
-  ) async {
+  ) {
     final today = _dateKey(now);
     final raw = prefs.getString(_installKey);
     final parsed = raw == null ? null : DateTime.tryParse(raw);
     if (raw != null && parsed != null && !parsed.isAfter(_localDay(now))) {
-      return raw;
+      return (day: raw, needsWrite: false);
     }
-    await prefs.setString(_installKey, today);
-    return today;
+    return (day: today, needsWrite: true);
+  }
+
+  /// Returns a valid install day, persisting a reset only when needed.
+  static Future<String> _validInstallDay(
+    SharedPreferences prefs,
+    DateTime now,
+  ) async {
+    final value = _installDayValue(prefs, now);
+    if (value.needsWrite) {
+      await prefs.setString(_installKey, value.day);
+    }
+    return value.day;
   }
 
   static int _daysSince(String installDay) {
@@ -197,7 +208,8 @@ class UsageEvents {
 
       final now = DateTime.now();
       final today = _dateKey(now);
-      final installDay = await _validInstallDay(prefs, now);
+      final installInfo = _installDayValue(prefs, now);
+      final installDay = installInfo.day;
       if (event == UsageEvent.appOpen) {
         // One open per day, so the counts mean "people", not "launches".
         if (prefs.getString(_lastOpenKey) == today || _pendingOpenDay == today) {
@@ -218,12 +230,28 @@ class UsageEvents {
       final language = prefs.getString('appLanguage') ?? 'en';
       final day = _daysSince(installDay);
       final needsPostHog = postHogEnabled();
-      final distinctId = needsPostHog ? await analyticsDistinctId() : null;
+      bool stillEnabled() => prefs.getBool(_enabledKey) ?? false;
+      String? distinctId;
+      if (needsPostHog) {
+        try {
+          distinctId = await analyticsDistinctId(isAllowed: stillEnabled);
+        } catch (_) {
+          _clearPending(open: stampOpen, firstValue: stampFirstValue);
+          return;
+        }
+      }
 
       // Consent may have changed while preferences and the id were read.
-      if (!(prefs.getBool(_enabledKey) ?? false)) {
+      if (!stillEnabled()) {
         _clearPending(open: stampOpen, firstValue: stampFirstValue);
         return;
+      }
+      if (installInfo.needsWrite) {
+        await prefs.setString(_installKey, installInfo.day);
+        if (!stillEnabled()) {
+          _clearPending(open: stampOpen, firstValue: stampFirstValue);
+          return;
+        }
       }
 
       final sends = <Future<bool>>[];
@@ -478,14 +506,50 @@ class UsageSharingNotifier extends StateNotifier<UsageSharingState> {
     if (mounted) state = state.copyWith(busy: true);
     try {
       final SharedPreferences prefs;
+      try {
+        prefs = await SharedPreferences.getInstance();
+      } catch (_) {
+        return false;
+      }
+
+      if (enabled) {
+        if (prefs.getBool(_enabledKey) ?? false) {
+          if (mounted) {
+            state = const UsageSharingState(enabled: true, loaded: true);
+          }
+          return true;
+        }
+        // A previous opt-out cleanup may have failed; start the new identity
+        // clean before enabling again.
+        if (!await _cleanupLocal(prefs)) return false;
+        final bool saved;
+        try {
+          saved = await prefs.setBool(_enabledKey, true);
+          if (!saved) {
+            try {
+              await prefs.reload();
+            } catch (_) {}
+            return false;
+          }
+        } catch (_) {
+          try {
+            await prefs.reload();
+          } catch (_) {}
+          return false;
+        }
+        if (mounted) {
+          state = const UsageSharingState(enabled: true, loaded: true);
+        }
+        return true;
+      }
+
       final bool wasEnabled;
       final bool saved;
       try {
-        prefs = await SharedPreferences.getInstance();
         wasEnabled =
             (prefs.getBool(_enabledKey) ?? false) ||
             (mounted && state.enabled);
-        saved = await prefs.setBool(_enabledKey, enabled);
+        saved = await prefs.setBool(_enabledKey, false);
         if (!saved) {
           try {
             await prefs.reload();
@@ -494,17 +558,9 @@ class UsageSharingNotifier extends StateNotifier<UsageSharingState> {
         }
       } catch (_) {
         try {
-          final prefs = await SharedPreferences.getInstance();
           await prefs.reload();
         } catch (_) {}
         return false;
-      }
-
-      if (enabled) {
-        if (mounted) {
-          state = const UsageSharingState(enabled: true, loaded: true);
-        }
-        return true;
       }
 
       // Persisted off first; the switch is off now even while the final event

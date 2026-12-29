@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/settings_prefs.dart';
 import '../../shared/utils/hebrew_display.dart';
 import '../../shared/utils/reading_tradition.dart';
 
@@ -270,6 +272,9 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   Future<void> _loadSettings() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (!settingsPreferencesReadable(prefs)) {
+        throw StateError('settings preferences could not be read');
+      }
       final themeIndex = prefs.getInt('themeMode') ?? 0;
       final fontSize = prefs.getDouble('fontSize') ?? 18.0;
       final storedTranslation = prefs.getString('translation');
@@ -295,8 +300,20 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       final hasSeenReadingHint = prefs.getBool('hasSeenReadingHint') ?? false;
       final aiExplainEnabled = prefs.getBool('aiExplainEnabled') ?? false;
       final aiProUnlocked = prefs.getBool('aiProUnlocked') ?? false;
-      final aiExplainUsedToday = prefs.getInt('aiExplainUsedToday') ?? 0;
-      final aiExplainUsageDay = prefs.getString('aiExplainUsageDay') ?? '';
+      var aiExplainUsedToday = prefs.getInt('aiExplainUsedToday') ?? 0;
+      var aiExplainUsageDay = prefs.getString('aiExplainUsageDay') ?? '';
+      final quotaRaw = prefs.getString('aiExplainQuota');
+      if (quotaRaw != null && quotaRaw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(quotaRaw);
+          if (decoded is Map &&
+              decoded['day'] is String &&
+              decoded['used'] is int) {
+            aiExplainUsageDay = decoded['day'] as String;
+            aiExplainUsedToday = decoded['used'] as int;
+          }
+        } catch (_) {}
+      }
       final crashReportingEnabled =
           prefs.getBool('crashReportingEnabled') ?? true;
       final hasManuallySelectedTranslation =
@@ -643,9 +660,11 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       try {
         final prefs = await _prefsForSave();
         if (prefs != null) {
-          final savedDay = await prefs.setString('aiExplainUsageDay', day);
-          final savedUsed = await prefs.setInt('aiExplainUsedToday', used);
-          ok = savedDay && savedUsed;
+          // One value, so day and count cannot disagree after a failed write.
+          ok = await prefs.setString(
+            'aiExplainQuota',
+            jsonEncode({'day': day, 'used': used}),
+          );
           if (!ok) {
             try {
               await prefs.reload();

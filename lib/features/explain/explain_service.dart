@@ -217,8 +217,16 @@ class ExplainService {
       await _recordError(config, stopwatch, 'rate limited');
       throw ExplainException(ExplainFailure.rateLimited, response.body);
     }
-    if (response.statusCode == 503) {
+    if (response.statusCode == 503 &&
+        _isProxyMisconfigured(response.bodyBytes)) {
       throw ExplainException(ExplainFailure.misconfigured, response.body);
+    }
+    if (response.statusCode >= 500) {
+      await _recordError(config, stopwatch, 'HTTP ${response.statusCode}');
+      throw ExplainException.uncertain(
+        ExplainFailure.failed,
+        'HTTP ${response.statusCode}',
+      );
     }
     if (response.statusCode != 200) {
       await _recordError(config, stopwatch, 'HTTP ${response.statusCode}');
@@ -275,6 +283,19 @@ class ExplainService {
         note: note,
       ),
     );
+  }
+
+  /// True only for the worker's own named missing-binding/limiter errors.
+  /// Upstream 503s are forwarded unchanged and are not a local misconfiguration.
+  bool _isProxyMisconfigured(List<int> bodyBytes) {
+    try {
+      final decoded = jsonDecode(utf8.decode(bodyBytes, allowMalformed: true));
+      if (decoded is! Map) return false;
+      final error = decoded['error'];
+      return error == 'missing_binding' || error == 'limiter_unavailable';
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Pulls the explanation out of an OpenRouter completion.

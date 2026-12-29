@@ -30,6 +30,20 @@ class _FailingWriteStore extends InMemorySharedPreferencesStore {
       false;
 }
 
+class _FailingRemoveOnceStore extends InMemorySharedPreferencesStore {
+  _FailingRemoveOnceStore(super.data) : super.withData();
+  bool _failed = false;
+
+  @override
+  Future<bool> remove(String key) async {
+    if (!_failed) {
+      _failed = true;
+      return false;
+    }
+    return super.remove(key);
+  }
+}
+
 class _FailingReadStore extends InMemorySharedPreferencesStore {
   _FailingReadStore() : super.empty();
 
@@ -259,6 +273,42 @@ void main() {
         analyticsDistinctId(),
       ]);
       expect(ids.toSet(), hasLength(1));
+    });
+
+    test('analytics identity is not minted once consent is off', () async {
+      SharedPreferences.setMockInitialValues({});
+      await expectLater(
+        analyticsDistinctId(isAllowed: () => false),
+        throwsStateError,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('analyticsDistinctId'), isNull);
+    });
+
+    test('a failed opt-out cleanup is retried on re-opt-in', () async {
+      SharedPreferencesStorePlatform.instance = _FailingRemoveOnceStore({
+        'flutter.usageSharingEnabled': true,
+        'flutter.installDay': '2026-12-01',
+        'flutter.analyticsDistinctId': 'reader-1',
+        'flutter.firstValueAt': 123,
+        'flutter.appLanguage': 'en',
+      });
+      SharedPreferences.resetStatic();
+
+      final notifier = UsageSharingNotifier();
+      addTearDown(notifier.dispose);
+      await _waitFor(() => notifier.state.loaded);
+
+      expect(await notifier.set(false), isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      expect(prefs.getString('installDay'), '2026-12-01');
+
+      expect(await notifier.set(true), isTrue);
+      await prefs.reload();
+      expect(prefs.getString('installDay'), isNull);
+      expect(prefs.getString('analyticsDistinctId'), isNull);
+      expect(prefs.getInt('firstValueAt'), isNull);
     });
 
     test('re-opting in starts clean and sends first_value again', () async {

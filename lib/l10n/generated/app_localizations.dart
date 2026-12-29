@@ -1448,7 +1448,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAiPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; each has its own switch in Settings. Everything else works offline.'**
+  /// **'When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; crash reports and usage counts have their own switches in Settings. Everything else works offline.'**
   String get onboardingAiPrivacy;
 
   /// No description provided for @onboardingPrivacyTitle.
@@ -1460,7 +1460,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPrivacyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings.'**
+  /// **'Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings; changes apply when the app starts again.'**
   String get onboardingPrivacyDesc;
 
   /// Verse menu action: start reading the chapter aloud at this verse instead of the first one.

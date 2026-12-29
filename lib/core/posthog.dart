@@ -107,19 +107,28 @@ Future<String>? _pendingDistinctId;
 ///
 /// Concurrent first events share one in-flight mint, so two events at startup
 /// cannot create two identities.
-Future<String> analyticsDistinctId() {
+Future<String> analyticsDistinctId({bool Function()? isAllowed}) {
   final pending = _pendingDistinctId;
   if (pending != null) return pending;
-  final future = _loadOrCreateDistinctId();
+  late final Future<String> future;
+  future = _loadOrCreateDistinctId(isAllowed: isAllowed).whenComplete(() {
+    if (identical(_pendingDistinctId, future)) _pendingDistinctId = null;
+  });
   _pendingDistinctId = future;
   return future;
 }
 
-Future<String> _loadOrCreateDistinctId() async {
+Future<String> _loadOrCreateDistinctId({bool Function()? isAllowed}) async {
   try {
     final prefs = await SharedPreferences.getInstance();
+    if (isAllowed != null && !isAllowed()) {
+      throw StateError('analytics consent is off');
+    }
     final existing = prefs.getString(_distinctIdKey);
     if (existing != null && existing.isNotEmpty) return existing;
+    if (isAllowed != null && !isAllowed()) {
+      throw StateError('analytics consent is off');
+    }
     final id = newEventId();
     await prefs.setString(_distinctIdKey, id);
     return id;

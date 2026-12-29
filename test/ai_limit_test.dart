@@ -108,8 +108,9 @@ void main() {
       // Reserved and persisted before the network reply arrives.
       expect(c.read(settingsProvider).aiExplainUsedToday, 1);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt('aiExplainUsedToday'), 1);
-      expect(prefs.getString('aiExplainUsageDay'), aiUsageDayKey(now));
+      final stored = jsonDecode(prefs.getString('aiExplainQuota')!) as Map;
+      expect(stored['used'], 1);
+      expect(stored['day'], aiUsageDayKey(now));
 
       response.complete(_completion());
       await pending;
@@ -131,7 +132,8 @@ void main() {
       expect(c.read(explainProvider), isA<ExplainFailed>());
       expect(c.read(settingsProvider).aiExplainUsedToday, 0);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt('aiExplainUsedToday'), 0);
+      final stored = jsonDecode(prefs.getString('aiExplainQuota')!) as Map;
+      expect(stored['used'], 0);
     });
 
     test('an uncertain result stays counted', () async {
@@ -151,7 +153,8 @@ void main() {
       expect(c.read(explainProvider), isA<ExplainFailed>());
       expect(c.read(settingsProvider).aiExplainUsedToday, 1);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt('aiExplainUsedToday'), 1);
+      final stored = jsonDecode(prefs.getString('aiExplainQuota')!) as Map;
+      expect(stored['used'], 1);
     });
 
     test('double tap does not start two requests or claim twice', () async {
@@ -288,7 +291,7 @@ void main() {
       expect(c.read(settingsProvider).aiExplainUsedToday, 0);
     });
 
-    test('turning AI off during a definite failure releases the use',
+    test('provider disposal during a definite failure releases the use',
         () async {
       final now = DateTime(2026, 12, 29, 10);
       SharedPreferences.setMockInitialValues({
@@ -320,6 +323,40 @@ void main() {
       final pending = c.read(explainProvider.notifier).request(_request);
       await pending.timeout(const Duration(seconds: 2));
       expect(c.read(settingsProvider).aiExplainUsedToday, 0);
+      expect(c.read(explainProvider), isA<ExplainIdle>());
+    });
+
+    test('turning AI off during a request counts the uncertain use',
+        () async {
+      final now = DateTime(2026, 12, 29, 10);
+      SharedPreferences.setMockInitialValues({
+        'aiExplainEnabled': true,
+        'aiExplainUsageDay': aiUsageDayKey(now),
+        'aiExplainUsedToday': 0,
+      });
+      late ProviderContainer c;
+      final service = ExplainService(
+        apiKeyOverride: 'test-key',
+        client: MockClient((request) async {
+          await c.read(settingsProvider.notifier).setAiExplainEnabled(false);
+          return _completion();
+        }),
+      );
+      c = ProviderContainer(
+        overrides: [
+          clockProvider.overrideWithValue(() => now),
+          explainServiceProvider.overrideWithValue(service),
+        ],
+      );
+      addTearDown(() {
+        c.dispose();
+        service.dispose();
+      });
+      await _waitSettingsLoaded(c);
+
+      final pending = c.read(explainProvider.notifier).request(_request);
+      await pending.timeout(const Duration(seconds: 2));
+      expect(c.read(settingsProvider).aiExplainUsedToday, 1);
       expect(c.read(explainProvider), isA<ExplainIdle>());
     });
   });

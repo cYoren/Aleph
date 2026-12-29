@@ -790,14 +790,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; each has its own switch in Settings. Everything else works offline.';
+      'When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; crash reports and usage counts have their own switches in Settings. Everything else works offline.';
 
   @override
   String get onboardingPrivacyTitle => 'Crash reports and privacy';
 
   @override
   String get onboardingPrivacyDesc =>
-      'Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings.';
+      'Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings; changes apply when the app starts again.';
 
   @override
   String get reciteFromHere => 'Recite from here';

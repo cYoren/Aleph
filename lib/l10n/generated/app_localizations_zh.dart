@@ -762,14 +762,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      '开启后，你所提问的经文会通过网络发送以获取解释。崩溃报告、可选的使用统计、打赏和更新检查也会使用网络，每项在设置中都有独立开关。其余一切均可离线使用。';
+      '开启后，你所提问的经文会通过网络发送以获取解释。崩溃报告、可选的使用统计、打赏和更新检查也会使用网络；崩溃报告和使用统计在设置中有各自的开关。其余一切均可离线使用。';
 
   @override
   String get onboardingPrivacyTitle => '崩溃报告与隐私';
 
   @override
   String get onboardingPrivacyDesc =>
-      'Aleph 默认发送崩溃报告以便修复问题。绝不发送经文、问题或阅读记录。你可以随时在设置中更改。';
+      'Aleph 默认发送崩溃报告以便修复问题。绝不发送经文、问题或阅读记录。你可以随时在设置中更改；更改将在下次启动应用时生效。';
 
   @override
   String get reciteFromHere => '从这里开始诵读';

@@ -15,6 +15,8 @@ library;
 import 'package:flutter/foundation.dart' show kReleaseMode, visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'settings_prefs.dart';
+
 /// Persisted switch for crash reports. Absent means the default (on), which
 /// keeps existing installs reporting crashes until the reader switches it off.
 const String kCrashReportingPreferenceKey = 'crashReportingEnabled';
@@ -70,41 +72,8 @@ bool? debugUsageCountsOverride;
 Future<bool> crashReportingAllowed() async {
   try {
     final prefs = await SharedPreferences.getInstance();
-    if (!_settingsPreferencesReadable(prefs)) return false;
+    if (!settingsPreferencesReadable(prefs)) return false;
     return prefs.getBool(kCrashReportingPreferenceKey) ?? true;
-  } catch (_) {
-    return false;
-  }
-}
-
-/// Mirrors the typed reads in SettingsNotifier._loadSettings. If any stored
-/// value has the wrong type, settings load will fail, and that failure must
-/// not silently leave Sentry reporting on.
-bool _settingsPreferencesReadable(SharedPreferences prefs) {
-  try {
-    prefs.getInt('themeMode');
-    prefs.getDouble('fontSize');
-    prefs.getString('translation');
-    final lastReadBook = prefs.getString('lastReadBook') ?? 'GEN';
-    final lastReadChapter = prefs.getInt('lastReadChapter') ?? 1;
-    prefs.getInt('verse:$lastReadBook:$lastReadChapter');
-    prefs.getBool('showPronunciation');
-    prefs.getString('appLanguage');
-    prefs.getBool('hasCompletedOnboarding');
-    prefs.getBool('learningModeEnabled');
-    prefs.getBool('readerModeEnabled');
-    prefs.getString('hebrewTextDisplay');
-    prefs.getBool('showSenseUnits');
-    prefs.getString('tradition');
-    prefs.getBool('showWordConnections');
-    prefs.getBool('hasSeenReadingHint');
-    prefs.getBool('aiExplainEnabled');
-    prefs.getBool('aiProUnlocked');
-    prefs.getInt('aiExplainUsedToday');
-    prefs.getString('aiExplainUsageDay');
-    prefs.getBool(kCrashReportingPreferenceKey);
-    prefs.getBool('hasManuallySelectedTranslation');
-    return true;
   } catch (_) {
     return false;
   }

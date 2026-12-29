@@ -390,9 +390,9 @@
   "onboardingAiTitle": "Ask about any passage",
   "onboardingAiDesc": "A tutor trained on your question: what does the Hebrew actually say, what does the Greek carry that English cannot. Tap the ✨ on any verse.",
   "onboardingAiToggle": "Enable the AI tutor",
-  "onboardingAiPrivacy": "When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; each has its own switch in Settings. Everything else works offline.",
+  "onboardingAiPrivacy": "When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; crash reports and usage counts have their own switches in Settings. Everything else works offline.",
   "onboardingPrivacyTitle": "Crash reports and privacy",
-  "onboardingPrivacyDesc": "Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings.",
+  "onboardingPrivacyDesc": "Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings; changes apply when the app starts again.",
   "reciteFromHere": "Recite from here",
   "@reciteFromHere": {
     "description": "Verse menu action: start reading the chapter aloud at this verse instead of the first one."

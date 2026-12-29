@@ -139,6 +139,11 @@ SentryEvent? scrubSentryEvent(SentryEvent? event) {
       ?.map(scrubBreadcrumb)
       .whereType<Breadcrumb>()
       .toList(growable: false);
+  if (event is SentryTransaction) {
+    // Trace spans carry descriptions and data maps that can include routes,
+    // searches or reader text; drop them rather than trying to guess.
+    event.spans.clear();
+  }
   event.exceptions = event.exceptions?.map((exception) {
     return SentryException(
       type: exception.type,

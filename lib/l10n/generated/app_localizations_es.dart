@@ -801,14 +801,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Al activarlo, el versículo sobre el que preguntas se envía por internet para ser explicado. Los informes de fallos, los recuentos opcionales de uso, las propinas y las comprobaciones de actualización también usan internet; cada uno tiene su propio interruptor en Ajustes. Todo lo demás funciona sin conexión.';
+      'Al activarlo, el versículo sobre el que preguntas se envía por internet para ser explicado. Los informes de fallos, los recuentos opcionales de uso, las propinas y las comprobaciones de actualización también usan internet; los informes de fallos y los recuentos de uso tienen su propio interruptor en Ajustes. Todo lo demás funciona sin conexión.';
 
   @override
   String get onboardingPrivacyTitle => 'Informes de fallos y privacidad';
 
   @override
   String get onboardingPrivacyDesc =>
-      'Aleph envía informes de fallos por defecto para poder corregirlos. Nunca texto de versículos, preguntas ni historial de lectura. Puedes cambiarlo cuando quieras en Ajustes.';
+      'Aleph envía informes de fallos por defecto para poder corregirlos. Nunca texto de versículos, preguntas ni historial de lectura. Puedes cambiarlo cuando quieras en Ajustes; el cambio se aplica al volver a abrir la app.';
 
   @override
   String get reciteFromHere => 'Recitar desde aquí';

@@ -798,14 +798,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Quando ativado, o versículo sobre o qual você pergunta é enviado pela internet para ser explicado. Relatórios de falhas, contagens opcionais de uso, gorjetas e verificações de atualização também usam a internet; cada um tem sua própria chave nas Configurações. Todo o resto funciona offline.';
+      'Quando ativado, o versículo sobre o qual você pergunta é enviado pela internet para ser explicado. Relatórios de falhas, contagens opcionais de uso, gorjetas e verificações de atualização também usam a internet; relatórios de falhas e contagens de uso têm suas próprias chaves nas Configurações. Todo o resto funciona offline.';
 
   @override
   String get onboardingPrivacyTitle => 'Relatórios de falhas e privacidade';
 
   @override
   String get onboardingPrivacyDesc =>
-      'O Aleph envia relatórios de falhas por padrão para que falhas sejam corrigidas. Nunca texto dos versículos, perguntas ou histórico de leitura. Você pode mudar isso quando quiser nas Configurações.';
+      'O Aleph envia relatórios de falhas por padrão para que falhas sejam corrigidas. Nunca texto dos versículos, perguntas ou histórico de leitura. Você pode mudar isso quando quiser nas Configurações; a mudança vale quando o app abrir de novo.';
 
   @override
   String get reciteFromHere => 'Recitar a partir daqui';
