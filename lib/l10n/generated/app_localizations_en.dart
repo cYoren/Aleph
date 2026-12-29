@@ -62,6 +62,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaveFailed => 'Could not save this setting. Try again.';
 
   @override
+  String get readerDataSectionTitle => 'Your data';
+
+  @override
+  String get readerDataExportTitle => 'Export reader data';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Save your progress, bookmarks, review history and settings to a file.';
+
+  @override
+  String get readerDataExportFailed => 'Could not export your data. Try again.';
+
+  @override
+  String get readerDataDeleteTitle => 'Delete all reader data';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Remove progress, bookmarks and settings from this device.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Delete all reader data?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'This removes your spaced repetition progress, review history, bookmarks, memorization, streak, reading position, settings, consent choices, analytics identity and AI usage counters. This cannot be undone.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Delete everything';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Could not delete all reader data. Try again.';
+
+  @override
   String get translation => 'Translation';
 
   @override

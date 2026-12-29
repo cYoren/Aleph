@@ -109,6 +109,17 @@ class ReviewReminder {
     return false;
   }
 
+  /// Removes any pending reminder. Used when the reader deletes their data.
+  static Future<bool> cancelPending() async {
+    if (kIsWeb || !_initialized) return true;
+    try {
+      await _plugin.cancel(id: _notificationId);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Replaces the pending reminder with one for the next 7 pm, or clears it
   /// when reminders are off.
   static Future<void> reschedule() async {

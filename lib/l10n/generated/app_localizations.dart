@@ -203,6 +203,66 @@ abstract class AppLocalizations {
   /// **'Could not save this setting. Try again.'**
   String get settingsSaveFailed;
 
+  /// No description provided for @readerDataSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get readerDataSectionTitle;
+
+  /// No description provided for @readerDataExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export reader data'**
+  String get readerDataExportTitle;
+
+  /// No description provided for @readerDataExportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your progress, bookmarks, review history and settings to a file.'**
+  String get readerDataExportSubtitle;
+
+  /// No description provided for @readerDataExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export your data. Try again.'**
+  String get readerDataExportFailed;
+
+  /// No description provided for @readerDataDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all reader data'**
+  String get readerDataDeleteTitle;
+
+  /// No description provided for @readerDataDeleteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove progress, bookmarks and settings from this device.'**
+  String get readerDataDeleteSubtitle;
+
+  /// No description provided for @readerDataDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all reader data?'**
+  String get readerDataDeleteConfirmTitle;
+
+  /// No description provided for @readerDataDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your spaced repetition progress, review history, bookmarks, memorization, streak, reading position, settings, consent choices, analytics identity and AI usage counters. This cannot be undone.'**
+  String get readerDataDeleteConfirmBody;
+
+  /// No description provided for @readerDataDeleteConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get readerDataDeleteConfirmAction;
+
+  /// No description provided for @readerDataDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete all reader data. Try again.'**
+  String get readerDataDeleteFailed;
+
   /// No description provided for @translation.
   ///
   /// In en, this message translates to:

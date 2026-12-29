@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier (Auto Backup). -->
+<full-backup-content>
+    <!-- The reader's learning progress lives in its own database file. -->
+    <include domain="database" path="user_data.db" />
+    <!-- Consent switches, analytics identifiers, settings and streak live in
+         Flutter's shared preferences file. Leaving that file out keeps
+         consent and identifiers from being restored without a fresh choice. -->
+    <exclude domain="sharedpref" path="FlutterSharedPreferences.xml" />
+</full-backup-content>

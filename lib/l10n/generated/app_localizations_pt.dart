@@ -63,6 +63,41 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível salvar esta configuração. Tente novamente.';
 
   @override
+  String get readerDataSectionTitle => 'Seus dados';
+
+  @override
+  String get readerDataExportTitle => 'Exportar dados do leitor';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Salve seu progresso, favoritos, histórico de revisões e configurações em um arquivo.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Não foi possível exportar seus dados. Tente novamente.';
+
+  @override
+  String get readerDataDeleteTitle => 'Apagar todos os dados do leitor';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Remover progresso, favoritos e configurações deste aparelho.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Apagar todos os dados do leitor?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Isso remove seu progresso de repetição espaçada, histórico de revisões, favoritos, memorização, sequência de dias, posição de leitura, configurações, escolhas de consentimento, identidade de análise e contadores de uso da IA. Não é possível desfazer.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Apagar tudo';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Não foi possível apagar todos os dados do leitor. Tente novamente.';
+
+  @override
   String get translation => 'Tradução';
 
   @override

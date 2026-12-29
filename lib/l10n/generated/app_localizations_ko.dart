@@ -61,6 +61,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSaveFailed => '이 설정을 저장하지 못했습니다. 다시 시도해 주세요.';
 
   @override
+  String get readerDataSectionTitle => '내 데이터';
+
+  @override
+  String get readerDataExportTitle => '독자 데이터 내보내기';
+
+  @override
+  String get readerDataExportSubtitle => '진도, 북마크, 복습 기록과 설정을 파일로 저장합니다.';
+
+  @override
+  String get readerDataExportFailed => '데이터를 내보내지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get readerDataDeleteTitle => '모든 독자 데이터 삭제';
+
+  @override
+  String get readerDataDeleteSubtitle => '이 기기에서 진도, 북마크와 설정을 제거합니다.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => '모든 독자 데이터를 삭제할까요?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      '간격 반복 진도, 복습 기록, 북마크, 암송, 연속 일수, 읽기 위치, 설정, 동의 선택, 분석 식별자와 AI 사용 횟수가 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get readerDataDeleteConfirmAction => '모두 삭제';
+
+  @override
+  String get readerDataDeleteFailed => '모든 독자 데이터를 삭제하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String get translation => '번역';
 
   @override

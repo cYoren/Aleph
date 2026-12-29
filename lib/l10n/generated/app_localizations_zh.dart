@@ -59,6 +59,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSaveFailed => '无法保存此设置。请重试。';
 
   @override
+  String get readerDataSectionTitle => '你的数据';
+
+  @override
+  String get readerDataExportTitle => '导出读者数据';
+
+  @override
+  String get readerDataExportSubtitle => '将你的进度、书签、复习记录和设置保存到文件。';
+
+  @override
+  String get readerDataExportFailed => '无法导出你的数据。请重试。';
+
+  @override
+  String get readerDataDeleteTitle => '删除所有读者数据';
+
+  @override
+  String get readerDataDeleteSubtitle => '从此设备移除进度、书签和设置。';
+
+  @override
+  String get readerDataDeleteConfirmTitle => '删除所有读者数据？';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      '这会移除你的间隔复习进度、复习记录、书签、背诵、连续天数、阅读位置、设置、同意选择、分析标识和 AI 使用次数。此操作无法撤销。';
+
+  @override
+  String get readerDataDeleteConfirmAction => '全部删除';
+
+  @override
+  String get readerDataDeleteFailed => '无法删除所有读者数据。请重试。';
+
+  @override
   String get translation => '译本';
 
   @override

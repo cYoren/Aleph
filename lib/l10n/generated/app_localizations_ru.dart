@@ -63,6 +63,41 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сохранить эту настройку. Повторите попытку.';
 
   @override
+  String get readerDataSectionTitle => 'Ваши данные';
+
+  @override
+  String get readerDataExportTitle => 'Экспорт данных читателя';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Сохраните прогресс, закладки, историю повторений и настройки в файл.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Не удалось экспортировать данные. Повторите попытку.';
+
+  @override
+  String get readerDataDeleteTitle => 'Удалить все данные читателя';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Удалить прогресс, закладки и настройки с этого устройства.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Удалить все данные читателя?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Будут удалены прогресс интервальных повторений, история повторений, закладки, заучивание, серия дней, позиция чтения, настройки, выбор согласия, идентификатор аналитики и счётчики использования ИИ. Это действие нельзя отменить.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Удалить всё';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Не удалось удалить все данные читателя. Повторите попытку.';
+
+  @override
   String get translation => 'Перевод';
 
   @override

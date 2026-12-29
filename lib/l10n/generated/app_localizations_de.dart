@@ -63,6 +63,41 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Einstellung konnte nicht gespeichert werden. Versuchen Sie es erneut.';
 
   @override
+  String get readerDataSectionTitle => 'Deine Daten';
+
+  @override
+  String get readerDataExportTitle => 'Leserdaten exportieren';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Speichere deinen Fortschritt, Lesezeichen, Wiederholungsverlauf und Einstellungen in einer Datei.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Deine Daten konnten nicht exportiert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get readerDataDeleteTitle => 'Alle Leserdaten löschen';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Fortschritt, Lesezeichen und Einstellungen von diesem Gerät entfernen.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Alle Leserdaten löschen?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Dadurch werden dein Wiederholungsfortschritt, Wiederholungsverlauf, Lesezeichen, Auswendiglernen, Serie, Leseposition, Einstellungen, Einwilligungen, Analyse-ID und KI-Nutzungszähler entfernt. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Alles löschen';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Alle Leserdaten konnten nicht gelöscht werden. Versuchen Sie es erneut.';
+
+  @override
   String get translation => 'Übersetzung';
 
   @override

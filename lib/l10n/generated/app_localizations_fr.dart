@@ -63,6 +63,42 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'enregistrer ce réglage. Réessayez.';
 
   @override
+  String get readerDataSectionTitle => 'Vos données';
+
+  @override
+  String get readerDataExportTitle => 'Exporter les données du lecteur';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Enregistrez votre progression, vos signets, votre historique de révision et vos réglages dans un fichier.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Impossible d\'exporter vos données. Réessayez.';
+
+  @override
+  String get readerDataDeleteTitle => 'Supprimer toutes les données du lecteur';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Retirer la progression, les signets et les réglages de cet appareil.';
+
+  @override
+  String get readerDataDeleteConfirmTitle =>
+      'Supprimer toutes les données du lecteur ?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Cela supprime votre progression de répétition espacée, votre historique de révision, vos signets, votre mémorisation, votre série, votre position de lecture, vos réglages, vos choix de consentement, votre identité d\'analyse et vos compteurs d\'utilisation de l\'IA. Cette action est irréversible.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Tout supprimer';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Impossible de supprimer toutes les données du lecteur. Réessayez.';
+
+  @override
   String get translation => 'Traduction';
 
   @override

@@ -11,6 +11,7 @@ import '../../shared/utils/reading_tradition.dart';
 import 'package:go_router/go_router.dart';
 
 import '../explain/explain_provider.dart';
+import '../../core/reader_data.dart';
 import '../../core/review_reminder.dart';
 import '../../core/support_service.dart';
 import '../../core/usage_events.dart';
@@ -20,6 +21,12 @@ import '../audio/recitation_text.dart';
 import '../audio/recitation_service.dart';
 import '../audio/voice_setup.dart';
 import '../../providers/book_names_provider.dart';
+import '../../providers/bookmarks_provider.dart';
+import '../onboarding/first_run.dart';
+import '../paths/book_path.dart';
+import '../paths/daily_session.dart';
+import '../reading/reading_provider.dart';
+import '../vocabulary/vocabulary_provider.dart';
 
 const _interfaceLanguages = <String, String>{
   'en': 'English',
@@ -593,6 +600,19 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const Divider(),
           ],
+          const Divider(),
+          _buildSectionHeader(l10n.readerDataSectionTitle, colorScheme),
+          const _ExportReaderDataTile(),
+          ListTile(
+            leading: Icon(Icons.delete_forever_outlined, color: colorScheme.error),
+            title: Text(
+              l10n.readerDataDeleteTitle,
+              style: TextStyle(color: colorScheme.error),
+            ),
+            subtitle: Text(l10n.readerDataDeleteSubtitle),
+            onTap: () => _confirmDeleteAll(context, ref),
+          ),
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(MaterialLocalizations.of(context).licensesPageTitle),
@@ -619,6 +639,26 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
+    final deleted = await showDialog<bool>(
+      context: context,
+      builder: (context) => const _DeleteAllReaderDataDialog(),
+    );
+    if (deleted != true || !context.mounted) return;
+    await ref.read(settingsProvider.notifier).reload();
+    ref.invalidate(firstRunProvider);
+    ref.invalidate(streakProvider);
+    ref.invalidate(usageSharingProvider);
+    ref.invalidate(reviewReminderProvider);
+    ref.invalidate(activePathProvider);
+    ref.invalidate(bookmarksProvider);
+    ref.invalidate(bookmarkedVerseIdsProvider);
+    ref.invalidate(bookmarkCountProvider);
+    ref.invalidate(readingProvider);
+    ref.invalidate(dueVocabularyProvider);
+    if (context.mounted) context.go('/language');
+  }
+
   Widget _buildSectionHeader(String title, ColorScheme colorScheme) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -642,5 +682,132 @@ class SettingsScreen extends ConsumerWidget {
       case ThemeMode.dark:
         return l10n.themeDark;
     }
+  }
+}
+
+
+class _ExportReaderDataTile extends ConsumerStatefulWidget {
+  const _ExportReaderDataTile();
+
+  @override
+  ConsumerState<_ExportReaderDataTile> createState() =>
+      _ExportReaderDataTileState();
+}
+
+class _ExportReaderDataTileState extends ConsumerState<_ExportReaderDataTile> {
+  bool _busy = false;
+
+  Future<void> _export() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final service = ref.read(readerDataServiceProvider);
+      final file = await service.export();
+      await service.share(file);
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.readerDataExportFailed)),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListTile(
+      leading: const Icon(Icons.file_upload_outlined),
+      title: Text(l10n.readerDataExportTitle),
+      subtitle: Text(l10n.readerDataExportSubtitle),
+      trailing: _busy
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : null,
+      onTap: _busy ? null : _export,
+    );
+  }
+}
+
+class _DeleteAllReaderDataDialog extends ConsumerStatefulWidget {
+  const _DeleteAllReaderDataDialog();
+
+  @override
+  ConsumerState<_DeleteAllReaderDataDialog> createState() =>
+      _DeleteAllReaderDataDialogState();
+}
+
+class _DeleteAllReaderDataDialogState
+    extends ConsumerState<_DeleteAllReaderDataDialog> {
+  bool _busy = false;
+  bool _failed = false;
+
+  Future<void> _delete() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    final result = await ref.read(readerDataServiceProvider).deleteAll();
+    if (!mounted) return;
+    if (result.success) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _failed = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: Text(l10n.readerDataDeleteConfirmTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.readerDataDeleteConfirmBody),
+          if (_failed) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.readerDataDeleteFailed,
+              style: TextStyle(color: colorScheme.error),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: colorScheme.error,
+            foregroundColor: colorScheme.onError,
+          ),
+          onPressed: _busy ? null : _delete,
+          child: _busy
+              ? SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: colorScheme.onError,
+                  ),
+                )
+              : Text(l10n.readerDataDeleteConfirmAction),
+        ),
+      ],
+    );
   }
 }
