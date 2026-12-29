@@ -301,6 +301,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
 
   final DateTime Function() _clock;
   Future<void> _quotaWrites = Future<void>.value();
+  int _positionVersion = 0;
 
   Future<void> _loadSettings() async {
     try {
@@ -481,18 +482,22 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
 
   Future<void> setLastRead(String bookId, int chapter, {int? verse}) async {
     if (state.lastReadBook == bookId && state.lastReadChapter == chapter) {
-      if (verse != null) await rememberVerse(bookId, chapter, verse);
+      if (verse != null &&
+          !await rememberVerse(bookId, chapter, verse)) {
+        throw StateError('Could not save reading position');
+      }
       return;
     }
     final nextVerse = verse ?? 1;
     final previous = state;
+    final version = ++_positionVersion;
     state = state.copyWith(
       lastReadBook: bookId,
       lastReadChapter: chapter,
       lastReadVerse: nextVerse,
     );
     if (!await _writeReadingPosition(bookId, chapter, nextVerse)) {
-      state = previous;
+      if (version == _positionVersion) state = previous;
       throw StateError('Could not save reading position');
     }
   }
@@ -505,9 +510,12 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       return true;
     }
     final previous = state;
+    final version = ++_positionVersion;
     state = state.copyWith(lastReadVerse: verse);
     if (!await _writeReadingPosition(bookId, chapter, verse)) {
-      state = previous;
+      // Only roll back if no newer position write has started; an older
+      // failure must not overwrite a newer successful verse.
+      if (version == _positionVersion) state = previous;
       return false;
     }
     return true;

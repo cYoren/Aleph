@@ -1,6 +1,7 @@
 /// Progress writes must not lose a transition or pretend a failed write worked.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -37,6 +38,30 @@ class _FailingKeyStore extends InMemorySharedPreferencesStore {
   @override
   Future<bool> setValue(String valueType, String key, Object value) async {
     if (failKeys.any(key.contains)) return false;
+    return super.setValue(valueType, key, value);
+  }
+}
+
+
+class _DelayedFirstFailureStore extends InMemorySharedPreferencesStore {
+  _DelayedFirstFailureStore(super.data) : super.withData();
+  final Completer<bool> failFirst = Completer<bool>();
+  int positionWrites = 0;
+  bool _armed = false;
+
+  void arm() {
+    _armed = true;
+    positionWrites = 0;
+  }
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    if (_armed && key.contains('readingPosition')) {
+      positionWrites++;
+      if (positionWrites == 1) {
+        return failFirst.future;
+      }
+    }
     return super.setValue(valueType, key, value);
   }
 }
@@ -260,6 +285,49 @@ void main() {
       expect(await notifier.completeToday(), isFalse);
       expect(notifier.state, 4);
       notifier.dispose();
+    });
+  });
+
+  group('reading position failures', () {
+    test('same-chapter setLastRead throws when the verse write fails',
+        () async {
+      SharedPreferencesStorePlatform.instance = _FailingKeyStore(
+        {'flutter.lastReadBook': 'PSA', 'flutter.lastReadChapter': 119},
+        ['readingPosition'],
+      );
+      SharedPreferences.resetStatic();
+      final notifier = SettingsNotifier();
+      addTearDown(notifier.dispose);
+      for (var i = 0; i < 50 && !notifier.state.isLoaded; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      await expectLater(
+        notifier.setLastRead('PSA', 119, verse: 137),
+        throwsA(isA<StateError>()),
+      );
+      expect(notifier.state.lastReadVerse, 1);
+    });
+
+    test('an older failed write does not roll back a newer verse', () async {
+      final store = _DelayedFirstFailureStore({});
+      SharedPreferencesStorePlatform.instance = store;
+      SharedPreferences.resetStatic();
+      final notifier = SettingsNotifier();
+      addTearDown(notifier.dispose);
+      for (var i = 0; i < 50 && !notifier.state.isLoaded; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      await notifier.setLastRead('PSA', 119);
+      store.arm();
+
+      final older = notifier.rememberVerse('PSA', 119, 5);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      final newer = notifier.rememberVerse('PSA', 119, 6);
+      expect(await newer, isTrue);
+      store.failFirst.complete(false);
+      expect(await older, isFalse);
+      expect(notifier.state.lastReadVerse, 6);
     });
   });
 

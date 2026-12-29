@@ -53,8 +53,7 @@ void main() {
     expect(ios, contains('workflow_dispatch:'));
     expect(ios, contains('Require release signing and AI proxy'));
     expect(ios, contains('ALEPH_AI_PROXY'));
-    expect(ios, contains('flutter analyze'));
-    expect(ios, contains('flutter test'));
+    expect(ios, contains('release_preflight.sh --allow-no-sim'));
     expect(ios, contains('--dart-define=ALEPH_AI_PROXY="\${ALEPH_AI_PROXY}"'));
     expect(ios, isNot(contains('ALEPH_AI_PROXY="\${ALEPH_AI_PROXY:-}"')));
   });

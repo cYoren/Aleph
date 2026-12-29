@@ -7,6 +7,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Rect;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
@@ -97,8 +98,13 @@ class ReaderDataService {
     return file;
   }
 
-  Future<void> share(File file) async {
-    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+  Future<void> share(File file, {Rect? sharePositionOrigin}) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path)],
+        sharePositionOrigin: sharePositionOrigin,
+      ),
+    );
   }
 
   /// Deletes all reader data. Every step reports its own failure so a partial

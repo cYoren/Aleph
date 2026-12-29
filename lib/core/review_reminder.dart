@@ -191,8 +191,10 @@ class ReviewReminder {
 
   static ReviewReminderPlatform _plugin = _PluginReviewReminderPlatform();
   static bool _initialized = false;
-  static Future<void> _queue = Future<void>.value();
+  static bool _serialBusy = false;
+  static final List<Future<void> Function()> _serialPending = [];
   static ReviewReminderReason? _lastReason;
+  static void Function(String route)? _onOpen;
 
   /// Test seam: replace the platform calls. Reset with [resetForTesting].
   @visibleForTesting
@@ -204,8 +206,10 @@ class ReviewReminder {
   static void resetForTesting() {
     _plugin = _PluginReviewReminderPlatform();
     _initialized = false;
-    _queue = Future<void>.value();
+    _serialBusy = false;
+    _serialPending.clear();
     _lastReason = null;
+    _onOpen = null;
   }
 
   /// Clears any in-memory failure reason, e.g. after Delete all reader data.
@@ -218,31 +222,53 @@ class ReviewReminder {
   /// same time.
   static Future<T> _serial<T>(Future<T> Function() action) {
     final completer = Completer<T>();
-    _queue = _queue.then((_) async {
+    Future<void> run() async {
+      _serialBusy = true;
       try {
         completer.complete(await action());
       } catch (e, stack) {
         completer.completeError(e, stack);
+      } finally {
+        _serialBusy = false;
+        if (_serialPending.isNotEmpty) {
+          final next = _serialPending.removeAt(0);
+          scheduleMicrotask(next);
+        }
       }
-    });
+    }
+
+    if (_serialBusy) {
+      _serialPending.add(run);
+    } else {
+      run();
+    }
     return completer.future;
   }
 
   /// Call once at startup. [onOpen] receives the route to show on tap.
-  static Future<bool> init(void Function(String route) onOpen) async {
-    if (kIsWeb) return false;
-    if (_initialized) return true;
-    try {
-      _initialized = await _plugin.initialize(onOpen);
-      if (!_initialized) {
-        if (kDebugMode) debugPrint('ReviewReminder init returned false');
+  ///
+  /// The platform callback is a stable wrapper that reads [_onOpen], so an
+  /// early initialisation from [cancelPending] can never leave a no-op tap
+  /// handler installed after the real callback arrives.
+  static Future<bool> init(void Function(String route) onOpen) {
+    return _serial(() async {
+      if (kIsWeb) return false;
+      _onOpen = onOpen;
+      if (_initialized) return true;
+      try {
+        _initialized = await _plugin.initialize((route) {
+          _onOpen?.call(route);
+        });
+        if (!_initialized) {
+          if (kDebugMode) debugPrint('ReviewReminder init returned false');
+        }
+        return _initialized;
+      } catch (e) {
+        if (kDebugMode) debugPrint('ReviewReminder init failed: $e');
+        _initialized = false;
+        return false;
       }
-      return _initialized;
-    } catch (e) {
-      if (kDebugMode) debugPrint('ReviewReminder init failed: $e');
-      _initialized = false;
-      return false;
-    }
+    });
   }
 
   static Future<bool> isEnabled() async {
@@ -286,7 +312,9 @@ class ReviewReminder {
         // this launch has not initialised the plugin yet. Initialise it first
         // so the platform call below can reach it.
         try {
-          _initialized = await _plugin.initialize((_) {});
+          _initialized = await _plugin.initialize((route) {
+            _onOpen?.call(route);
+          });
         } catch (e) {
           if (kDebugMode) debugPrint('ReviewReminder init for cancel failed: $e');
         }
@@ -298,7 +326,11 @@ class ReviewReminder {
 
   /// Current truth for the Settings switch: saved switch, platform
   /// availability and permission, all checked again on resume.
-  static Future<ReviewReminderOutcome> status() async {
+  static Future<ReviewReminderOutcome> status() {
+    return _serial(_statusNow);
+  }
+
+  static Future<ReviewReminderOutcome> _statusNow() async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_prefsKey) ?? false;
     if (!enabled) {
@@ -503,7 +535,7 @@ class ReviewReminderState {
 
 /// The evening reminder switch and the truth behind it.
 final reviewReminderProvider =
-    StateNotifierProvider<ReviewReminderNotifier, ReviewReminderState>(
+    StateNotifierProvider.autoDispose<ReviewReminderNotifier, ReviewReminderState>(
       (ref) => ReviewReminderNotifier(),
     );
 

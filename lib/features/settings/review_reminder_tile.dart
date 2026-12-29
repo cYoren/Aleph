@@ -22,6 +22,9 @@ class _ReviewReminderTileState extends ConsumerState<ReviewReminderTile> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(reviewReminderProvider.notifier).refresh();
+    });
     _lifecycle = AppLifecycleListener(
       onResume: () {
         if (mounted) {

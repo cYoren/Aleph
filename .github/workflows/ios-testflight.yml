@@ -71,14 +71,10 @@ jobs:
         run: python3 scripts/prepare_bible_db.py
       - name: Prepare bundled offline voices
         run: python3 scripts/fetch_embedded_voices.py
-      - name: Validate release database
-        run: bash ./scripts/validate_release.sh
       - name: Install Flutter dependencies
         run: flutter pub get
-      - name: Run static analysis
-        run: flutter analyze
-      - name: Run tests
-        run: flutter test
+      - name: Release gates
+        run: bash ./scripts/release_preflight.sh --allow-no-sim
       - name: Verify Apple build toolchain
         shell: bash
         run: |

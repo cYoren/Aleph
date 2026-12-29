@@ -79,6 +79,29 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
     _pageController = PageController(initialPage: 1);
   }
 
+  Future<void> _saveVersePosition(
+    String bookId,
+    int chapter,
+    int verse,
+    AppLocalizations l10n,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await ref
+        .read(settingsProvider.notifier)
+        .rememberVerse(bookId, chapter, verse);
+    if (saved || !mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.settingsSaveFailed),
+        action: SnackBarAction(
+          label: l10n.tryAgain,
+          onPressed: () =>
+              _saveVersePosition(bookId, chapter, verse, l10n),
+        ),
+      ),
+    );
+  }
+
   Future<void> _toggleBookmark(String verseId, AppLocalizations l10n) async {
     final messenger = ScaffoldMessenger.of(context);
     final result = await ref
@@ -438,13 +461,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
             if (notification.depth == 0) {
               final verse = _firstVisibleVerseNumber();
               if (verse != null) {
-                ref
-                    .read(settingsProvider.notifier)
-                    .rememberVerse(
-                      readingState.bookId,
-                      readingState.chapter,
-                      verse,
-                    );
+                _saveVersePosition(
+                  readingState.bookId,
+                  readingState.chapter,
+                  verse,
+                  AppLocalizations.of(context)!,
+                );
               }
             }
             return false;

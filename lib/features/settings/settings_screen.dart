@@ -10,6 +10,8 @@ import '../../shared/utils/reading_tradition.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../../shared/utils/share_position_origin.dart';
+
 import '../explain/explain_provider.dart';
 import '../../core/reader_data.dart';
 import '../../core/review_reminder.dart';
@@ -705,10 +707,11 @@ class _ExportReaderDataTileState extends ConsumerState<_ExportReaderDataTile> {
     setState(() => _busy = true);
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
+    final origin = sharePositionOriginOf(context);
     try {
       final service = ref.read(readerDataServiceProvider);
       final file = await service.export();
-      await service.share(file);
+      await service.share(file, sharePositionOrigin: origin);
     } catch (_) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.readerDataExportFailed)),

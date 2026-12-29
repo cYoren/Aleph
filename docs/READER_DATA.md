@@ -58,12 +58,18 @@ The operation reports any part that failed and can be run again. After it
 succeeds the app reloads settings and returns to language selection, which is
 what a fresh install shows.
 
-## Android backup
+## Platform backup
 
-`android/app/src/main/res/xml/backup_rules.xml` (Android 11 and earlier) and
-`data_extraction_rules.xml` (Android 12 and later) back up only
+Android: `android/app/src/main/res/xml/backup_rules.xml` (Android 11 and
+earlier) and `data_extraction_rules.xml` (Android 12 and later) back up only
 `user_data.db`, which holds the reader's learning progress, bookmarks and
 review history. They leave out `FlutterSharedPreferences.xml`, so consent
 switches, analytics identifiers, settings and streak do not come back on a new
 phone without a fresh choice. The bundled Bible database is generated again
 from the app bundle and is not backed up.
+
+iOS and macOS: `ios/Runner/AppDelegate.swift` and `macos/Runner/AppDelegate.swift`
+mark the preferences plist `Library/Preferences/<bundle id>.plist` as excluded
+from backup whenever it changes, so consent switches, the analytics id, settings
+and streak stay out of iCloud backup and device transfer while `user_data.db`
+stays in the standard backup.

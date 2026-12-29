@@ -32,6 +32,7 @@ class _FakeReminderPlatform implements ReviewReminderPlatform {
   bool permission = true;
   bool scheduleResult = true;
   bool cancelResult = true;
+  void Function(String route)? onOpen;
   int scheduleCalls = 0;
   int cancelCalls = 0;
   int requestCalls = 0;
@@ -40,8 +41,10 @@ class _FakeReminderPlatform implements ReviewReminderPlatform {
   Completer<void>? scheduleGate;
 
   @override
-  Future<bool> initialize(void Function(String route) onOpen) async =>
-      initResult;
+  Future<bool> initialize(void Function(String route) onOpen) async {
+    this.onOpen = onOpen;
+    return initResult;
+  }
 
   @override
   Future<bool> requestPermission() async {
@@ -102,7 +105,7 @@ class _FakeBibleDao extends BibleDAO {
   Future<LexiconEntry?> getLexiconEntry(String key) async => null;
 }
 
-Widget _settingsApp() {
+Widget _settingsApp({Widget home = const SettingsScreen()}) {
   return ProviderScope(
     overrides: [
       bibleDaoProvider.overrideWithValue(_FakeBibleDao()),
@@ -114,9 +117,24 @@ Widget _settingsApp() {
       theme: AppTheme.light('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const SettingsScreen(),
+      home: home,
     ),
   );
+}
+
+class _SettingsToggle extends StatelessWidget {
+  const _SettingsToggle(this.show);
+  final ValueNotifier<bool> show;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: show,
+      builder: (context, visible, _) => visible
+          ? const SettingsScreen()
+          : const Scaffold(body: Text('away')),
+    );
+  }
 }
 
 void main() {
@@ -284,12 +302,72 @@ void main() {
     expect(platform.cancelCalls, baseline + 2);
   });
 
+
+  test('cancel before init keeps the real tap callback working', () async {
+    expect(await ReviewReminder.cancelPending(), isTrue);
+    final routes = <String>[];
+    expect(await ReviewReminder.init(routes.add), isTrue);
+    platform.onOpen?.call('/vocabulary');
+    expect(routes, ['/vocabulary']);
+  });
+
   test('init failure is shown as unavailable', () async {
     platform.initResult = false;
     expect(await ReviewReminder.init((_) {}), isFalse);
     final outcome = await ReviewReminder.setEnabled(true);
     expect(outcome.enabled, isFalse);
     expect(outcome.reason, ReviewReminderReason.unavailable);
+  });
+
+
+  testWidgets('revisiting Settings after a permission revoke shows off and why',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'appLanguage': 'en',
+      'reviewReminderEnabled': true,
+    });
+    platform.permission = true;
+    await ReviewReminder.init((_) {});
+    final show = ValueNotifier(true);
+    addTearDown(show.dispose);
+    await tester.pumpWidget(_settingsApp(home: _SettingsToggle(show)));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Daily review reminder'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Daily review reminder'));
+    await tester.pumpAndSettle();
+    var tile = tester.widget<SwitchListTile>(
+      find.ancestor(
+        of: find.text('Daily review reminder'),
+        matching: find.byType(SwitchListTile),
+      ),
+    );
+    expect(tile.value, isTrue);
+
+    show.value = false;
+    await tester.pumpAndSettle();
+    platform.permission = false;
+    show.value = true;
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Daily review reminder'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Daily review reminder'));
+    await tester.pumpAndSettle();
+
+    tile = tester.widget<SwitchListTile>(
+      find.ancestor(
+        of: find.text('Daily review reminder'),
+        matching: find.byType(SwitchListTile),
+      ),
+    );
+    expect(tile.value, isFalse);
+    expect(find.textContaining('Notifications are off for Aleph'), findsOneWidget);
   });
 
   for (final entry in {

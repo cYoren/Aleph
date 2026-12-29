@@ -63,7 +63,9 @@ class _FakeReaderDataService extends ReaderDataService {
   }
 
   @override
-  Future<void> share(File file) async {}
+  Future<void> share(File file, {Rect? sharePositionOrigin}) async {
+    expect(sharePositionOrigin, isNotNull);
+  }
 
   @override
   Future<ReaderDataDeletion> deleteAll() async {
