@@ -44,16 +44,15 @@ sanitisation drop reader text, questions, request bodies and URL parameters.
 Anonymous usage counts stay off unless opted in, and turning them off erases
 the stored identity and install day. The recipe builds without
 `ALEPH_AI_PROXY`, so the AI tutor is hidden in this flavour. The recipe
-declares `AntiFeatures: NonFreeNet` for the Sentry crash-reporting service and
-the opt-in usage counts endpoint.
+declares `AntiFeatures: NonFreeNet` and `Tracking` for the Sentry
+crash-reporting service and the opt-in usage counts endpoint.
 
 ## Submitting the recipe
 
 Copy `android/fdroid/com.originalbible.original_bible.yml` into fdroiddata as
-`metadata/com.originalbible.original_bible.yml` after the change is merged and a
-release tag exists. The `commit` field must point at that release tag's commit;
-the file currently carries `origin/main` because no tag or GitHub release for
-Aleph exists yet.
+`metadata/com.originalbible.original_bible.yml` after the change is merged. The
+`commit` field points at the v1.0.9 release tag; re-pin it to the new release
+tag before submitting a later version.
 
 Known limitation of the F-Droid build: `scandelete: .pub-cache` removes flagged
 prebuilt binaries from pub packages, including the sherpa-onnx Android jniLibs

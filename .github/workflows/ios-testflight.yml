@@ -23,6 +23,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
+      - name: Require release signing and AI proxy
+        env:
+          ALEPH_AI_PROXY: ${{ vars.ALEPH_AI_PROXY }}
+          CERT_B64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
+          CERT_PASS: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          for name in ALEPH_AI_PROXY CERT_B64 CERT_PASS ASC_API_KEY_P8 ASC_API_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::$name is missing"
+              exit 1
+            fi
+          done
+
       # O Xcode padrao do runner e antigo demais para device_info_plus 13.2.0,
       # que usa NSProcessInfo.isiOSAppOnVision. Selecionar o mais novo instalado.
       - name: Select newest Xcode
@@ -55,6 +73,12 @@ jobs:
         run: python3 scripts/fetch_embedded_voices.py
       - name: Validate release database
         run: bash ./scripts/validate_release.sh
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Run static analysis
+        run: flutter analyze
+      - name: Run tests
+        run: flutter test
       - name: Verify Apple build toolchain
         shell: bash
         run: |
@@ -171,7 +195,7 @@ jobs:
 
           # 4) Build unsigned, then archive (no -allowProvisioningUpdates - just use our settings)
           # Empty unless the repo variable is set; the AI tutor stays hidden then.
-          flutter build ios --release --no-codesign --dart-define=ALEPH_AI_PROXY="${ALEPH_AI_PROXY:-}"
+          flutter build ios --release --no-codesign --dart-define=ALEPH_AI_PROXY="${ALEPH_AI_PROXY}"
           xcodebuild -workspace ios/Runner.xcworkspace \
             -scheme Runner \
             -configuration Release \

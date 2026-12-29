@@ -9,6 +9,8 @@ jobs:
   build:
     name: Build & Release
     runs-on: ubuntu-latest
+    env:
+      ALEPH_AI_PROXY: ${{ vars.ALEPH_AI_PROXY }}
 
     steps:
       - name: Checkout Code
@@ -32,6 +34,19 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Check tag matches pubspec version
+        run: ./scripts/check_release_tag.sh "${GITHUB_REF_NAME}"
+
+      - name: Require release signing and AI proxy
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          set -euo pipefail
+          test -n "${ANDROID_KEYSTORE_BASE64:-}" || { echo "::error::ANDROID_KEYSTORE_BASE64 is missing"; exit 1; }
+          test -n "${ANDROID_KEY_PROPERTIES:-}" || { echo "::error::ANDROID_KEY_PROPERTIES is missing"; exit 1; }
+          test -n "${ALEPH_AI_PROXY:-}" || { echo "::error::ALEPH_AI_PROXY variable is missing"; exit 1; }
+
       - name: Install Flutter Dependencies
         run: flutter pub get
 
@@ -50,21 +65,29 @@ jobs:
       - name: Prepare bundled offline voices
         run: python3 scripts/fetch_embedded_voices.py
 
-      - name: Configure Android Keystore (Optional)
-        run: |
-          echo "$ANDROID_KEY_PROPERTIES" > android/key.properties
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
-        if: env.HAS_SECRETS == 'true'
+      - name: Release gates
+        run: bash ./scripts/release_preflight.sh --allow-no-sim
+
+      - name: Configure Android Keystore
         env:
-          HAS_SECRETS: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEY_PROPERTIES != '' }}
-          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ANDROID_KEY_PROPERTIES" > android/key.properties
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+          test -s android/key.properties
+          test -s android/upload-keystore.jks
 
       - name: Build Release APK
-        run: flutter build apk --release
+        env:
+          ALEPH_REQUIRE_SIGNING: 'true'
+        run: flutter build apk --release --dart-define=ALEPH_AI_PROXY="${ALEPH_AI_PROXY}"
 
       - name: Build Release App Bundle (AAB)
-        run: flutter build appbundle --release
+        env:
+          ALEPH_REQUIRE_SIGNING: 'true'
+        run: flutter build appbundle --release --dart-define=ALEPH_AI_PROXY="${ALEPH_AI_PROXY}"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3.1.1

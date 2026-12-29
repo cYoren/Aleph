@@ -7,6 +7,7 @@ plugins {
 
 import java.util.Properties
 import java.io.FileInputStream
+import org.gradle.api.GradleException
 
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
@@ -55,8 +56,12 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
+            } else if (System.getenv("ALEPH_REQUIRE_SIGNING") == "true") {
+                // Store workflows set this so a release can never publish the
+                // debug-signed fallback below when the keystore is missing.
+                throw GradleException("Release signing is required: android/key.properties is missing")
             } else {
-                // Fallback to debug for local development
+                // Local development and F-Droid builds sign afterwards.
                 signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
