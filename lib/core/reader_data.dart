@@ -84,6 +84,20 @@ class ReaderDataService {
   Future<File> export({Directory? directory, DateTime? now}) async {
     final targetDir = directory ?? await getTemporaryDirectory();
     await targetDir.create(recursive: true);
+    // Old exports contain notes, preferences and the analytics identity; do
+    // not let them accumulate in temporary storage.
+    try {
+      await for (final entity in targetDir.list()) {
+        final name = path.basename(entity.path);
+        if (entity is File &&
+            name.startsWith('aleph-reader-data-') &&
+            name.endsWith('.json')) {
+          try {
+            await entity.delete();
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
     final stamp = (now ?? DateTime.now()).toUtc();
     String two(int value) => value.toString().padLeft(2, '0');
     final name =

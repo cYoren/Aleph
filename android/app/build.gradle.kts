@@ -56,7 +56,7 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
-            } else if (System.getenv("ALEPH_REQUIRE_SIGNING") == "true") {
+            } else if (providers.environmentVariable("ALEPH_REQUIRE_SIGNING").orNull == "true") {
                 // Store workflows set this so a release can never publish the
                 // debug-signed fallback below when the keystore is missing.
                 throw GradleException("Release signing is required: android/key.properties is missing")

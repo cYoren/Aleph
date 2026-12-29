@@ -47,7 +47,7 @@ void main() {
       expect(block, isNot(contains('<include domain="sharedpref"')));
     }
   });
-  test('iOS and macOS AppDelegates exclude the preferences plist from backup',
+  test('iOS and macOS AppDelegates exclude the preferences directory from backup',
       () {
     for (final path in [
       'ios/Runner/AppDelegate.swift',
@@ -55,8 +55,8 @@ void main() {
     ]) {
       final source = File(path).readAsStringSync();
       expect(source, contains('isExcludedFromBackup = true'));
-      expect(source, contains('Preferences/'));
-      expect(source, contains('didChangeNotification'));
+      expect(source, contains('Preferences'));
+      expect(source, contains('isDirectory: true'));
     }
   });
 

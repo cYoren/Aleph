@@ -69,7 +69,8 @@ phone without a fresh choice. The bundled Bible database is generated again
 from the app bundle and is not backed up.
 
 iOS and macOS: `ios/Runner/AppDelegate.swift` and `macos/Runner/AppDelegate.swift`
-mark the preferences plist `Library/Preferences/<bundle id>.plist` as excluded
-from backup whenever it changes, so consent switches, the analytics id, settings
-and streak stay out of iCloud backup and device transfer while `user_data.db`
-stays in the standard backup.
+mark the app container's `Library/Preferences` directory itself as excluded
+from backup at launch. Excluding the directory, rather than the plist file,
+survives `cfprefsd` rewriting the plist, so consent switches, the analytics id,
+settings and streak stay out of iCloud backup and device transfer while
+`user_data.db` stays in the standard backup.

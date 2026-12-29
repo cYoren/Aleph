@@ -223,16 +223,18 @@ class ReviewReminder {
   static Future<T> _serial<T>(Future<T> Function() action) {
     final completer = Completer<T>();
     Future<void> run() async {
-      _serialBusy = true;
       try {
         completer.complete(await action());
       } catch (e, stack) {
         completer.completeError(e, stack);
       } finally {
-        _serialBusy = false;
         if (_serialPending.isNotEmpty) {
-          final next = _serialPending.removeAt(0);
-          scheduleMicrotask(next);
+          // Start the next queued action synchronously while still marked
+          // busy, so a listener woken by this completion cannot start its own
+          // action beside it.
+          _serialPending.removeAt(0)();
+        } else {
+          _serialBusy = false;
         }
       }
     }
@@ -240,6 +242,7 @@ class ReviewReminder {
     if (_serialBusy) {
       _serialPending.add(run);
     } else {
+      _serialBusy = true;
       run();
     }
     return completer.future;
@@ -288,11 +291,14 @@ class ReviewReminder {
   static Future<bool> _cancelPending() async {
     try {
       return await _plugin.cancel();
-    } on MissingPluginException {
-      // No notification plugin on this build/platform means there is no
-      // pending reminder to cancel.
-      return true;
     } catch (e) {
+      // No notification plugin on this build/platform, or a plugin that was
+      // never initialised, means there is no pending reminder this launch can
+      // reach to cancel.
+      if (e is MissingPluginException ||
+          e.toString().contains('LateInitializationError')) {
+        return true;
+      }
       if (kDebugMode) debugPrint('ReviewReminder cancel failed: $e');
       return false;
     }
@@ -319,7 +325,7 @@ class ReviewReminder {
           if (kDebugMode) debugPrint('ReviewReminder init for cancel failed: $e');
         }
       }
-      if (!_initialized) return false;
+      if (!_initialized) return _cancelPending();
       return _cancelPending();
     });
   }
@@ -334,7 +340,16 @@ class ReviewReminder {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_prefsKey) ?? false;
     if (!enabled) {
-      return ReviewReminderOutcome(enabled: false, reason: _lastReason);
+      var reason = _lastReason;
+      if (reason == ReviewReminderReason.permissionDenied && _initialized) {
+        try {
+          if (await _plugin.hasPermission()) {
+            _lastReason = null;
+            reason = null;
+          }
+        } catch (_) {}
+      }
+      return ReviewReminderOutcome(enabled: false, reason: reason);
     }
     if (kIsWeb || !_initialized) {
       _lastReason = ReviewReminderReason.unavailable;

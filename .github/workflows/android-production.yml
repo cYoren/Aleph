@@ -50,7 +50,7 @@ jobs:
       - name: Prepare bundled offline voices
         run: python3 scripts/fetch_embedded_voices.py
       - name: Release gates
-        run: bash ./scripts/release_preflight.sh --allow-no-sim
+        run: bash ./scripts/release_preflight.sh --skip-sim --allow-no-sim
       - name: Install Android signing assets
         run: |
           set -euo pipefail

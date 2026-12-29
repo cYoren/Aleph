@@ -32,6 +32,8 @@ class _FakeReminderPlatform implements ReviewReminderPlatform {
   bool permission = true;
   bool scheduleResult = true;
   bool cancelResult = true;
+  bool cancelThrows = false;
+  Completer<void>? initGate;
   void Function(String route)? onOpen;
   int scheduleCalls = 0;
   int cancelCalls = 0;
@@ -42,6 +44,8 @@ class _FakeReminderPlatform implements ReviewReminderPlatform {
 
   @override
   Future<bool> initialize(void Function(String route) onOpen) async {
+    final gate = initGate;
+    if (gate != null) await gate.future;
     this.onOpen = onOpen;
     return initResult;
   }
@@ -59,6 +63,7 @@ class _FakeReminderPlatform implements ReviewReminderPlatform {
   @override
   Future<bool> cancel() async {
     cancelCalls++;
+    if (cancelThrows) throw MissingPluginException('not initialized');
     return cancelResult;
   }
 
@@ -309,6 +314,36 @@ void main() {
     expect(await ReviewReminder.init(routes.add), isTrue);
     platform.onOpen?.call('/vocabulary');
     expect(routes, ['/vocabulary']);
+  });
+
+
+  test('reentrant reschedule from init completion never overlaps', () async {
+    platform.initGate = Completer<void>();
+    final initFuture = ReviewReminder.init((_) {});
+    final queued = ReviewReminder.reschedule();
+    final chained = initFuture.then((_) => ReviewReminder.reschedule());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    platform.initGate!.complete();
+    await Future.wait([queued, chained]);
+    expect(platform.maxActiveSchedules, lessThanOrEqualTo(1));
+  });
+
+  test('cancelPending succeeds when notification init fails and cancel throws',
+      () async {
+    platform.initResult = false;
+    platform.cancelThrows = true;
+    expect(await ReviewReminder.cancelPending(), isTrue);
+  });
+
+  test('granting permission clears the stale denied reason', () async {
+    await ReviewReminder.init((_) {});
+    platform.requestResult = false;
+    final denied = await ReviewReminder.setEnabled(true);
+    expect(denied.reason, ReviewReminderReason.permissionDenied);
+    platform.permission = true;
+    final status = await ReviewReminder.status();
+    expect(status.enabled, isFalse);
+    expect(status.reason, isNull);
   });
 
   test('init failure is shown as unavailable', () async {

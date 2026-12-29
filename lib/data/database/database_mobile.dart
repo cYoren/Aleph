@@ -162,8 +162,14 @@ class BundledDatabaseInstaller {
     final tempFile = File(tempPath);
     try {
       final available = await freeBytes?.call();
+      var existingBytes = 0;
+      try {
+        final existing = File(dbFilePath);
+        if (await existing.exists()) existingBytes = (await existing.stat()).size;
+      } catch (_) {}
       if (available != null &&
-          available < manifest.size + kBundledDatabaseHeadroomBytes) {
+          available <
+              manifest.size + existingBytes + kBundledDatabaseHeadroomBytes) {
         throw const BundledDatabaseException('insufficient-space');
       }
       if (await tempFile.exists()) await tempFile.delete();

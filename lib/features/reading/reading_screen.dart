@@ -203,6 +203,22 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
+    ref.listen<int>(
+      readingProvider.select((s) => s.positionSaveFailures),
+      (previous, next) {
+        if (next <= (previous ?? 0)) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.settingsSaveFailed),
+            action: SnackBarAction(
+              label: l10n.tryAgain,
+              onPressed: () => notifier.retrySavePosition(),
+            ),
+          ),
+        );
+      },
+    );
+
     // Listen for translation changes and reload
     ref.listen<SettingsState>(settingsProvider, (previous, next) {
       if (previous?.translation != next.translation) {

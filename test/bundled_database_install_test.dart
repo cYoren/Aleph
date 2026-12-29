@@ -379,4 +379,37 @@ void main() {
     }
   });
 
+  test('replacement counts the existing database in the free-space check',
+      () async {
+    final source = await _makeDb('${work.path}/source.db');
+    final gz = Uint8List.fromList(gzip.encode(source));
+    final installDir = '${temp.path}/app';
+    await Directory(installDir).create(recursive: true);
+    final dbPath = '$installDir/bible.db';
+    await File(dbPath).writeAsBytes(List<int>.filled(source.length, 1));
+    final required =
+        source.length + source.length + kBundledDatabaseHeadroomBytes;
+    var loads = 0;
+    final installer = _installer(
+      directory: installDir,
+      loadAsset: () async {
+        loads++;
+        return gz;
+      },
+      loadManifest: () async => _manifestFor(source),
+      freeBytes: () async => required - 1,
+    );
+    await expectLater(
+      installer.ensureInstalled('bible.db'),
+      throwsA(
+        isA<BundledDatabaseException>().having(
+          (e) => e.reason,
+          'reason',
+          'insufficient-space',
+        ),
+      ),
+    );
+    expect(loads, 0);
+  });
+
 }

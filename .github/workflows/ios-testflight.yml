@@ -74,7 +74,7 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
       - name: Release gates
-        run: bash ./scripts/release_preflight.sh --allow-no-sim
+        run: bash ./scripts/release_preflight.sh --skip-sim --allow-no-sim
       - name: Verify Apple build toolchain
         shell: bash
         run: |

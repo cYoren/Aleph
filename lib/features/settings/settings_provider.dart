@@ -480,13 +480,10 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setString('translation', normalized);
   }
 
-  Future<void> setLastRead(String bookId, int chapter, {int? verse}) async {
+  Future<bool> setLastRead(String bookId, int chapter, {int? verse}) async {
     if (state.lastReadBook == bookId && state.lastReadChapter == chapter) {
-      if (verse != null &&
-          !await rememberVerse(bookId, chapter, verse)) {
-        throw StateError('Could not save reading position');
-      }
-      return;
+      if (verse != null) return rememberVerse(bookId, chapter, verse);
+      return true;
     }
     final nextVerse = verse ?? 1;
     final previous = state;
@@ -498,8 +495,9 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     );
     if (!await _writeReadingPosition(bookId, chapter, nextVerse)) {
       if (version == _positionVersion) state = previous;
-      throw StateError('Could not save reading position');
+      return false;
     }
+    return true;
   }
 
   Future<bool> rememberVerse(String bookId, int chapter, int verse) async {

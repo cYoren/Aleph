@@ -145,7 +145,10 @@ void main() {
     expect(prefs['lastReadBook'], 'EXO');
     expect(prefs['aiExplainQuota'], contains('"used":3'));
 
+    final stale = File('${temp.path}/aleph-reader-data-20200101-000000.json');
+    await stale.writeAsString('old export');
     final file = await service.export(directory: temp, now: now);
+    expect(await stale.exists(), isFalse);
     expect(file.path, endsWith('aleph-reader-data-20261229-120000.json'));
     final decoded = jsonDecode(await file.readAsString()) as Map;
     expect(decoded['formatVersion'], 1);

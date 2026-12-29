@@ -25,7 +25,7 @@ void main() {
     expect(release, contains('ANDROID_KEYSTORE_BASE64 is missing'));
     expect(release, contains('ANDROID_KEY_PROPERTIES is missing'));
     expect(release, contains('ALEPH_AI_PROXY variable is missing'));
-    expect(release, contains('release_preflight.sh --allow-no-sim'));
+    expect(release, contains('release_preflight.sh --skip-sim --allow-no-sim'));
     expect(
       release,
       contains('--dart-define=ALEPH_AI_PROXY="\${ALEPH_AI_PROXY}"'),
@@ -40,7 +40,7 @@ void main() {
     expect(androidProduction, contains('workflow_dispatch:'));
     expect(androidProduction, contains('ALEPH_AI_PROXY variable is missing'));
     expect(androidProduction, contains('Android key.properties is missing'));
-    expect(androidProduction, contains('release_preflight.sh --allow-no-sim'));
+    expect(androidProduction, contains('release_preflight.sh --skip-sim --allow-no-sim'));
     expect(
       androidProduction,
       contains('--dart-define=ALEPH_AI_PROXY="\${ALEPH_AI_PROXY}"'),
@@ -53,13 +53,14 @@ void main() {
     expect(ios, contains('workflow_dispatch:'));
     expect(ios, contains('Require release signing and AI proxy'));
     expect(ios, contains('ALEPH_AI_PROXY'));
-    expect(ios, contains('release_preflight.sh --allow-no-sim'));
+    expect(ios, contains('release_preflight.sh --skip-sim --allow-no-sim'));
     expect(ios, contains('--dart-define=ALEPH_AI_PROXY="\${ALEPH_AI_PROXY}"'));
     expect(ios, isNot(contains('ALEPH_AI_PROXY="\${ALEPH_AI_PROXY:-}"')));
   });
 
   test('a release build refuses the debug signing fallback when required', () {
     expect(gradle, contains('ALEPH_REQUIRE_SIGNING'));
+    expect(gradle, contains('providers.environmentVariable'));
     expect(gradle, contains('GradleException'));
     expect(gradle, contains('Release signing is required'));
   });

@@ -12,28 +12,24 @@ import UserNotifications
     UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
     excludePreferencesFromBackup()
-    NotificationCenter.default.addObserver(
-      forName: UserDefaults.didChangeNotification,
-      object: nil,
-      queue: .main
-    ) { [weak self] _ in
-      self?.excludePreferencesFromBackup()
-    }
     return result
   }
 
   /// Consent switches, the analytics id, settings and streak live in the
-  /// preferences plist. Keep that file out of iCloud backup and device
-  /// transfer while user_data.db (learning progress) stays in the standard
-  /// backup, matching the Android backup rules.
+  /// preferences directory. Excluding the directory itself keeps every plist
+  /// inside out of iCloud backup and device transfer, even when cfprefsd
+  /// rewrites it, while user_data.db (learning progress) stays in the
+  /// standard backup, matching the Android backup rules.
   private func excludePreferencesFromBackup() {
     guard let library = FileManager.default.urls(
       for: .libraryDirectory,
       in: .userDomainMask
     ).first else { return }
-    let bundleId = Bundle.main.bundleIdentifier ?? ""
-    let preferences = library.appendingPathComponent("Preferences/\(bundleId).plist")
-    guard FileManager.default.fileExists(atPath: preferences.path) else { return }
+    let preferences = library.appendingPathComponent("Preferences", isDirectory: true)
+    try? FileManager.default.createDirectory(
+      at: preferences,
+      withIntermediateDirectories: true
+    )
     var url = preferences
     var values = URLResourceValues()
     values.isExcludedFromBackup = true

@@ -12,6 +12,7 @@ import 'package:original_bible/data/models/lexicon_entry.dart';
 import 'package:original_bible/data/models/translation.dart';
 import 'package:original_bible/data/models/verse.dart';
 import 'package:original_bible/data/models/word.dart';
+import 'package:original_bible/features/reading/reading_provider.dart';
 import 'package:original_bible/features/reading/reading_screen.dart';
 import 'package:original_bible/l10n/generated/app_localizations.dart';
 import 'package:original_bible/providers/database_provider.dart';
@@ -119,4 +120,50 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+  testWidgets('chapter change with a failed position write keeps the text', (
+    tester,
+  ) async {
+    SharedPreferencesStorePlatform.instance = _FailingPositionStore({
+      'flutter.appLanguage': 'en',
+      'flutter.translation': 'KJV',
+      'flutter.hasCompletedOnboarding': true,
+      'flutter.hasSeenReadingHint': true,
+      'flutter.lastReadBook': 'GEN',
+      'flutter.lastReadChapter': 1,
+      'flutter.verse:GEN:1': 1,
+    });
+    SharedPreferences.resetStatic();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [bibleDaoProvider.overrideWithValue(_FakeBibleDao())],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          theme: AppTheme.light('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ReadingScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ReadingScreen)),
+    );
+
+    await container.read(readingProvider.notifier).loadChapter('GEN', 2);
+    await tester.pumpAndSettle();
+
+    final state = container.read(readingProvider);
+    expect(state.errorMessage, isNull);
+    expect(state.chapter, 2);
+    expect(state.verses, isNotEmpty);
+    expect(state.positionSaveFailures, 1);
+    expect(find.text('Could not load this content. Try again.'), findsNothing);
+    expect(
+      find.text('Could not save this setting. Try again.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
 }

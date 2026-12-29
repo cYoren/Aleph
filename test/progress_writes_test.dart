@@ -254,10 +254,7 @@ void main() {
       }
       final before = notifier.state;
 
-      await expectLater(
-        notifier.setLastRead('JHN', 3, verse: 16),
-        throwsA(isA<StateError>()),
-      );
+      expect(await notifier.setLastRead('JHN', 3, verse: 16), isFalse);
       expect(notifier.state.lastReadBook, before.lastReadBook);
       expect(notifier.state.lastReadChapter, before.lastReadChapter);
       expect(notifier.state.lastReadVerse, before.lastReadVerse);
@@ -289,7 +286,7 @@ void main() {
   });
 
   group('reading position failures', () {
-    test('same-chapter setLastRead throws when the verse write fails',
+    test('same-chapter setLastRead reports failure when the verse write fails',
         () async {
       SharedPreferencesStorePlatform.instance = _FailingKeyStore(
         {'flutter.lastReadBook': 'PSA', 'flutter.lastReadChapter': 119},
@@ -302,10 +299,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
 
-      await expectLater(
-        notifier.setLastRead('PSA', 119, verse: 137),
-        throwsA(isA<StateError>()),
-      );
+      expect(await notifier.setLastRead('PSA', 119, verse: 137), isFalse);
       expect(notifier.state.lastReadVerse, 1);
     });
 
