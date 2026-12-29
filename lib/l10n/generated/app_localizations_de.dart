@@ -59,6 +59,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
+  String get settingsSaveFailed =>
+      'Diese Einstellung konnte nicht gespeichert werden. Versuchen Sie es erneut.';
+
+  @override
   String get translation => 'Übersetzung';
 
   @override
@@ -723,11 +727,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'Standardmäßig aus. Wenn aktiviert, wird die gelesene Stelle über das Internet zur Erklärung gesendet. Alles andere in dieser App funktioniert vollständig offline.';
+      'Standardmäßig aus. Wenn aktiviert, wird die gelesene Stelle über das Internet zur Erklärung gesendet. Absturzberichte, optionale Nutzungszahlen, Trinkgelder und Update-Prüfungen nutzen ebenfalls das Internet.';
 
   @override
   String get explainErrorOffline =>
-      'Keine Verbindung. Dies ist die einzige Funktion, die eine benötigt.';
+      'Keine Verbindung. Der KI-Tutor benötigt das Internet.';
 
   @override
   String get explainErrorRateLimited =>
@@ -736,6 +740,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get explainErrorGeneric =>
       'Die Erklärung konnte nicht erstellt werden.';
+
+  @override
+  String get explainErrorDisabled =>
+      'KI-Erklärungen sind in den Einstellungen ausgeschaltet.';
 
   @override
   String get explainRetry => 'Erneut versuchen';
@@ -752,6 +760,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get explainLimitReached =>
       'Sie haben die kostenlosen Erklärungen für heute aufgebraucht.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Tageslimit erreicht. Kostenlose Erklärungen werden um $time zurückgesetzt.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Unbegrenzt und ein besseres Modell';
@@ -781,7 +794,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Dies ist der einzige Teil der App, der das Internet nutzt: der Vers, zu dem Sie fragen, wird zur Erklärung gesendet. Alles andere — Text, Wörterbücher, Grammatik, Audio — funktioniert vollständig offline. Sie können das jederzeit in den Einstellungen ändern.';
+      'Wenn aktiviert, wird der Vers, zu dem Sie fragen, über das Internet zur Erklärung gesendet. Absturzberichte, optionale Nutzungszahlen, Trinkgelder und Update-Prüfungen nutzen ebenfalls das Internet; jede hat ihren eigenen Schalter in den Einstellungen. Alles andere funktioniert offline.';
 
   @override
   String get reciteFromHere => 'Ab hier vorlesen';
@@ -1025,7 +1038,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Welche Funktionen genutzt werden und welches Buch der Bibel geöffnet wird. Nie das Kapitel oder der Vers, und nichts, was dich identifiziert.';
+      'Welche Funktionen genutzt werden und welches Buch der Bibel geöffnet wird. Nie das Kapitel oder der Vers, und nichts, was Sie identifiziert. Beim Ausschalten wird eine letzte Zahl gesendet und die anonyme Kennung gelöscht.';
+
+  @override
+  String get crashReportingTitle => 'Absturzberichte senden';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Sendet Absturzdetails, damit Abstürze behoben werden. Nie Versinhalt, Fragen oder Leseverlauf. Die Änderung gilt beim nächsten Start der App.';
 
   @override
   String get supportTitle => 'Aleph unterstützen';

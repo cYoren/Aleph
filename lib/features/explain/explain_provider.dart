@@ -1,6 +1,8 @@
 /// State for the opt-in AI passage explanation.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -138,8 +140,15 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
   /// Guards against a slow response landing after the reader moved on.
   int _generation = 0;
 
+  /// Completes to abort the HTTP request when the sheet closes, the consent
+  /// switches off, or another request replaces this one.
+  Completer<void>? _abort;
+
   Future<void> request(ExplainRequest request) async {
     final generation = ++_generation;
+    if (_abort != null && !_abort!.isCompleted) _abort!.complete();
+    final abort = Completer<void>();
+    _abort = abort;
     state = const ExplainLoading();
 
     try {
@@ -150,6 +159,7 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
         isHebrew: request.isHebrew,
         languageName: _languageName,
         config: _config,
+        abortTrigger: abort.future,
       );
       if (generation != _generation || !mounted) return;
       state = ExplainReady(text);
@@ -165,18 +175,33 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
     } catch (_) {
       if (generation != _generation || !mounted) return;
       state = const ExplainFailed(ExplainFailure.failed);
+    } finally {
+      if (identical(_abort, abort)) _abort = null;
+      if (!abort.isCompleted) abort.complete();
     }
   }
 
   void reset() {
     _generation++;
+    if (_abort != null && !_abort!.isCompleted) _abort!.complete();
+    _abort = null;
     if (mounted) state = const ExplainIdle();
+  }
+
+  @override
+  void dispose() {
+    if (_abort != null && !_abort!.isCompleted) _abort!.complete();
+    _abort = null;
+    super.dispose();
   }
 }
 
 final explainProvider =
     StateNotifierProvider<ExplainNotifier, ExplainState>((ref) {
   final language = ref.watch(settingsProvider.select((s) => s.appLanguage));
+  // Rebuild (and dispose the old notifier, aborting its request) when the
+  // reader turns AI explanations off.
+  ref.watch(settingsProvider.select((s) => s.aiExplainEnabled));
   return ExplainNotifier(
     ref.watch(explainServiceProvider),
     kExplainLanguageNames[language] ?? 'English',

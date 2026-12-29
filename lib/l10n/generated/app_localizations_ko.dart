@@ -58,6 +58,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settings => '설정';
 
   @override
+  String get settingsSaveFailed => '이 설정을 저장하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String get translation => '번역';
 
   @override
@@ -704,16 +707,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      '기본적으로 꺼져 있습니다. 켜면 읽고 있는 구절이 설명을 위해 인터넷으로 전송됩니다. 그 밖의 모든 기능은 완전히 오프라인으로 동작합니다.';
+      '기본적으로 꺼져 있습니다. 켜면 읽고 있는 구절이 설명을 위해 인터넷으로 전송됩니다. 충돌 보고서, 선택적 사용 통계, 팁과 업데이트 확인도 인터넷을 사용합니다.';
 
   @override
-  String get explainErrorOffline => '연결이 없습니다. 인터넷이 필요한 유일한 기능입니다.';
+  String get explainErrorOffline => '연결이 없습니다. AI 튜터는 인터넷이 필요합니다.';
 
   @override
   String get explainErrorRateLimited => '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
 
   @override
   String get explainErrorGeneric => '설명을 생성하지 못했습니다.';
+
+  @override
+  String get explainErrorDisabled => 'AI 설명이 설정에서 꺼져 있습니다.';
 
   @override
   String get explainRetry => '다시 시도';
@@ -729,6 +735,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get explainLimitReached => '오늘의 무료 설명을 모두 사용했습니다.';
+
+  @override
+  String explainLimitReset(String time) {
+    return '일일 한도에 도달했습니다. 무료 설명은 $time에 초기화됩니다.';
+  }
 
   @override
   String get explainUpgradeTitle => '무제한, 그리고 더 뛰어난 모델';
@@ -758,7 +769,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      '이 기능만 인터넷을 사용합니다. 질문한 절이 설명을 위해 전송됩니다. 본문, 사전, 문법, 음성 등 나머지는 모두 완전히 오프라인으로 동작합니다. 설정에서 언제든 변경할 수 있습니다.';
+      '켜면 질문한 절이 설명을 위해 인터넷으로 전송됩니다. 충돌 보고서, 선택적 사용 통계, 팁과 업데이트 확인도 인터넷을 사용하며 각각 설정에 스위치가 있습니다. 나머지는 모두 오프라인으로 동작합니다.';
 
   @override
   String get reciteFromHere => '여기서부터 낭독';
@@ -989,7 +1000,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      '어떤 기능이 쓰이는지, 그리고 성경 어느 권이 열리는지를 보냅니다. 장이나 절은 절대 보내지 않으며, 신원을 알 수 있는 정보도 보내지 않아요.';
+      '어떤 기능이 쓰이는지, 그리고 성경 어느 권이 열리는지를 보냅니다. 장이나 절은 절대 보내지 않으며, 신원을 알 수 있는 정보도 보내지 않아요. 끄면 마지막 통계 한 건을 보내고 익명 ID를 삭제합니다.';
+
+  @override
+  String get crashReportingTitle => '충돌 보고서 보내기';
+
+  @override
+  String get crashReportingSubtitle =>
+      '충돌을 고칠 수 있도록 충돌 세부 정보를 보냅니다. 구절 본문, 질문, 읽기 기록은 보내지 않습니다. 변경 사항은 앱을 다시 시작할 때 적용됩니다.';
 
   @override
   String get supportTitle => 'Aleph 후원하기';

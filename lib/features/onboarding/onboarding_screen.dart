@@ -332,9 +332,18 @@ class _OnboardingPage extends ConsumerWidget {
                                 ),
                               ),
                               value: enabled,
-                              onChanged: (value) => ref
-                                  .read(settingsProvider.notifier)
-                                  .setAiExplainEnabled(value),
+                              onChanged: (value) async {
+                                final ok = await ref
+                                    .read(settingsProvider.notifier)
+                                    .setAiExplainEnabled(value);
+                                if (!ok && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.settingsSaveFailed),
+                                    ),
+                                  );
+                                }
+                              },
                             ),
                             const SizedBox(height: 8),
                             Text(

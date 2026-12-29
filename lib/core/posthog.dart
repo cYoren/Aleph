@@ -100,15 +100,69 @@ String _hex(int bytes) {
 @visibleForTesting
 String newEventId() => _hex(16);
 
+Future<String>? _pendingDistinctId;
+
 /// The device id: created once, stored locally, never derived from anything
 /// about the reader or the account. There are no accounts here.
-Future<String> analyticsDistinctId() async {
-  final prefs = await SharedPreferences.getInstance();
-  final existing = prefs.getString(_distinctIdKey);
-  if (existing != null && existing.isNotEmpty) return existing;
-  final id = newEventId();
-  await prefs.setString(_distinctIdKey, id);
-  return id;
+///
+/// Concurrent first events share one in-flight mint, so two events at startup
+/// cannot create two identities.
+Future<String> analyticsDistinctId() {
+  final pending = _pendingDistinctId;
+  if (pending != null) return pending;
+  final future = _loadOrCreateDistinctId();
+  _pendingDistinctId = future;
+  return future;
+}
+
+Future<String> _loadOrCreateDistinctId() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final existing = prefs.getString(_distinctIdKey);
+    if (existing != null && existing.isNotEmpty) return existing;
+    final id = newEventId();
+    await prefs.setString(_distinctIdKey, id);
+    return id;
+  } catch (_) {
+    _pendingDistinctId = null;
+    rethrow;
+  }
+}
+
+/// Reads the stored identity without creating one. Used on opt-out so the
+/// final disclosed event can carry the id that is about to be deleted.
+Future<String?> existingAnalyticsDistinctId() async {
+  try {
+    final pending = _pendingDistinctId;
+    if (pending != null) {
+      try {
+        return await pending;
+      } catch (_) {}
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final existing = prefs.getString(_distinctIdKey);
+    return existing == null || existing.isEmpty ? null : existing;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Deletes the stored analytics identity. Returns false when the write could
+/// not be confirmed.
+Future<bool> clearAnalyticsIdentity() async {
+  final pending = _pendingDistinctId;
+  if (pending != null) {
+    try {
+      await pending;
+    } catch (_) {}
+  }
+  _pendingDistinctId = null;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    return await prefs.remove(_distinctIdKey);
+  } catch (_) {
+    return false;
+  }
 }
 
 String platformName() {
@@ -198,8 +252,8 @@ Future<bool> sendToPostHog({
     final call = effective == null
         ? http.post(uri, headers: headers, body: encoded)
         : effective.post(uri, headers: headers, body: encoded);
-    await call.timeout(const Duration(seconds: 5));
-    return true;
+    final response = await call.timeout(const Duration(seconds: 5));
+    return response.statusCode >= 200 && response.statusCode < 300;
   } catch (e) {
     if (kDebugMode) debugPrint('PostHog: $e');
     return false;

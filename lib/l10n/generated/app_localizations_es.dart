@@ -59,6 +59,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings => 'Ajustes';
 
   @override
+  String get settingsSaveFailed =>
+      'No se pudo guardar este ajuste. Inténtalo de nuevo.';
+
+  @override
   String get translation => 'Traducción';
 
   @override
@@ -727,11 +731,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'Desactivado por defecto. Al activarlo, el pasaje que estás leyendo se envía por internet para ser explicado. Todo lo demás en la app funciona totalmente sin conexión.';
+      'Desactivado por defecto. Al activarlo, el pasaje que estás leyendo se envía por internet para ser explicado. Los informes de fallos, los recuentos opcionales de uso, las propinas y las comprobaciones de actualización también usan internet.';
 
   @override
   String get explainErrorOffline =>
-      'Sin conexión. Esta es la única función que la necesita.';
+      'Sin conexión. El tutor de IA necesita internet.';
 
   @override
   String get explainErrorRateLimited =>
@@ -739,6 +743,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get explainErrorGeneric => 'No se pudo generar la explicación.';
+
+  @override
+  String get explainErrorDisabled =>
+      'Las explicaciones con IA están desactivadas en Ajustes.';
 
   @override
   String get explainRetry => 'Reintentar';
@@ -755,6 +763,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get explainLimitReached =>
       'Has usado tus explicaciones gratuitas de hoy.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Límite diario alcanzado. Las explicaciones gratuitas se restablecen a las $time.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Ilimitado y con un modelo mejor';
@@ -784,7 +797,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Esta es la única parte de la app que usa internet: el versículo sobre el que preguntas se envía para ser explicado. Todo lo demás — texto, diccionarios, gramática, audio — funciona totalmente sin conexión. Puedes cambiarlo cuando quieras en Ajustes.';
+      'Al activarlo, el versículo sobre el que preguntas se envía por internet para ser explicado. Los informes de fallos, los recuentos opcionales de uso, las propinas y las comprobaciones de actualización también usan internet; cada uno tiene su propio interruptor en Ajustes. Todo lo demás funciona sin conexión.';
 
   @override
   String get reciteFromHere => 'Recitar desde aquí';
@@ -1029,7 +1042,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Qué funciones se usan y qué libro de la Biblia se abre. Nunca el capítulo ni el versículo, y nada que te identifique.';
+      'Qué funciones se usan y qué libro de la Biblia se abre. Nunca el capítulo ni el versículo, y nada que te identifique. Al desactivarlo se envía un último recuento y se borra el identificador anónimo.';
+
+  @override
+  String get crashReportingTitle => 'Enviar informes de fallos';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Envía detalles de fallos para poder corregirlos. Nunca texto de versículos, preguntas ni historial de lectura. El cambio se aplica al volver a abrir la app.';
 
   @override
   String get supportTitle => 'Apoyar Aleph';

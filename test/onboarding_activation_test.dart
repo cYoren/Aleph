@@ -234,7 +234,7 @@ void main() {
     }
     expect(find.byType(SwitchListTile), findsOneWidget);
     expect(
-      find.textContaining('This is the only part of the app'),
+      find.textContaining('When on, the verse you ask about is sent'),
       findsOneWidget,
     );
     expect(find.text('Get Started'), findsOneWidget);

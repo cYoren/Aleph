@@ -49,7 +49,7 @@ void main() {
   // The service records every  call's outcome for the diagnostics screen, and that
   // write goes through SharedPreferences.
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() => SharedPreferences.setMockInitialValues({'aiExplainEnabled': true}));
 
   group('configuration', () {
     test('reports unconfigured when no key was compiled in', () {
@@ -74,6 +74,48 @@ void main() {
             (e) => e.failure,
             'failure',
             ExplainFailure.notConfigured,
+          ),
+        ),
+      );
+      expect(called, isFalse);
+    });
+
+    test('refuses to call the network when AI consent is off', () async {
+      SharedPreferences.setMockInitialValues({'aiExplainEnabled': false});
+      var called = false;
+      final service = _service((_) async {
+        called = true;
+        return _completion('x');
+      });
+
+      await expectLater(
+        _explain(service),
+        throwsA(
+          isA<ExplainException>().having(
+            (e) => e.failure,
+            'failure',
+            ExplainFailure.notConsented,
+          ),
+        ),
+      );
+      expect(called, isFalse);
+    });
+
+    test('a failed consent read is not consent', () async {
+      SharedPreferences.setMockInitialValues({});
+      var called = false;
+      final service = _service((_) async {
+        called = true;
+        return _completion('x');
+      });
+
+      await expectLater(
+        _explain(service),
+        throwsA(
+          isA<ExplainException>().having(
+            (e) => e.failure,
+            'failure',
+            ExplainFailure.notConsented,
           ),
         ),
       );

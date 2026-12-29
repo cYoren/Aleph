@@ -13,6 +13,11 @@
 library;
 
 import 'package:flutter/foundation.dart' show kReleaseMode, visibleForTesting;
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Persisted switch for crash reports. Absent means the default (on), which
+/// keeps existing installs reporting crashes until the reader switches it off.
+const String kCrashReportingPreferenceKey = 'crashReportingEnabled';
 
 /// Public by design: it ships inside the app and cannot read anything.
 const String kSentryDsn =
@@ -56,6 +61,20 @@ bool usageCountsFor({required bool release}) => release;
 /// they set this and reset it in `tearDown`. Nothing in `lib/` may set it.
 @visibleForTesting
 bool? debugUsageCountsOverride;
+
+/// Whether crash reporting is allowed to start on this launch.
+///
+/// Reads the Settings switch. A fresh install or an install that predates the
+/// switch has no stored value and keeps today's default (on). If preferences
+/// cannot be read, the answer is no: a failed load must never act as consent.
+Future<bool> crashReportingAllowed() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(kCrashReportingPreferenceKey) ?? true;
+  } catch (_) {
+    return false;
+  }
+}
 
 /// What this build should do, resolved once at startup.
 class TelemetryGate {

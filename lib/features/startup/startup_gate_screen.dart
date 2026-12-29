@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/onboarding/first_run.dart';
 import '../../features/settings/settings_provider.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 /// Jump straight to a screen on launch, for development and store screenshots:
 ///
@@ -38,7 +39,11 @@ class _StartupGateScreenState extends ConsumerState<StartupGateScreen> {
   }
 
   void _navigateIfReady(SettingsState settings, FirstRunState firstRun) {
-    if (_navigated || !settings.isLoaded || !firstRun.isLoaded || !mounted) {
+    if (_navigated ||
+        !settings.isLoaded ||
+        settings.loadFailed ||
+        !firstRun.isLoaded ||
+        !mounted) {
       return;
     }
 
@@ -58,6 +63,32 @@ class _StartupGateScreenState extends ConsumerState<StartupGateScreen> {
     final settings = ref.watch(settingsProvider);
     final firstRun = ref.watch(firstRunProvider);
     _navigateIfReady(settings, firstRun);
+
+    if (settings.loadFailed) {
+      final l10n = AppLocalizations.of(context)!;
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.contentLoadError,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () =>
+                      ref.read(settingsProvider.notifier).reload(),
+                  child: Text(l10n.tryAgain),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }

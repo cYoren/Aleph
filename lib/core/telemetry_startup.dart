@@ -12,18 +12,27 @@ library;
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'telemetry_gate.dart';
+import 'telemetry_scrub.dart';
 
-/// Runs [runApp], wrapped in Sentry when [release] says this build may report.
+/// Runs [runApp], wrapped in Sentry when [release] says this build may report
+/// and the reader has not switched crash reports off.
 ///
 /// Separate from `main()` so the silent path can be tested without a simulator
 /// and without the production project.
 Future<void> startWithTelemetry({
   required bool release,
   required Future<void> Function() runApp,
+  Future<bool> Function()? crashReportingAllowedOverride,
 }) async {
   final config = sentryConfigFor(release: release);
   final dsn = config.dsn;
   if (dsn == null) {
+    await runApp();
+    return;
+  }
+  final allowed =
+      await (crashReportingAllowedOverride ?? crashReportingAllowed)();
+  if (!allowed) {
     await runApp();
     return;
   }
@@ -36,6 +45,10 @@ Future<void> startWithTelemetry({
       options.tracesSampleRate = 0.1;
       // Never attach IPs or account emails on its own.
       options.sendDefaultPii = false;
+      // The reader's text, questions and URL parameters never leave the device.
+      options.beforeSend = (event, hint) => scrubSentryEvent(event);
+      options.beforeBreadcrumb = (breadcrumb, hint) =>
+          scrubBreadcrumb(breadcrumb);
     },
     appRunner: runApp,
   );

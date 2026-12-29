@@ -130,6 +130,16 @@ class SettingsState {
   /// Free-tier usage, reset each day.
   final int aiExplainUsedToday;
 
+  /// Whether crash reports (Sentry) may be initialised on the next launch.
+  ///
+  /// Defaults to true so existing installs keep today's behaviour until they
+  /// switch it off. A failed settings load forces this false.
+  final bool crashReportingEnabled;
+
+  /// True when stored preferences could not be read. Startup shows a retry
+  /// state instead of replaying onboarding or treating defaults as consent.
+  final bool loadFailed;
+
   /// Day the counter above belongs to, as yyyy-mm-dd.
   final String aiExplainUsageDay;
 
@@ -157,6 +167,8 @@ class SettingsState {
     this.aiProUnlocked = false,
     this.aiExplainUsedToday = 0,
     this.aiExplainUsageDay = '',
+    this.crashReportingEnabled = true,
+    this.loadFailed = false,
     this.hasManuallySelectedTranslation = false,
     this.isLoaded = false,
   });
@@ -182,6 +194,8 @@ class SettingsState {
     bool? aiProUnlocked,
     int? aiExplainUsedToday,
     String? aiExplainUsageDay,
+    bool? crashReportingEnabled,
+    bool? loadFailed,
     bool? hasManuallySelectedTranslation,
     bool? isLoaded,
   }) {
@@ -207,6 +221,9 @@ class SettingsState {
       aiProUnlocked: aiProUnlocked ?? this.aiProUnlocked,
       aiExplainUsedToday: aiExplainUsedToday ?? this.aiExplainUsedToday,
       aiExplainUsageDay: aiExplainUsageDay ?? this.aiExplainUsageDay,
+      crashReportingEnabled:
+          crashReportingEnabled ?? this.crashReportingEnabled,
+      loadFailed: loadFailed ?? this.loadFailed,
       hasManuallySelectedTranslation:
           hasManuallySelectedTranslation ?? this.hasManuallySelectedTranslation,
       isLoaded: isLoaded ?? this.isLoaded,
@@ -250,6 +267,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       final aiProUnlocked = prefs.getBool('aiProUnlocked') ?? false;
       final aiExplainUsedToday = prefs.getInt('aiExplainUsedToday') ?? 0;
       final aiExplainUsageDay = prefs.getString('aiExplainUsageDay') ?? '';
+      final crashReportingEnabled =
+          prefs.getBool('crashReportingEnabled') ?? true;
       final hasManuallySelectedTranslation =
           prefs.getBool('hasManuallySelectedTranslation') ?? false;
 
@@ -297,11 +316,53 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
         aiProUnlocked: aiProUnlocked,
         aiExplainUsedToday: aiExplainUsedToday,
         aiExplainUsageDay: aiExplainUsageDay,
+        crashReportingEnabled: crashReportingEnabled,
         hasManuallySelectedTranslation: hasManuallySelectedTranslation,
         isLoaded: true,
       );
     } catch (_) {
-      state = state.copyWith(isLoaded: true);
+      // A failed load must never look like consent or replay onboarding.
+      state = const SettingsState(
+        isLoaded: true,
+        loadFailed: true,
+        crashReportingEnabled: false,
+      );
+    }
+  }
+
+  /// Retries loading settings after a failed read.
+  Future<void> reload() async {
+    state = const SettingsState();
+    await _loadSettings();
+  }
+
+  Future<SharedPreferences?> _prefsForSave() async {
+    try {
+      return await SharedPreferences.getInstance();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists a bool first and only then updates the in-memory state. Returns
+  /// false when the write failed, reverting the optimistic plugin cache.
+  Future<bool> _saveBool(String key, bool value) async {
+    final prefs = await _prefsForSave();
+    if (prefs == null) return false;
+    try {
+      final saved = await prefs.setBool(key, value);
+      if (!saved) {
+        try {
+          await prefs.reload();
+        } catch (_) {}
+        return false;
+      }
+      return true;
+    } catch (_) {
+      try {
+        await prefs.reload();
+      } catch (_) {}
+      return false;
     }
   }
 
@@ -479,10 +540,18 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setBool('showWordConnections', enabled);
   }
 
-  Future<void> setAiExplainEnabled(bool enabled) async {
+  Future<bool> setAiExplainEnabled(bool enabled) async {
+    if (!await _saveBool('aiExplainEnabled', enabled)) return false;
     state = state.copyWith(aiExplainEnabled: enabled);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('aiExplainEnabled', enabled);
+    return true;
+  }
+
+  /// Saves the crash reporting switch. Startup reads the same key before
+  /// initialising Sentry.
+  Future<bool> setCrashReportingEnabled(bool enabled) async {
+    if (!await _saveBool('crashReportingEnabled', enabled)) return false;
+    state = state.copyWith(crashReportingEnabled: enabled);
+    return true;
   }
 
   Future<void> setAiProUnlocked(bool unlocked) async {

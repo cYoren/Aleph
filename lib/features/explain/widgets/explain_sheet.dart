@@ -229,6 +229,7 @@ class _Body extends StatelessWidget {
         final message = switch (failure) {
           ExplainFailure.offline => l10n.explainErrorOffline,
           ExplainFailure.rateLimited => l10n.explainErrorRateLimited,
+          ExplainFailure.notConsented => l10n.explainErrorDisabled,
           _ => l10n.explainErrorGeneric,
         };
         return Center(

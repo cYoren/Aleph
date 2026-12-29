@@ -16,10 +16,12 @@
 /// than an app with a broken button.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'explain_health.dart';
 import 'explain_model.dart';
@@ -34,7 +36,12 @@ const String _endpoint = 'https://openrouter.ai/api/v1/chat/completions';
 ///
 /// Prefer [kAiProxyUrl] for release builds: a compiled-in key can be pulled
 /// out of the binary.
-const String kCompiledApiKey = String.fromEnvironment('OPENROUTER_API_KEY');
+const String _envApiKey = String.fromEnvironment('OPENROUTER_API_KEY');
+
+/// Compile-time key. Empty in release builds, where only the proxy may hold a
+/// key: a key compiled into a shipped binary can be extracted. Debug builds
+/// keep the direct key path for the live smoke test.
+const String kCompiledApiKey = kReleaseMode ? '' : _envApiKey;
 
 /// The Aleph proxy (proxy/worker.js), which holds the key server-side. When
 /// set, requests go there with no Authorization header.
@@ -56,13 +63,25 @@ enum ExplainFailure {
 
   /// Anything else: a 5xx, a malformed body, an empty completion.
   failed,
+
+  /// The reader switched AI explanations off in Settings.
+  notConsented,
 }
 
 class ExplainException implements Exception {
-  const ExplainException(this.failure, [this.detail]);
+  const ExplainException(this.failure, [this.detail]) : uncertain = false;
+
+  /// A failure where the request may still have reached the model and spent
+  /// quota: a timeout, an abort, a malformed or empty 200 answer.
+  const ExplainException.uncertain(this.failure, [this.detail])
+    : uncertain = true;
 
   final ExplainFailure failure;
   final String? detail;
+
+  /// True when the daily allowance must stay charged because the outcome is
+  /// uncertain. Definite failures release the reservation.
+  final bool uncertain;
 
   @override
   String toString() => 'ExplainException($failure, $detail)';
@@ -86,8 +105,22 @@ class ExplainService {
   final ExplainHealthStore _health;
 
   /// False when neither a proxy nor a key was compiled in; the UI hides the
-  /// feature entirely rather than offering a button that cannot work.
-  bool get isConfigured => _proxyUrl.isNotEmpty || _apiKey.isNotEmpty;
+  /// feature entirely rather than offering a button that cannot work. A
+  /// release build never uses a compiled-in key.
+  bool get isConfigured =>
+      _proxyUrl.isNotEmpty || (!kReleaseMode && _apiKey.isNotEmpty);
+
+  /// Reads the Settings gate. The service checks this itself, so a request
+  /// cannot leave the device after the switch was turned off.
+  Future<bool> hasConsent() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool('aiExplainEnabled') ?? false;
+    } catch (_) {
+      // A failed preference read is never consent.
+      return false;
+    }
+  }
 
   /// Explains [reference] to a learner.
   ///
@@ -101,9 +134,13 @@ class ExplainService {
     required bool isHebrew,
     required String languageName,
     ExplainModelConfig config = kFreeModel,
+    Future<void>? abortTrigger,
   }) async {
     if (!isConfigured) {
       throw const ExplainException(ExplainFailure.notConfigured);
+    }
+    if (!await hasConsent()) {
+      throw const ExplainException(ExplainFailure.notConsented);
     }
 
     final language = isHebrew ? 'Hebrew' : 'Greek';
@@ -136,24 +173,36 @@ class ExplainService {
       ],
     });
 
+    final request = http.AbortableRequest(
+      'POST',
+      Uri.parse(_proxyUrl.isNotEmpty ? _proxyUrl : _endpoint),
+      abortTrigger: abortTrigger,
+    )
+      ..headers.addAll({
+        if (_proxyUrl.isEmpty) 'Authorization': 'Bearer $_apiKey',
+        'Content-Type': 'application/json',
+        // OpenRouter uses these for attribution on its dashboards.
+        'HTTP-Referer': 'https://github.com/cYoren/Aleph',
+        'X-Title': 'Aleph',
+      })
+      ..bodyBytes = utf8.encode(body);
+
     http.Response response;
     try {
-      response = await _client
-          .post(
-            Uri.parse(_proxyUrl.isNotEmpty ? _proxyUrl : _endpoint),
-            headers: {
-              if (_proxyUrl.isEmpty) 'Authorization': 'Bearer $_apiKey',
-              'Content-Type': 'application/json',
-              // OpenRouter uses these for attribution on its dashboards.
-              'HTTP-Referer': 'https://github.com/cYoren/Aleph',
-              'X-Title': 'Aleph',
-            },
-            body: utf8.encode(body),
-          )
+      final streamed = await _client
+          .send(request)
           .timeout(const Duration(seconds: 90));
+      response = await http.Response.fromStream(streamed)
+          .timeout(const Duration(seconds: 90));
+    } on TimeoutException {
+      await _recordError(config, stopwatch, 'timeout');
+      throw const ExplainException.uncertain(ExplainFailure.offline, 'timeout');
+    } on http.RequestAbortedException {
+      await _recordError(config, stopwatch, 'aborted');
+      throw const ExplainException.uncertain(ExplainFailure.offline, 'aborted');
     } catch (e) {
       if (kDebugMode) debugPrint('ExplainService network failure: $e');
-      await _recordError(config, stopwatch, 'network/timeout');
+      await _recordError(config, stopwatch, 'network');
       throw const ExplainException(ExplainFailure.offline);
     }
 
@@ -171,6 +220,11 @@ class ExplainService {
         ExplainFailure.failed,
         'HTTP ${response.statusCode}',
       );
+    }
+
+    if (!await hasConsent()) {
+      await _recordError(config, stopwatch, 'consent withdrawn');
+      throw const ExplainException.uncertain(ExplainFailure.notConsented);
     }
 
     final String text;
@@ -225,16 +279,25 @@ class ExplainService {
     try {
       decoded = jsonDecode(utf8.decode(bodyBytes)) as Map<String, dynamic>;
     } catch (e) {
-      throw ExplainException(ExplainFailure.failed, 'malformed response: $e');
+      throw ExplainException.uncertain(
+        ExplainFailure.failed,
+        'malformed response: $e',
+      );
     }
 
     if (decoded['error'] != null) {
-      throw ExplainException(ExplainFailure.failed, '${decoded['error']}');
+      throw ExplainException.uncertain(
+        ExplainFailure.failed,
+        '${decoded['error']}',
+      );
     }
 
     final choices = decoded['choices'];
     if (choices is! List || choices.isEmpty) {
-      throw const ExplainException(ExplainFailure.failed, 'no choices');
+      throw const ExplainException.uncertain(
+        ExplainFailure.failed,
+        'no choices',
+      );
     }
 
     final message = (choices.first as Map<String, dynamic>)['message'];
@@ -242,7 +305,10 @@ class ExplainService {
     final text = content?.toString().trim() ?? '';
 
     if (text.isEmpty) {
-      throw const ExplainException(ExplainFailure.failed, 'empty completion');
+      throw const ExplainException.uncertain(
+        ExplainFailure.failed,
+        'empty completion',
+      );
     }
     return text;
   }

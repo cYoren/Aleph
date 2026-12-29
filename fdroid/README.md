@@ -35,6 +35,16 @@ their local boundary file instead of the plugin package. Store builds see the
 same types through the re-export, so behaviour and Gradle dependencies are
 unchanged there.
 
+## Telemetry and network use in this build
+
+Release builds (including F-Droid) start Sentry crash reporting unless the
+reader turns off **Send crash reports** in Settings; that switch is read before
+initialisation on the next launch, and `beforeSend` plus breadcrumb
+sanitisation drop reader text, questions, request bodies and URL parameters.
+Anonymous usage counts stay off unless opted in, and turning them off erases
+the stored identity and install day. The recipe builds without
+`ALEPH_AI_PROXY`, so the AI tutor is hidden in this flavour.
+
 ## Submitting the recipe
 
 Copy `android/fdroid/com.originalbible.original_bible.yml` into fdroiddata as
