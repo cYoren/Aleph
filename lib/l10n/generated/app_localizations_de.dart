@@ -946,6 +946,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Hinweis am Abend, wenn Wörter fällig sind';
 
   @override
+  String get reviewReminderPermissionDenied =>
+      'Benachrichtigungen für Aleph sind aus. Erlaube sie in den Geräteeinstellungen, um die Erinnerung einzuschalten.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Erinnerungen sind auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Die Erinnerung konnte nicht geplant werden. Versuchen Sie es erneut.';
+
+  @override
   String reminderDueTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

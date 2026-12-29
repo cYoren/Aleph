@@ -896,6 +896,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewReminderSettingSubtitle => '有单词需要复习时，晚上提醒你';
 
   @override
+  String get reviewReminderPermissionDenied => 'Aleph 的通知已关闭。请在设备设置中允许通知以开启提醒。';
+
+  @override
+  String get reviewReminderUnavailable => '此设备不支持提醒。';
+
+  @override
+  String get reviewReminderScheduleFailed => '无法安排提醒。请重试。';
+
+  @override
   String reminderDueTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

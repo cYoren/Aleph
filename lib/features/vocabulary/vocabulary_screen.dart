@@ -61,7 +61,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
                     ),
                     // Offered here, next to the words it is about; the same
                     // switch lives in Settings once this row is gone.
-                    if (!ref.watch(reviewReminderProvider))
+                    if (!ref.watch(reviewReminderProvider).enabled)
                       SwitchListTile(
                         secondary: const Icon(Icons.notifications_outlined),
                         title: Text(l10n.reviewReminderSetting),

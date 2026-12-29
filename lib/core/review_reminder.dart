@@ -6,6 +6,7 @@
 /// daily repeat would ("12 words due" after the learner cleared them all).
 library;
 
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -33,58 +34,62 @@ DateTime nextReminderTime(DateTime now) {
   return DateTime(now.year, now.month, now.day + 1, _reminderHour);
 }
 
-class ReviewReminder {
-  ReviewReminder._();
+/// Why the reminder could not be turned on or kept on.
+enum ReviewReminderReason {
+  permissionDenied,
+  unavailable,
+  scheduleFailed,
+  saveFailed,
+}
 
-  static final _plugin = FlutterLocalNotificationsPlugin();
-  static bool _initialized = false;
+class ReviewReminderOutcome {
+  const ReviewReminderOutcome({required this.enabled, this.reason});
 
-  /// Call once at startup. [onOpen] receives the route to show on tap.
-  static Future<void> init(void Function(String route) onOpen) async {
-    if (kIsWeb || _initialized) return;
-    try {
-      await _plugin.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
-          macOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
+  final bool enabled;
+  final ReviewReminderReason? reason;
+}
+
+/// The platform calls behind [ReviewReminder], replaceable in tests.
+abstract class ReviewReminderPlatform {
+  Future<bool> initialize(void Function(String route) onOpen);
+  Future<bool> requestPermission();
+  Future<bool> hasPermission();
+  Future<bool> cancel();
+  Future<bool> schedule({
+    required DateTime when,
+    required String title,
+    required String body,
+    required String payload,
+  });
+}
+
+class _PluginReviewReminderPlatform implements ReviewReminderPlatform {
+  final _plugin = FlutterLocalNotificationsPlugin();
+
+  @override
+  Future<bool> initialize(void Function(String route) onOpen) async {
+    final initialized = await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
         ),
-        onDidReceiveNotificationResponse: (response) =>
-            onOpen(response.payload ?? kReviewReminderRoute),
-      );
-      _initialized = true;
-      // ponytail: a tap that cold-starts the app lands on Home, not on
-      // vocabulary; read getNotificationAppLaunchDetails() if that matters.
-    } catch (e) {
-      if (kDebugMode) debugPrint('ReviewReminder init failed: $e');
-    }
+        macOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+      onDidReceiveNotificationResponse: (response) =>
+          onOpen(response.payload ?? kReviewReminderRoute),
+    );
+    return initialized ?? true;
   }
 
-  static Future<bool> isEnabled() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_prefsKey) ?? false;
-  }
-
-  /// Asks for permission when turning on. Returns the resulting state.
-  static Future<bool> setEnabled(bool enabled) async {
-    if (enabled && !await _requestPermission()) enabled = false;
-    if (enabled) UsageEvents.record(UsageEvent.reminderEnabled);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_prefsKey, enabled);
-    await reschedule();
-    return enabled;
-  }
-
-  static Future<bool> _requestPermission() async {
-    if (!_initialized) return false;
+  @override
+  Future<bool> requestPermission() async {
     final ios = _plugin
         .resolvePlatformSpecificImplementation<
           IOSFlutterLocalNotificationsPlugin
@@ -109,72 +114,372 @@ class ReviewReminder {
     return false;
   }
 
-  /// Removes any pending reminder. Used when the reader deletes their data.
-  static Future<bool> cancelPending() async {
-    if (kIsWeb || !_initialized) return true;
+  @override
+  Future<bool> hasPermission() async {
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    if (ios != null) {
+      final options = await ios.checkPermissions();
+      return (options?.isEnabled ?? false) ||
+          (options?.isProvisionalEnabled ?? false);
+    }
+    final macos = _plugin
+        .resolvePlatformSpecificImplementation<
+          MacOSFlutterLocalNotificationsPlugin
+        >();
+    if (macos != null) {
+      final options = await macos.checkPermissions();
+      return (options?.isEnabled ?? false) ||
+          (options?.isProvisionalEnabled ?? false);
+    }
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android != null) {
+      return await android.areNotificationsEnabled() ?? false;
+    }
+    return true;
+  }
+
+  @override
+  Future<bool> cancel() async {
+    await _plugin.cancel(id: _notificationId);
+    return true;
+  }
+
+  @override
+  Future<bool> schedule({
+    required DateTime when,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    final l10n = lookupAppLocalizations(
+      Locale(
+        (await SharedPreferences.getInstance()).getString('appLanguage') ??
+            'en',
+      ),
+    );
+    await _plugin.zonedSchedule(
+      id: _notificationId,
+      // An absolute instant: UTC avoids needing the device's zone name.
+      scheduledDate: tz.TZDateTime.from(when, tz.UTC),
+      title: title,
+      body: body,
+      payload: payload,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'review_reminder',
+          l10n.reviewReminderSetting,
+          importance: Importance.defaultImportance,
+        ),
+        iOS: const DarwinNotificationDetails(),
+        macOS: const DarwinNotificationDetails(),
+      ),
+    );
+    return true;
+  }
+}
+
+class ReviewReminder {
+  ReviewReminder._();
+
+  static ReviewReminderPlatform _plugin = _PluginReviewReminderPlatform();
+  static bool _initialized = false;
+  static Future<void> _queue = Future<void>.value();
+
+  /// Test seam: replace the platform calls. Reset with [resetForTesting].
+  @visibleForTesting
+  static set debugPlatform(ReviewReminderPlatform? platform) {
+    _plugin = platform ?? _PluginReviewReminderPlatform();
+  }
+
+  @visibleForTesting
+  static void resetForTesting() {
+    _plugin = _PluginReviewReminderPlatform();
+    _initialized = false;
+    _queue = Future<void>.value();
+  }
+
+  /// Runs [action] after every earlier reminder operation has finished, so two
+  /// reschedules or a toggle and a resume cannot cancel and schedule at the
+  /// same time.
+  static Future<T> _serial<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _queue = _queue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (e, stack) {
+        completer.completeError(e, stack);
+      }
+    });
+    return completer.future;
+  }
+
+  /// Call once at startup. [onOpen] receives the route to show on tap.
+  static Future<bool> init(void Function(String route) onOpen) async {
+    if (kIsWeb) return false;
+    if (_initialized) return true;
     try {
-      await _plugin.cancel(id: _notificationId);
-      return true;
+      _initialized = await _plugin.initialize(onOpen);
+      if (!_initialized) {
+        if (kDebugMode) debugPrint('ReviewReminder init returned false');
+      }
+      return _initialized;
+    } catch (e) {
+      if (kDebugMode) debugPrint('ReviewReminder init failed: $e');
+      _initialized = false;
+      return false;
+    }
+  }
+
+  static Future<bool> isEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_prefsKey) ?? false;
+  }
+
+  static Future<bool> _setEnabledPreference(bool enabled) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return await prefs.setBool(_prefsKey, enabled);
     } catch (_) {
       return false;
     }
   }
 
-  /// Replaces the pending reminder with one for the next 7 pm, or clears it
-  /// when reminders are off.
-  static Future<void> reschedule() async {
-    if (!_initialized) return;
+  static Future<bool> _cancelPending() async {
     try {
-      await _plugin.cancel(id: _notificationId);
-      if (!await isEnabled()) return;
+      return await _plugin.cancel();
+    } catch (e) {
+      if (kDebugMode) debugPrint('ReviewReminder cancel failed: $e');
+      return false;
+    }
+  }
 
+  /// Removes any pending reminder. Used when the reader deletes their data.
+  static Future<bool> cancelPending() async {
+    if (kIsWeb || !_initialized) return true;
+    return _cancelPending();
+  }
+
+  /// Current truth for the Settings switch: saved switch, platform
+  /// availability and permission, all checked again on resume.
+  static Future<ReviewReminderOutcome> status() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool(_prefsKey) ?? false;
+    if (!enabled) return const ReviewReminderOutcome(enabled: false);
+    if (kIsWeb || !_initialized) {
+      return const ReviewReminderOutcome(
+        enabled: false,
+        reason: ReviewReminderReason.unavailable,
+      );
+    }
+    try {
+      if (!await _plugin.hasPermission()) {
+        await _setEnabledPreference(false);
+        await _cancelPending();
+        return const ReviewReminderOutcome(
+          enabled: false,
+          reason: ReviewReminderReason.permissionDenied,
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('ReviewReminder permission check failed: $e');
+      return const ReviewReminderOutcome(
+        enabled: false,
+        reason: ReviewReminderReason.unavailable,
+      );
+    }
+    return const ReviewReminderOutcome(enabled: true);
+  }
+
+  /// Asks for permission when turning on and schedules before saving. Returns
+  /// the resulting state and, when it stays off, the reason to show.
+  static Future<ReviewReminderOutcome> setEnabled(bool enabled) {
+    return _serial(() async {
+      if (!enabled) {
+        final saved = await _setEnabledPreference(false);
+        final cancelled = await _cancelPending();
+        if (!saved) {
+          return const ReviewReminderOutcome(
+            enabled: false,
+            reason: ReviewReminderReason.saveFailed,
+          );
+        }
+        if (!cancelled) {
+          return const ReviewReminderOutcome(
+            enabled: false,
+            reason: ReviewReminderReason.scheduleFailed,
+          );
+        }
+        return const ReviewReminderOutcome(enabled: false);
+      }
+
+      if (kIsWeb || !_initialized) {
+        return const ReviewReminderOutcome(
+          enabled: false,
+          reason: ReviewReminderReason.unavailable,
+        );
+      }
+
+      try {
+        final granted = await _plugin.requestPermission();
+        if (!granted || !await _plugin.hasPermission()) {
+          await _setEnabledPreference(false);
+          await _cancelPending();
+          return const ReviewReminderOutcome(
+            enabled: false,
+            reason: ReviewReminderReason.permissionDenied,
+          );
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('ReviewReminder permission failed: $e');
+        return const ReviewReminderOutcome(
+          enabled: false,
+          reason: ReviewReminderReason.permissionDenied,
+        );
+      }
+
+      final scheduled = await _scheduleNow();
+      if (!scheduled) {
+        await _setEnabledPreference(false);
+        await _cancelPending();
+        return const ReviewReminderOutcome(
+          enabled: false,
+          reason: ReviewReminderReason.scheduleFailed,
+        );
+      }
+      if (!await _setEnabledPreference(true)) {
+        await _cancelPending();
+        return const ReviewReminderOutcome(
+          enabled: false,
+          reason: ReviewReminderReason.saveFailed,
+        );
+      }
+      UsageEvents.record(UsageEvent.reminderEnabled);
+      return const ReviewReminderOutcome(enabled: true);
+    });
+  }
+
+  /// Replaces the pending reminder with one for the next 7 pm, or clears it
+  /// when reminders are off. Checks permission before scheduling and runs one
+  /// scheduling at a time. Returns whether a reminder is now scheduled (or
+  /// correctly cleared when off).
+  static Future<bool> reschedule() {
+    return _serial(() async {
+      if (kIsWeb || !_initialized) return false;
+      if (!await isEnabled()) {
+        return _cancelPending();
+      }
+      try {
+        if (!await _plugin.hasPermission()) {
+          await _setEnabledPreference(false);
+          await _cancelPending();
+          return false;
+        }
+      } catch (_) {
+        await _setEnabledPreference(false);
+        await _cancelPending();
+        return false;
+      }
+      return _scheduleNow();
+    });
+  }
+
+  static Future<bool> _scheduleNow() async {
+    try {
+      await _plugin.cancel();
       final prefs = await SharedPreferences.getInstance();
       final l10n = lookupAppLocalizations(
         Locale(prefs.getString('appLanguage') ?? 'en'),
       );
       final when = nextReminderTime(DateTime.now());
       final due = await SrsDao().countDueBy(when);
-
-      await _plugin.zonedSchedule(
-        id: _notificationId,
-        // An absolute instant: UTC avoids needing the device's zone name.
-        scheduledDate: tz.TZDateTime.from(when, tz.UTC),
+      return await _plugin.schedule(
+        when: when,
         title: due > 0 ? l10n.reminderDueTitle(due) : l10n.reminderReadTitle,
         body: due > 0 ? l10n.reminderDueBody : l10n.reminderReadBody,
         payload: due > 0 ? kReviewReminderRoute : '/reading',
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            'review_reminder',
-            l10n.reviewReminderSetting,
-            importance: Importance.defaultImportance,
-          ),
-          iOS: const DarwinNotificationDetails(),
-          macOS: const DarwinNotificationDetails(),
-        ),
       );
     } catch (e) {
       if (kDebugMode) debugPrint('ReviewReminder schedule failed: $e');
+      return false;
     }
   }
 }
 
-/// Whether the evening reminder is on, for the Settings switch.
+class ReviewReminderState {
+  const ReviewReminderState({
+    this.enabled = false,
+    this.loaded = false,
+    this.busy = false,
+    this.reason,
+  });
+
+  final bool enabled;
+  final bool loaded;
+  final bool busy;
+  final ReviewReminderReason? reason;
+
+  ReviewReminderState copyWith({
+    bool? enabled,
+    bool? loaded,
+    bool? busy,
+    ReviewReminderReason? reason,
+    bool clearReason = false,
+  }) {
+    return ReviewReminderState(
+      enabled: enabled ?? this.enabled,
+      loaded: loaded ?? this.loaded,
+      busy: busy ?? this.busy,
+      reason: clearReason ? null : reason ?? this.reason,
+    );
+  }
+}
+
+/// The evening reminder switch and the truth behind it.
 final reviewReminderProvider =
-    StateNotifierProvider<ReviewReminderNotifier, bool>(
+    StateNotifierProvider<ReviewReminderNotifier, ReviewReminderState>(
       (ref) => ReviewReminderNotifier(),
     );
 
-class ReviewReminderNotifier extends StateNotifier<bool> {
-  ReviewReminderNotifier() : super(false) {
-    ReviewReminder.isEnabled().then((value) {
-      if (mounted) state = value;
-    });
+class ReviewReminderNotifier extends StateNotifier<ReviewReminderState> {
+  ReviewReminderNotifier() : super(const ReviewReminderState()) {
+    refresh();
+  }
+
+  Future<void> refresh() async {
+    final outcome = await ReviewReminder.status();
+    if (!mounted) return;
+    state = ReviewReminderState(
+      enabled: outcome.enabled,
+      loaded: true,
+      reason: outcome.reason,
+    );
   }
 
   Future<void> set(bool enabled) async {
-    state = enabled;
-    final result = await ReviewReminder.setEnabled(enabled);
-    if (mounted) state = result;
+    if (state.busy) return;
+    state = state.copyWith(busy: true, clearReason: true);
+    ReviewReminderOutcome outcome;
+    try {
+      outcome = await ReviewReminder.setEnabled(enabled);
+    } catch (_) {
+      outcome = const ReviewReminderOutcome(
+        enabled: false,
+        reason: ReviewReminderReason.scheduleFailed,
+      );
+    }
+    if (!mounted) return;
+    state = ReviewReminderState(
+      enabled: outcome.enabled,
+      loaded: true,
+      busy: false,
+      reason: outcome.reason,
+    );
   }
 }

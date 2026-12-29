@@ -4,6 +4,9 @@
          manifest without it. Debug and profile manifests already declare it. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Android 13 and later: the daily review reminder asks for this before
+         scheduling; without it the request has no permission to grant. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Aleph"
         android:name="${applicationName}"

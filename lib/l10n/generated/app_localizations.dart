@@ -1703,6 +1703,24 @@ abstract class AppLocalizations {
   /// **'An evening nudge when words are due'**
   String get reviewReminderSettingSubtitle;
 
+  /// No description provided for @reviewReminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Aleph. Allow them in your device settings to turn on the reminder.'**
+  String get reviewReminderPermissionDenied;
+
+  /// No description provided for @reviewReminderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are not available on this device.'**
+  String get reviewReminderUnavailable;
+
+  /// No description provided for @reviewReminderScheduleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not schedule the reminder. Try again.'**
+  String get reviewReminderScheduleFailed;
+
   /// Notification title when vocabulary is due
   ///
   /// In en, this message translates to:

@@ -954,6 +954,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вечернее напоминание, когда пора повторить слова';
 
   @override
+  String get reviewReminderPermissionDenied =>
+      'Уведомления Aleph отключены. Разрешите их в настройках устройства, чтобы включить напоминание.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Напоминания недоступны на этом устройстве.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Не удалось запланировать напоминание. Повторите попытку.';
+
+  @override
   String reminderDueTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

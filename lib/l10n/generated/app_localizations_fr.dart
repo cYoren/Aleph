@@ -948,6 +948,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un rappel le soir quand des mots sont à revoir';
 
   @override
+  String get reviewReminderPermissionDenied =>
+      'Les notifications d\'Aleph sont désactivées. Autorisez-les dans les réglages de l\'appareil pour activer le rappel.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Les rappels ne sont pas disponibles sur cet appareil.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Impossible de programmer le rappel. Réessayez.';
+
+  @override
   String reminderDueTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -910,6 +910,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reviewReminderSettingSubtitle => '복습할 단어가 있을 때 저녁에 알려 드려요';
 
   @override
+  String get reviewReminderPermissionDenied =>
+      'Aleph 알림이 꺼져 있습니다. 기기 설정에서 알림을 허용하면 리마인더를 켤 수 있습니다.';
+
+  @override
+  String get reviewReminderUnavailable => '이 기기에서는 리마인더를 사용할 수 없습니다.';
+
+  @override
+  String get reviewReminderScheduleFailed => '리마인더를 예약하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String reminderDueTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

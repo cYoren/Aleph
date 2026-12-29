@@ -935,6 +935,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'An evening nudge when words are due';
 
   @override
+  String get reviewReminderPermissionDenied =>
+      'Notifications are off for Aleph. Allow them in your device settings to turn on the reminder.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Reminders are not available on this device.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Could not schedule the reminder. Try again.';
+
+  @override
   String reminderDueTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
