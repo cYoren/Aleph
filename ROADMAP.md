@@ -175,17 +175,15 @@ things currently undercut the "in depth" promise:
       verse as it sounds (`bə·rēʾ·ˈšîṯ`, stress from the accents, Greek folded the
       same way the reader folds it), so reciting from memory is not also an
       alphabet test.
-- [x] **Audio recitation shipped** (`lib/features/audio/`): a bundled offline
+- [x] **Audio recitation shipped** (`lib/features/audio/`): an optional offline
       Greek voice, with the device voice for Hebrew. Synthesized audio avoids
       the recording-licensing question entirely. Continuous chapter
       playback with the spoken verse highlighted and scrolled into view; also
       word-level playback from the definition sheet.
-      - Voices: the **Greek** New Testament is read by a voice bundled *inside*
-        the app (Piper `el_GR/rapunzelina` via sherpa-onnx) — no install, no
-        internet, works on a fresh install. **Hebrew** is read by the device
-        voice; a suitable redistributable Hebrew model has not been validated
-        for this project. See
-        `docs/tasks/embedded-voices-findings.md`.
+      - For Greek chapters, Automatic uses Piper after the reader downloads
+        it in Settings. Until then, Greek uses the device voice. Hebrew and
+        individual words always use device speech. See
+        `docs/tasks/greek-speech-2.md`.
       - **Pronunciation is Modern Israeli / Modern Greek** — living traditions,
         not reconstructed ancient pronunciation, and not the Erasmian Greek
         most seminaries teach. This is stated in Settings rather than glossed
@@ -394,7 +392,7 @@ features. YouVersion wins that game; our niche is *actually engaging the origina
 | Byzantine text (other editions) | `byztxt/byzantine-majority-text` (RP2018) | public domain |
 | Statistical Restoration (other editions) | `Center-for-New-Testament-Restoration/SR` | CC BY 4.0 |
 | Cross-references | OpenBible.info (TSK-derived) | CC Attribution |
-| Bundled TTS voice (Greek) | Piper `el_GR/rapunzelina` via sherpa-onnx | MIT weights / CC0 data / GPL-3.0 eSpeak NG |
+| Optional TTS voice (Greek) | Piper `el_GR/rapunzelina` via sherpa-onnx | MIT weights / CC0 data / generated IPA |
 | Long-form lexicon translations | machine-translated, cached in `data/lexicon_translations/` | derived from the CC BY-SA Strong's / public-domain BDB & Abbott-Smith originals |
 
 ---

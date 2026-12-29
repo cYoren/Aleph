@@ -1,17 +1,5 @@
-/// Thin wrapper over a speech engine.
-///
-/// Two engines sit behind one interface so the playback logic in
-/// `recitation_provider.dart` never has to know which is in use:
-///
-///  * the **bundled** offline voice (sherpa-onnx + a Piper model shipped in the
-///    app), preferred where a voice for the language exists — no install, no
-///    network, works on the first run; and
-///  * the **device** voice via `flutter_tts`, still the path for Hebrew (no
-///    redistributable model exists) and for any platform the bundled engine is
-///    not enabled on.
-///
-/// Kept deliberately small and free of app state, and it degrades to a clear
-/// message rather than a crash when neither engine can read a language.
+/// Chapters prefer a verified local Piper pack in Automatic mode.
+/// Device voices handle Hebrew, single words and Greek without a pack.
 library;
 
 import 'dart:async';
@@ -23,6 +11,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'embedded_player.dart';
 import 'embedded_tts_engine.dart';
 import 'embedded_voices.dart';
+import 'voice_pack.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,7 +46,7 @@ enum VoiceAvailability {
 ///
 /// flutter_tts 4.2.5 doubles the supplied value in FlutterTtsPlugin.kt
 /// before calling Android's setSpeechRate. Apple takes 0.5 as normal.
-/// The bundled engine bypasses the plugin and takes a multiplier directly.
+/// The offline engine bypasses the plugin and takes a multiplier directly.
 @visibleForTesting
 double platformSpeechRate(double rate, {required bool isAndroid}) =>
     (rate * 0.5).clamp(isAndroid ? 0.05 : 0.0, 1.0);
@@ -67,14 +56,26 @@ class RecitationService {
   RecitationService({
     FlutterTts? tts,
     EmbeddedSpeechEngine? embeddedEngine,
+    GreekVoicePack? voicePack,
     this._player,
     this._enableEmbeddedVoices,
   }) : _tts = tts ?? FlutterTts(),
+       voicePack = voicePack ?? GreekVoicePack(),
        _embedded = embeddedEngine {
+    this.voicePack.addListener(_onPackChange);
     _installUtteranceHandlers();
   }
 
   final FlutterTts _tts;
+  final GreekVoicePack voicePack;
+
+  void _onPackChange() {
+    if (voicePack.status != PackStatus.deleting) return;
+    _preparedOfflineVoice = null;
+    _activeOfflineVoice = null;
+    _embedded?.dispose();
+  }
+
   final _selected = <String, DeviceVoice>{};
 
   String? selectedVoice(String language) => _selected[language]?.id;
@@ -131,30 +132,32 @@ class RecitationService {
     }
   }
 
-  /// Created lazily the first time a bundled voice is used.
+  /// Created lazily the first time an offline voice is used.
   EmbeddedSpeechEngine? _embedded;
   EmbeddedAudioPlayer? _player;
   final bool? _enableEmbeddedVoices;
   int _speechGeneration = 0;
   bool _disposed = false;
-  EmbeddedVoice? _preparedBundledVoice;
+  EmbeddedVoice? _preparedOfflineVoice;
 
   /// Set to true by tests that cannot load native libraries, so every language
   /// uses the device path and behavior stays deterministic.
   @visibleForTesting
   static bool debugForceSystemVoices = false;
 
-  /// The bundled engine is enabled on the mobile platforms where the device
-  /// voice is the weak link. macOS ships high-quality voices with the system,
-  /// and desktop Linux is a development target only.
-  bool get _bundledAllowed =>
-      !debugForceSystemVoices &&
-      !kIsWeb &&
-      (_enableEmbeddedVoices ?? (Platform.isAndroid || Platform.isIOS));
+  // The F-Droid scanner can remove the Android native libraries. In that
+  // case keep device speech and never offer an unusable download.
+  late final bool supportsVoicePack =
+      _enableEmbeddedVoices ??
+      (!kIsWeb &&
+          (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) &&
+          hasPiperRuntime());
 
-  /// The bundled voice currently selected, or null when using the device voice.
-  EmbeddedVoice? _activeBundledVoice;
-  double _bundledRate = 1.0;
+  bool get _offlineAllowed => !debugForceSystemVoices && supportsVoicePack;
+
+  /// The offline voice currently selected, or null when using the device voice.
+  EmbeddedVoice? _activeOfflineVoice;
+  double _offlineRate = 1.0;
 
   bool _configured = false;
   String? _currentLanguage;
@@ -174,18 +177,21 @@ class RecitationService {
   Future<VoiceAvailability> availabilityFor(String languageCode) async {
     if (_disposed) return VoiceAvailability.unsupported;
 
-    final bundled = _bundledAllowed && !_selected.containsKey(languageCode)
-        ? kEmbeddedVoices[languageCode]
-        : null;
-    if (bundled != null) {
-      final engine = _embedded ??= EmbeddedTtsEngine();
-      if (await engine.prepare(bundled)) {
+    final offline = kEmbeddedVoices[languageCode];
+    if (offline != null &&
+        !_selected.containsKey(languageCode) &&
+        _offlineAllowed) {
+      final engine = _embedded ??= EmbeddedTtsEngine(
+        provision: voicePack.paths,
+      );
+      if (await engine.prepare(offline)) {
         if (_disposed) return VoiceAvailability.unsupported;
-        _preparedBundledVoice = bundled;
+        _preparedOfflineVoice = offline;
         _player ??= EmbeddedPlayer();
         return VoiceAvailability.ready;
       }
-      // The bundled voice failed to load; fall through to the device voice
+      _preparedOfflineVoice = null;
+      // The offline voice failed to load; fall through to the device voice
       // rather than declaring speech unsupported.
     }
 
@@ -203,10 +209,10 @@ class RecitationService {
     }
   }
 
-  /// Whether a *device* voice exists for [languageCode], ignoring any bundled
+  /// Whether a *device* voice exists for [languageCode], ignoring any offline
   /// voice that [availabilityFor] would prefer.
   ///
-  /// Single words are the reason this exists: the bundled Greek VITS voice is
+  /// Single words are the reason this exists: the offline Greek VITS voice is
   /// trained on verse-length input and rambles for seconds on one word
   /// (measured 5.4 s of babble for “ναί.”, 5.7 s for “λόγος”), which a reader
   /// hears as stuttering nonsense. The platform voice says one word correctly,
@@ -267,8 +273,8 @@ class RecitationService {
   /// [rate] is a natural multiplier where 1.0 is an ordinary reading pace; it
   /// is mapped onto the platform's own scale on the device path.
   ///
-  /// Set [preferDevice] to skip the bundled voice even when it is prepared.
-  /// Single-word playback uses it, because the bundled model is only usable at
+  /// Set [preferDevice] to skip the offline voice even when it is prepared.
+  /// Single-word playback uses it, because the offline model is only usable at
   /// verse length.
   Future<void> configure({
     required String languageCode,
@@ -277,16 +283,16 @@ class RecitationService {
   }) async {
     if (_disposed) return;
     final chosen = _selected[languageCode];
-    final bundled = preferDevice || chosen != null
+    final offline = preferDevice || chosen != null
         ? null
-        : _preparedBundledVoice;
-    if (bundled != null && bundled.languageCode == languageCode) {
-      // The bundled engine takes the multiplier as-is; nothing to set up.
-      _bundledRate = rate;
-      _activeBundledVoice = bundled;
+        : _preparedOfflineVoice;
+    if (offline != null && offline.languageCode == languageCode) {
+      // The offline engine takes the multiplier as-is; nothing to set up.
+      _offlineRate = rate;
+      _activeOfflineVoice = offline;
       return;
     }
-    _activeBundledVoice = null;
+    _activeOfflineVoice = null;
 
     if (!_configured) {
       // Makes `speak` complete only when the utterance has finished, which is
@@ -385,12 +391,12 @@ class RecitationService {
     if (text.trim().isEmpty) return true;
     final generation = _speechGeneration;
 
-    final bundled = _activeBundledVoice;
-    if (bundled != null) {
+    final offline = _activeOfflineVoice;
+    if (offline != null) {
       final engine = _embedded;
       final player = _player;
       if (engine == null || player == null) return false;
-      final synthesis = await engine.synthesize(text, speed: _bundledRate);
+      final synthesis = await engine.synthesize(text, speed: _offlineRate);
       if (synthesis == null || generation != _speechGeneration || _disposed) {
         return false;
       }
@@ -446,11 +452,12 @@ class RecitationService {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    voicePack.dispose();
     unawaited(stop());
     _embedded?.dispose();
     unawaited(_player?.dispose());
     _embedded = null;
     _player = null;
-    _activeBundledVoice = null;
+    _activeOfflineVoice = null;
   }
 }

@@ -729,7 +729,49 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recitationVoiceDesc =>
-      'Wähle das Tempo und höre dir ein Wort an. Dein Gerät liest einzelne Wörter und hebräische Kapitel vor. Für griechische Kapitel gibt es auch eine integrierte Stimme. Beide Sprachen verwenden die moderne Aussprache.';
+      'Dein Gerät liest Wörter und Kapitel mit moderner Aussprache vor.';
+
+  @override
+  String get voicePackHelp =>
+      'Wähle nach dem Download die automatische Auswahl, um griechische Kapitel mit Piper zu hören.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Griechische Offline-Stimme Piper ($size Byte)';
+  }
+
+  @override
+  String get voicePackDownload => 'Stimme herunterladen';
+
+  @override
+  String voicePackCancel(int percent) {
+    return 'Abbrechen ($percent %)';
+  }
+
+  @override
+  String get voicePackVerifying => 'Dateien werden geprüft. Abbrechen';
+
+  @override
+  String get voicePackRetry => 'Erneut herunterladen';
+
+  @override
+  String get voicePackDelete => 'Stimme löschen';
+
+  @override
+  String get voicePackNetwork =>
+      'Download fehlgeschlagen. Prüfe deine Verbindung.';
+
+  @override
+  String get voicePackIntegrity =>
+      'Die Sprachdateien sind fehlerhaft. Lade sie erneut herunter.';
+
+  @override
+  String get voicePackStorage =>
+      'Die Stimme konnte nicht aktualisiert werden. Prüfe den freien Speicherplatz.';
+
+  @override
+  String get voicePackReady =>
+      'Die griechische Stimme ist bereit. Starte die Wiedergabe erneut.';
 
   @override
   String get voiceMissing =>
@@ -779,7 +821,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      'Tippe auf Wiedergabe, um dir jedes Kapitel vorlesen zu lassen. Das Neue Testament wird von einer in die App integrierten Stimme für modernes Griechisch gelesen, funktioniert also offline bei einer frischen Installation. Hebräisch nutzt die Stimme deines Geräts. Stelle die Geschwindigkeit stark herunter, bis dein Ohr mitkommt.';
+      'Tippe auf Wiedergabe, um ein Kapitel mit der Stimme deines Geräts zu hören. Passe das Tempo beim Hören an. Für Griechisch kannst du in den Einstellungen die Offline-Stimme Piper herunterladen, sofern verfügbar.';
 
   @override
   String get readingHintTitle => 'Drei Wege zum Einstieg';

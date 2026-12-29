@@ -54,8 +54,8 @@ Copy `android/fdroid/com.originalbible.original_bible.yml` into fdroiddata as
 `commit` field points at the v1.0.9 release tag; re-pin it to the new release
 tag before submitting a later version.
 
-Known limitation of the F-Droid build: `scandelete: .pub-cache` removes flagged
-prebuilt binaries from pub packages, including the sherpa-onnx Android jniLibs
-(`.so`), so offline recitation audio is unavailable in the F-Droid build. The
-app still builds and runs; only that feature is missing. The store builds keep
-it.
+When the F-Droid scanner strips the sherpa-onnx native libraries from
+`.pub-cache`, Aleph hides the Piper download and uses device speech for both
+languages. Builds with a working sherpa runtime offer the same verified
+download as the store builds. Only tapping the download action contacts
+raw.githubusercontent.com for the model, tokens and Greek pronunciation table.

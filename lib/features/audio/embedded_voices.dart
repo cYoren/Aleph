@@ -1,18 +1,8 @@
-/// The voices bundled **inside** the app, and the one that deliberately is not.
-///
-/// Recitation used to depend entirely on a Hebrew or Greek voice the reader had
-/// installed in the operating system. On Android that voice usually is not
-/// there, so tapping play offered an "Install voice data" button and the reader
-/// had to go and find it. This file names the voices that instead travel with
-/// the app, so `RecitationService` can prefer them and only fall back to the
-/// device when a language genuinely has none.
-///
-/// See `docs/tasks/embedded-voices-findings.md` for the licensing survey behind
-/// these choices, and `scripts/fetch_embedded_voices.py` for the pinned
-/// downloads.
+/// Piper voice files are downloaded together from a fixed Aleph revision.
+/// The paths identify the original sherpa conversion and generated IPA data.
 library;
 
-/// A VITS voice shipped in the application bundle.
+/// A VITS voice available for offline installation.
 class EmbeddedVoice {
   const EmbeddedVoice({
     required this.id,
@@ -41,7 +31,7 @@ class EmbeddedVoice {
   final String license;
   final String attribution;
 
-  /// Asset paths as declared in `pubspec.yaml`.
+  /// Paths in the pinned source repository.
   final String modelAsset;
   final String tokensAsset;
   final String lexiconAsset;
@@ -50,7 +40,7 @@ class EmbeddedVoice {
 const String _elId = 'el_GR-rapunzelina-low';
 const String _elBase = 'assets/voices/$_elId';
 
-/// The bundled Greek voice: Piper `el_GR/rapunzelina` (Modern Greek).
+/// The optional Greek voice: Piper `el_GR/rapunzelina` (Modern Greek).
 ///
 /// Redistributable: the Piper voice weights come from the MIT-licensed
 /// `rhasspy/piper-voices` repository, the training data is the CC0 Rapunzelina
@@ -70,7 +60,7 @@ const EmbeddedVoice kEmbeddedGreekVoice = EmbeddedVoice(
   lexiconAsset: '$_elBase/lexicon.txt',
 );
 
-/// Every bundled voice, keyed by language tag.
+/// Every downloadable voice, keyed by language tag.
 const Map<String, EmbeddedVoice> kEmbeddedVoices = {
   'el-GR': kEmbeddedGreekVoice,
 };
@@ -87,6 +77,6 @@ const String kHebrewEmbeddedVoiceUnavailableReason =
     'No bundled Hebrew voice has been validated for Aleph yet, '
     'so Hebrew uses your device voice.';
 
-/// The bundled voice for a testament, or null when there is none.
+/// The optional voice for a testament, or null when there is none.
 EmbeddedVoice? embeddedVoiceFor({required bool isHebrew}) =>
     isHebrew ? null : kEmbeddedVoices['el-GR'];

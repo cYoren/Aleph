@@ -23,6 +23,7 @@ import '../audio/recitation_provider.dart';
 import '../audio/recitation_text.dart';
 import '../audio/recitation_service.dart';
 import '../audio/voice_setup.dart';
+import '../audio/widgets/voice_pack_control.dart';
 import '../../providers/book_names_provider.dart';
 import '../../providers/bookmarks_provider.dart';
 import '../memorization/memorization_provider.dart';
@@ -163,6 +164,10 @@ class _VoiceChoiceState extends ConsumerState<_VoiceChoice> {
               }
             },
           ),
+        if (!hebrew && service.supportsVoicePack) ...[
+          if (voices.isNotEmpty) Text(l10n.voicePackHelp),
+          const VoicePackControl(),
+        ],
         Wrap(
           spacing: 8,
           children: [

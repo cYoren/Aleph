@@ -731,7 +731,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recitationVoiceDesc =>
-      'Choisissez la vitesse et écoutez un mot. Votre appareil lit les mots isolés et les chapitres en hébreu. Les chapitres en grec peuvent utiliser la voix intégrée. La prononciation est moderne dans les deux langues.';
+      'Votre appareil lit les mots et les chapitres avec la prononciation moderne.';
+
+  @override
+  String get voicePackHelp =>
+      'Après le téléchargement, choisissez Automatique pour écouter les chapitres en grec avec Piper.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Voix grecque hors ligne Piper ($size octets)';
+  }
+
+  @override
+  String get voicePackDownload => 'Télécharger la voix';
+
+  @override
+  String voicePackCancel(int percent) {
+    return 'Annuler ($percent %)';
+  }
+
+  @override
+  String get voicePackVerifying => 'Vérification des fichiers. Annuler';
+
+  @override
+  String get voicePackRetry => 'Réessayer le téléchargement';
+
+  @override
+  String get voicePackDelete => 'Supprimer la voix';
+
+  @override
+  String get voicePackNetwork =>
+      'Téléchargement impossible. Vérifiez votre connexion.';
+
+  @override
+  String get voicePackIntegrity =>
+      'Les fichiers vocaux sont incorrects. Téléchargez-les à nouveau.';
+
+  @override
+  String get voicePackStorage =>
+      'Mise à jour impossible. Vérifiez l’espace disponible.';
+
+  @override
+  String get voicePackReady =>
+      'La voix grecque est prête. Relancez la lecture.';
 
   @override
   String get voiceMissing =>
@@ -781,7 +823,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      'Appuyez sur lecture pour entendre n\'importe quel chapitre lu à voix haute. Le Nouveau Testament est lu par une voix de grec moderne intégrée à l\'application, donc cela fonctionne hors ligne dès l\'installation. L\'hébreu utilise la voix de votre appareil. Ralentissez fortement avec le contrôle de vitesse jusqu\'à ce que votre oreille suive.';
+      'Appuyez sur lecture pour écouter un chapitre avec la voix de votre appareil. Réglez la vitesse à votre rythme. Pour écouter le grec hors ligne, téléchargez Piper dans les réglages si cette option est disponible.';
 
   @override
   String get readingHintTitle => 'Trois façons de commencer';

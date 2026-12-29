@@ -1,12 +1,5 @@
-/// Getting a missing speech voice installed, asking as little of the reader as
-/// the platform allows.
-///
-/// No mobile platform lets an app install a system speech voice on the user's
-/// behalf, and neither Hebrew nor Greek can be bundled with the app: the voices
-/// belong to the operating system. What an app *can* do is remove the search,
-/// which is where the feature is really lost — someone who wanted to hear a
-/// psalm read aloud will not go hunting through Accessibility settings for
-/// "Install voice data".
+/// Open the system voice installer for Hebrew, individual words and
+/// readers who prefer a device voice for Greek chapters.
 library;
 
 import 'dart:io' show Platform;

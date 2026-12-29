@@ -720,7 +720,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationVoiceDesc =>
-      'Choose a speed and try a word. Your device reads individual words and Hebrew chapters. Greek chapters can use the built-in voice. Both languages use modern pronunciation.';
+      'Your device reads words and chapters with modern pronunciation.';
+
+  @override
+  String get voicePackHelp =>
+      'Choose Automatic to use Piper for Greek chapters after downloading it.';
+
+  @override
+  String voicePackTitle(String size) {
+    return 'Piper offline Greek voice ($size bytes)';
+  }
+
+  @override
+  String get voicePackDownload => 'Download voice';
+
+  @override
+  String voicePackCancel(int percent) {
+    return 'Cancel ($percent%)';
+  }
+
+  @override
+  String get voicePackVerifying => 'Verifying files. Cancel';
+
+  @override
+  String get voicePackRetry => 'Retry download';
+
+  @override
+  String get voicePackDelete => 'Delete voice';
+
+  @override
+  String get voicePackNetwork =>
+      'Could not download the voice. Check your connection.';
+
+  @override
+  String get voicePackIntegrity =>
+      'The voice files did not pass verification. Download them again.';
+
+  @override
+  String get voicePackStorage =>
+      'Could not update the voice files. Check your free space.';
+
+  @override
+  String get voicePackReady => 'Greek voice ready. Tap Play again.';
 
   @override
   String get voiceMissing =>
@@ -769,7 +810,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingRecitationDesc =>
-      'Press play to hear any chapter read aloud. The New Testament is read by a Modern Greek voice built into the app, so it works offline on a fresh install. Hebrew uses your device\'s voice. Slow it right down from the speed control until your ear catches up.';
+      'Tap Play to hear a chapter with a voice on your device. Adjust the speed as you listen. For offline Greek recitation, download Piper in Settings where available.';
 
   @override
   String get readingHintTitle => 'Three ways in';
