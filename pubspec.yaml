@@ -45,6 +45,7 @@ dependencies:
   # from the first review; only personalising those weights needs volume.
   fsrs: ^2.0.1
   crypto: ^3.0.6
+  ffi: ^2.1.4
   
   share_plus: ^13.3.1
 

@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:original_bible/core/free_space.dart';
 import 'package:original_bible/data/database/database_mobile.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -54,6 +55,7 @@ BundledDatabaseInstaller _installer({
   required String directory,
   required Future<Uint8List> Function() loadAsset,
   required Future<String> Function() loadManifest,
+  Future<int?> Function()? freeBytes,
 }) {
   return BundledDatabaseInstaller(
     directory: directory,
@@ -61,6 +63,7 @@ BundledDatabaseInstaller _installer({
     loadManifest: loadManifest,
     requiredTables: _tables,
     minimumRows: _minimums,
+    freeBytes: freeBytes,
   );
 }
 
@@ -324,4 +327,56 @@ void main() {
     expect(await File('$installDir/bible.db').exists(), isFalse);
     expect(await File('$installDir/bible.db.part').exists(), isFalse);
   });
+  test('checks free space before unpacking and names the failure', () async {
+    final source = await _makeDb('${work.path}/source.db');
+    final gz = Uint8List.fromList(gzip.encode(source));
+    final installDir = '${temp.path}/app';
+    var loads = 0;
+    final installer = _installer(
+      directory: installDir,
+      loadAsset: () async {
+        loads++;
+        return gz;
+      },
+      loadManifest: () async => _manifestFor(source),
+      freeBytes: () async =>
+          source.length + kBundledDatabaseHeadroomBytes - 1,
+    );
+
+    await expectLater(
+      installer.ensureInstalled('bible.db'),
+      throwsA(
+        isA<BundledDatabaseException>().having(
+          (e) => e.reason,
+          'reason',
+          'insufficient-space',
+        ),
+      ),
+    );
+    expect(loads, 0, reason: 'must not read the 78 MB asset without space');
+    expect(await File('$installDir/bible.db').exists(), isFalse);
+  });
+
+  test('unpacks when enough free space is reported', () async {
+    final source = await _makeDb('${work.path}/source.db');
+    final gz = Uint8List.fromList(gzip.encode(source));
+    final installDir = '${temp.path}/app';
+    final installer = _installer(
+      directory: installDir,
+      loadAsset: () async => gz,
+      loadManifest: () async => _manifestFor(source),
+      freeBytes: () async => source.length + kBundledDatabaseHeadroomBytes,
+    );
+    await installer.ensureInstalled('bible.db');
+    expect(await File('$installDir/bible.db').exists(), isTrue);
+  });
+
+  test('freeDiskBytes reports a positive free space on this platform', () async {
+    final bytes = await freeDiskBytes(temp.path);
+    if (Platform.isLinux || Platform.isMacOS || Platform.isAndroid || Platform.isIOS) {
+      expect(bytes, isNotNull);
+      expect(bytes!, greaterThan(0));
+    }
+  });
+
 }

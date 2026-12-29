@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
+import 'package:original_bible/core/free_space.dart';
 import 'package:original_bible/shared/utils/async_once.dart';
 
 /// The database ships gzip-compressed to keep the app bundle small; the
@@ -20,6 +21,9 @@ const String kBundledDatabaseAsset = 'assets/bible.db.gz';
 /// app, so the bundled database version is tied to the content in the build
 /// instead of a hand-bumped number someone can forget to change.
 const String kBundledDatabaseManifestAsset = 'assets/bible_manifest.json';
+
+/// Extra room kept free beyond the unpacked database during an unpack.
+const int kBundledDatabaseHeadroomBytes = 32 * 1024 * 1024;
 
 /// Tables every usable bundled database must have.
 const Set<String> kRequiredBundledTables = {
@@ -112,6 +116,7 @@ class BundledDatabaseInstaller {
     this.requiredTables = kRequiredBundledTables,
     this.minimumRows = kMinimumBundledRows,
     this.offIsolateRunner = _runOffIsolate,
+    this.freeBytes,
   });
 
   final String directory;
@@ -120,6 +125,7 @@ class BundledDatabaseInstaller {
   final Set<String> requiredTables;
   final Map<String, int> minimumRows;
   final OffIsolateRunner offIsolateRunner;
+  final Future<int?> Function()? freeBytes;
 
   /// Returns the usable database path, repairing or unpacking it when needed.
   Future<String> ensureInstalled(String fileName) async {
@@ -155,6 +161,11 @@ class BundledDatabaseInstaller {
     final tempPath = '$dbFilePath.part';
     final tempFile = File(tempPath);
     try {
+      final available = await freeBytes?.call();
+      if (available != null &&
+          available < manifest.size + kBundledDatabaseHeadroomBytes) {
+        throw const BundledDatabaseException('insufficient-space');
+      }
       if (await tempFile.exists()) await tempFile.delete();
       final bytes = await loadAsset();
       await unpackGzipBytes(bytes, tempPath, runOffIsolate: offIsolateRunner);
@@ -304,6 +315,7 @@ class DatabaseHelper {
   @visibleForTesting
   static String? debugDatabasesPathOverride;
 
+
   DatabaseHelper._init();
 
   Future<Database> get database async {
@@ -332,6 +344,7 @@ class DatabaseHelper {
         return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
       },
       loadManifest: () => rootBundle.loadString(kBundledDatabaseManifestAsset),
+      freeBytes: () => freeDiskBytes(dbPath),
     );
     final dbFilePath = await installer.ensureInstalled(fileName);
     return await openDatabase(dbFilePath, readOnly: true);

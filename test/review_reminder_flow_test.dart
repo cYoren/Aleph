@@ -243,6 +243,47 @@ void main() {
     expect(platform.maxActiveSchedules, 1);
   });
 
+
+  test('a later reschedule failure turns the saved switch off with a reason',
+      () async {
+    await ReviewReminder.init((_) {});
+    await ReviewReminder.setEnabled(true);
+    expect(await ReviewReminder.isEnabled(), isTrue);
+    platform.scheduleResult = false;
+
+    expect(await ReviewReminder.reschedule(), isFalse);
+    expect(await ReviewReminder.isEnabled(), isFalse);
+    final status = await ReviewReminder.status();
+    expect(status.enabled, isFalse);
+    expect(status.reason, ReviewReminderReason.scheduleFailed);
+  });
+
+  test('cancelPending reaches the platform even before init', () async {
+    // No ReviewReminder.init call here.
+    expect(await ReviewReminder.cancelPending(), isTrue);
+    expect(platform.cancelCalls, 1);
+  });
+
+  test('cancelPending waits for a queued reschedule and cancels after it',
+      () async {
+    await ReviewReminder.init((_) {});
+    await ReviewReminder.setEnabled(true);
+    final baseline = platform.cancelCalls;
+    platform.scheduleGate = Completer<void>();
+
+    final scheduled = ReviewReminder.reschedule();
+    final cancelled = ReviewReminder.cancelPending();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    // The reschedule has started (it cancels the old reminder before its
+    // schedule call blocks), but cancelPending has not run yet.
+    expect(platform.cancelCalls, baseline + 1);
+
+    platform.scheduleGate!.complete();
+    expect(await scheduled, isTrue);
+    expect(await cancelled, isTrue);
+    expect(platform.cancelCalls, baseline + 2);
+  });
+
   test('init failure is shown as unavailable', () async {
     platform.initResult = false;
     expect(await ReviewReminder.init((_) {}), isFalse);

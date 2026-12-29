@@ -90,6 +90,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerDataDeleteFailed => '无法删除所有读者数据。请重试。';
 
   @override
+  String get databaseRecoveryTitle => '无法准备圣经文本';
+
+  @override
+  String get databaseRecoveryNoSpace => '没有足够的可用空间解压圣经数据库。请释放一些存储空间后重试。';
+
+  @override
+  String get databaseRecoveryGeneric => '无法准备圣经数据库。请重试。';
+
+  @override
+  String get readerDataFailedPartDatabase => '进度和书签';
+
+  @override
+  String get readerDataFailedPartSettings => '设置和同意选项';
+
+  @override
+  String get readerDataFailedPartAnalytics => '分析标识';
+
+  @override
+  String get readerDataFailedPartReminder => '复习提醒';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return '仍需移除：$parts';
+  }
+
+  @override
   String get translation => '译本';
 
   @override

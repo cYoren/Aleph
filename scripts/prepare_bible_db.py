@@ -211,17 +211,20 @@ def check(db_path: pathlib.Path, gz_path: pathlib.Path) -> list[str]:
     else:
         try:
             data = json.loads(manifest.read_text(encoding="utf-8"))
-            if data.get("format") != 1:
-                problems.append(f"{manifest.name} has an unsupported format")
-            if data.get("sha256") != db_hash:
-                problems.append(
-                    f"{manifest.name} does not match {db_path.name}; re-run the pack step"
-                )
-            if data.get("size") != db_path.stat().st_size:
-                problems.append(
-                    f"{manifest.name} size does not match {db_path.name}; re-run the pack step"
-                )
-        except (OSError, ValueError) as error:
+            if not isinstance(data, dict):
+                problems.append(f"{manifest.name} is not a JSON object")
+            else:
+                if data.get("format") != 1:
+                    problems.append(f"{manifest.name} has an unsupported format")
+                if data.get("sha256") != db_hash:
+                    problems.append(
+                        f"{manifest.name} does not match {db_path.name}; re-run the pack step"
+                    )
+                if data.get("size") != db_path.stat().st_size:
+                    problems.append(
+                        f"{manifest.name} size does not match {db_path.name}; re-run the pack step"
+                    )
+        except (OSError, ValueError, TypeError, AttributeError) as error:
             problems.append(f"unreadable {manifest.name}: {error}")
     return problems
 

@@ -98,6 +98,35 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alle Leserdaten konnten nicht gelöscht werden. Versuchen Sie es erneut.';
 
   @override
+  String get databaseRecoveryTitle =>
+      'Der Bibeltext konnte nicht vorbereitet werden';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Es ist nicht genug freier Speicherplatz vorhanden, um die Bibeldatenbank zu entpacken. Schaffe Platz und versuche es erneut.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Die Bibeldatenbank konnte nicht vorbereitet werden. Versuchen Sie es erneut.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'Fortschritt und Lesezeichen';
+
+  @override
+  String get readerDataFailedPartSettings => 'Einstellungen und Einwilligung';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'Analyse-ID';
+
+  @override
+  String get readerDataFailedPartReminder => 'Wiederholungserinnerung';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Noch zu entfernen: $parts';
+  }
+
+  @override
   String get translation => 'Übersetzung';
 
   @override

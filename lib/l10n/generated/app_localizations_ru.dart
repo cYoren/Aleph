@@ -98,6 +98,34 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось удалить все данные читателя. Повторите попытку.';
 
   @override
+  String get databaseRecoveryTitle => 'Не удалось подготовить текст Библии';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Недостаточно свободного места для распаковки базы данных Библии. Освободите место и повторите попытку.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Не удалось подготовить базу данных Библии. Повторите попытку.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'прогресс и закладки';
+
+  @override
+  String get readerDataFailedPartSettings => 'настройки и согласие';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'идентификатор аналитики';
+
+  @override
+  String get readerDataFailedPartReminder => 'напоминание о повторении';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Осталось удалить: $parts';
+  }
+
+  @override
   String get translation => 'Перевод';
 
   @override

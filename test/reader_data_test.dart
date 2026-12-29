@@ -6,9 +6,29 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:original_bible/core/reader_data.dart';
+import 'package:original_bible/core/review_reminder.dart';
 import 'package:original_bible/data/database/user_database_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+
+class _FakeReminderPlatform implements ReviewReminderPlatform {
+  @override
+  Future<bool> initialize(void Function(String route) onOpen) async => true;
+  @override
+  Future<bool> requestPermission() async => true;
+  @override
+  Future<bool> hasPermission() async => true;
+  @override
+  Future<bool> cancel() async => true;
+  @override
+  Future<bool> schedule({
+    required DateTime when,
+    required String title,
+    required String body,
+    required String payload,
+  }) async => true;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,12 +58,16 @@ void main() {
       'streakLastDay': '2026-12-28',
       'firstRunLaunchAt': 1000,
     });
+    ReviewReminder.resetForTesting();
+    ReviewReminder.debugPlatform = _FakeReminderPlatform();
+    await ReviewReminder.init((_) {});
   });
 
   tearDown(() async {
     await UserDatabaseHelper.instance.close();
     UserDatabaseHelper.debugDatabasePathOverride = null;
     if (await temp.exists()) await temp.delete(recursive: true);
+    ReviewReminder.resetForTesting();
   });
 
   Future<void> seed() async {

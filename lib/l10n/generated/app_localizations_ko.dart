@@ -92,6 +92,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get readerDataDeleteFailed => '모든 독자 데이터를 삭제하지 못했습니다. 다시 시도해 주세요.';
 
   @override
+  String get databaseRecoveryTitle => '성경 본문을 준비하지 못했습니다';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      '성경 데이터베이스를 압축 해제할 여유 공간이 부족합니다. 저장 공간을 확보한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get databaseRecoveryGeneric => '성경 데이터베이스를 준비하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get readerDataFailedPartDatabase => '진도와 북마크';
+
+  @override
+  String get readerDataFailedPartSettings => '설정과 동의 선택';
+
+  @override
+  String get readerDataFailedPartAnalytics => '분석 식별자';
+
+  @override
+  String get readerDataFailedPartReminder => '복습 리마인더';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return '아직 삭제할 항목: $parts';
+  }
+
+  @override
   String get translation => '번역';
 
   @override

@@ -10,6 +10,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -191,6 +192,7 @@ class ReviewReminder {
   static ReviewReminderPlatform _plugin = _PluginReviewReminderPlatform();
   static bool _initialized = false;
   static Future<void> _queue = Future<void>.value();
+  static ReviewReminderReason? _lastReason;
 
   /// Test seam: replace the platform calls. Reset with [resetForTesting].
   @visibleForTesting
@@ -203,6 +205,12 @@ class ReviewReminder {
     _plugin = _PluginReviewReminderPlatform();
     _initialized = false;
     _queue = Future<void>.value();
+    _lastReason = null;
+  }
+
+  /// Clears any in-memory failure reason, e.g. after Delete all reader data.
+  static void clearCachedFailure() {
+    _lastReason = null;
   }
 
   /// Runs [action] after every earlier reminder operation has finished, so two
@@ -254,6 +262,10 @@ class ReviewReminder {
   static Future<bool> _cancelPending() async {
     try {
       return await _plugin.cancel();
+    } on MissingPluginException {
+      // No notification plugin on this build/platform means there is no
+      // pending reminder to cancel.
+      return true;
     } catch (e) {
       if (kDebugMode) debugPrint('ReviewReminder cancel failed: $e');
       return false;
@@ -261,9 +273,27 @@ class ReviewReminder {
   }
 
   /// Removes any pending reminder. Used when the reader deletes their data.
-  static Future<bool> cancelPending() async {
-    if (kIsWeb || !_initialized) return true;
-    return _cancelPending();
+  ///
+  /// Runs through the same queue as setEnabled and reschedule, and calls the
+  /// platform even if initialisation has not finished, so a queued schedule
+  /// cannot land after deletion and a reminder from a previous launch is
+  /// still cancelled.
+  static Future<bool> cancelPending() {
+    if (kIsWeb) return Future<bool>.value(true);
+    return _serial(() async {
+      if (!_initialized) {
+        // A reminder from a previous launch can still be pending even when
+        // this launch has not initialised the plugin yet. Initialise it first
+        // so the platform call below can reach it.
+        try {
+          _initialized = await _plugin.initialize((_) {});
+        } catch (e) {
+          if (kDebugMode) debugPrint('ReviewReminder init for cancel failed: $e');
+        }
+      }
+      if (!_initialized) return false;
+      return _cancelPending();
+    });
   }
 
   /// Current truth for the Settings switch: saved switch, platform
@@ -271,8 +301,11 @@ class ReviewReminder {
   static Future<ReviewReminderOutcome> status() async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_prefsKey) ?? false;
-    if (!enabled) return const ReviewReminderOutcome(enabled: false);
+    if (!enabled) {
+      return ReviewReminderOutcome(enabled: false, reason: _lastReason);
+    }
     if (kIsWeb || !_initialized) {
+      _lastReason = ReviewReminderReason.unavailable;
       return const ReviewReminderOutcome(
         enabled: false,
         reason: ReviewReminderReason.unavailable,
@@ -282,6 +315,7 @@ class ReviewReminder {
       if (!await _plugin.hasPermission()) {
         await _setEnabledPreference(false);
         await _cancelPending();
+        _lastReason = ReviewReminderReason.permissionDenied;
         return const ReviewReminderOutcome(
           enabled: false,
           reason: ReviewReminderReason.permissionDenied,
@@ -289,11 +323,13 @@ class ReviewReminder {
       }
     } catch (e) {
       if (kDebugMode) debugPrint('ReviewReminder permission check failed: $e');
+      _lastReason = ReviewReminderReason.unavailable;
       return const ReviewReminderOutcome(
         enabled: false,
         reason: ReviewReminderReason.unavailable,
       );
     }
+    _lastReason = null;
     return const ReviewReminderOutcome(enabled: true);
   }
 
@@ -305,21 +341,25 @@ class ReviewReminder {
         final saved = await _setEnabledPreference(false);
         final cancelled = await _cancelPending();
         if (!saved) {
+          _lastReason = ReviewReminderReason.saveFailed;
           return const ReviewReminderOutcome(
             enabled: false,
             reason: ReviewReminderReason.saveFailed,
           );
         }
         if (!cancelled) {
+          _lastReason = ReviewReminderReason.scheduleFailed;
           return const ReviewReminderOutcome(
             enabled: false,
             reason: ReviewReminderReason.scheduleFailed,
           );
         }
+        _lastReason = null;
         return const ReviewReminderOutcome(enabled: false);
       }
 
       if (kIsWeb || !_initialized) {
+        _lastReason = ReviewReminderReason.unavailable;
         return const ReviewReminderOutcome(
           enabled: false,
           reason: ReviewReminderReason.unavailable,
@@ -331,6 +371,7 @@ class ReviewReminder {
         if (!granted || !await _plugin.hasPermission()) {
           await _setEnabledPreference(false);
           await _cancelPending();
+          _lastReason = ReviewReminderReason.permissionDenied;
           return const ReviewReminderOutcome(
             enabled: false,
             reason: ReviewReminderReason.permissionDenied,
@@ -338,6 +379,7 @@ class ReviewReminder {
         }
       } catch (e) {
         if (kDebugMode) debugPrint('ReviewReminder permission failed: $e');
+        _lastReason = ReviewReminderReason.permissionDenied;
         return const ReviewReminderOutcome(
           enabled: false,
           reason: ReviewReminderReason.permissionDenied,
@@ -348,6 +390,7 @@ class ReviewReminder {
       if (!scheduled) {
         await _setEnabledPreference(false);
         await _cancelPending();
+        _lastReason = ReviewReminderReason.scheduleFailed;
         return const ReviewReminderOutcome(
           enabled: false,
           reason: ReviewReminderReason.scheduleFailed,
@@ -355,11 +398,13 @@ class ReviewReminder {
       }
       if (!await _setEnabledPreference(true)) {
         await _cancelPending();
+        _lastReason = ReviewReminderReason.saveFailed;
         return const ReviewReminderOutcome(
           enabled: false,
           reason: ReviewReminderReason.saveFailed,
         );
       }
+      _lastReason = null;
       UsageEvents.record(UsageEvent.reminderEnabled);
       return const ReviewReminderOutcome(enabled: true);
     });
@@ -373,20 +418,35 @@ class ReviewReminder {
     return _serial(() async {
       if (kIsWeb || !_initialized) return false;
       if (!await isEnabled()) {
-        return _cancelPending();
+        final cancelled = await _cancelPending();
+        if (!cancelled) _lastReason = ReviewReminderReason.scheduleFailed;
+        return cancelled;
       }
       try {
         if (!await _plugin.hasPermission()) {
           await _setEnabledPreference(false);
           await _cancelPending();
+          _lastReason = ReviewReminderReason.permissionDenied;
           return false;
         }
       } catch (_) {
         await _setEnabledPreference(false);
         await _cancelPending();
+        _lastReason = ReviewReminderReason.permissionDenied;
         return false;
       }
-      return _scheduleNow();
+      final scheduled = await _scheduleNow();
+      if (!scheduled) {
+        // The old notification was cancelled and the new one could not be
+        // scheduled: save the switch off so the Settings screen never shows on
+        // while nothing will arrive.
+        await _setEnabledPreference(false);
+        await _cancelPending();
+        _lastReason = ReviewReminderReason.scheduleFailed;
+        return false;
+      }
+      _lastReason = null;
+      return true;
     });
   }
 

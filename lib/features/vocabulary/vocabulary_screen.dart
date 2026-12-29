@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/review_reminder.dart';
+import '../settings/review_reminder_tile.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'vocabulary_item_tile.dart';
 import 'vocabulary_provider.dart';
@@ -20,6 +21,25 @@ class VocabularyScreen extends ConsumerStatefulWidget {
 
 class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
   String _language = 'heb';
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted) {
+          ref.read(reviewReminderProvider.notifier).refresh();
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,15 +82,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
                     // Offered here, next to the words it is about; the same
                     // switch lives in Settings once this row is gone.
                     if (!ref.watch(reviewReminderProvider).enabled)
-                      SwitchListTile(
-                        secondary: const Icon(Icons.notifications_outlined),
-                        title: Text(l10n.reviewReminderSetting),
-                        subtitle: Text(l10n.reviewReminderSettingSubtitle),
-                        value: false,
-                        onChanged: (value) => ref
-                            .read(reviewReminderProvider.notifier)
-                            .set(value),
-                      ),
+                      const ReviewReminderTile(),
                     ...due.map(
                       (item) =>
                           VocabularyItemTile(item: item, onReviewed: _refresh),

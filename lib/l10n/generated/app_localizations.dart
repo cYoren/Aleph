@@ -263,6 +263,54 @@ abstract class AppLocalizations {
   /// **'Could not delete all reader data. Try again.'**
   String get readerDataDeleteFailed;
 
+  /// No description provided for @databaseRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the Bible text'**
+  String get databaseRecoveryTitle;
+
+  /// No description provided for @databaseRecoveryNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough free space to unpack the Bible database. Free up some storage and try again.'**
+  String get databaseRecoveryNoSpace;
+
+  /// No description provided for @databaseRecoveryGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The Bible database could not be prepared. Try again.'**
+  String get databaseRecoveryGeneric;
+
+  /// No description provided for @readerDataFailedPartDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'progress and bookmarks'**
+  String get readerDataFailedPartDatabase;
+
+  /// No description provided for @readerDataFailedPartSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'settings and consent'**
+  String get readerDataFailedPartSettings;
+
+  /// No description provided for @readerDataFailedPartAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'analytics identity'**
+  String get readerDataFailedPartAnalytics;
+
+  /// No description provided for @readerDataFailedPartReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'review reminder'**
+  String get readerDataFailedPartReminder;
+
+  /// No description provided for @readerDataFailedRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to remove: {parts}'**
+  String readerDataFailedRemaining(String parts);
+
   /// No description provided for @translation.
   ///
   /// In en, this message translates to:

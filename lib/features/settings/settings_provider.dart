@@ -485,37 +485,51 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       return;
     }
     final nextVerse = verse ?? 1;
+    final previous = state;
     state = state.copyWith(
       lastReadBook: bookId,
       lastReadChapter: chapter,
       lastReadVerse: nextVerse,
     );
-    await _writeReadingPosition(bookId, chapter, nextVerse);
+    if (!await _writeReadingPosition(bookId, chapter, nextVerse)) {
+      state = previous;
+      throw StateError('Could not save reading position');
+    }
   }
 
-  Future<void> rememberVerse(String bookId, int chapter, int verse) async {
+  Future<bool> rememberVerse(String bookId, int chapter, int verse) async {
     if (bookId != state.lastReadBook ||
         chapter != state.lastReadChapter ||
         verse == state.lastReadVerse ||
         verse < 1) {
-      return;
+      return true;
     }
+    final previous = state;
     state = state.copyWith(lastReadVerse: verse);
-    await _writeReadingPosition(bookId, chapter, verse);
+    if (!await _writeReadingPosition(bookId, chapter, verse)) {
+      state = previous;
+      return false;
+    }
+    return true;
   }
 
   /// One preference write, so a new book can never be paired with an old
-  /// chapter or verse after a crash between writes.
-  Future<void> _writeReadingPosition(
+  /// chapter or verse after a crash between writes. Returns false when the
+  /// write did not confirm, so the caller can revert its optimistic state.
+  Future<bool> _writeReadingPosition(
     String bookId,
     int chapter,
     int verse,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _readingPositionKey,
-      jsonEncode({'book': bookId, 'chapter': chapter, 'verse': verse}),
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return await prefs.setString(
+        _readingPositionKey,
+        jsonEncode({'book': bookId, 'chapter': chapter, 'verse': verse}),
+      );
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> setShowPronunciation(bool show) async {

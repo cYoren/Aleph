@@ -175,6 +175,10 @@ void main() {
         find.text('Could not delete all reader data. Try again.'),
         findsOneWidget,
       );
+      expect(
+        find.text('Still to remove: progress and bookmarks'),
+        findsOneWidget,
+      );
       expect(find.text('Delete all reader data?'), findsOneWidget);
       expect(tester.takeException(), isNull);
 

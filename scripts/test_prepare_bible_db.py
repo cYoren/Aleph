@@ -199,6 +199,12 @@ class PrepareBibleDbTest(unittest.TestCase):
         problems = prep.check(self.db_path, gz_path)
         self.assertTrue(any("manifest" in problem for problem in problems))
 
+        # A manifest that is valid JSON but not an object must be reported, not
+        # crash the check with an AttributeError.
+        manifest.write_text("[]", encoding="utf-8")
+        problems = prep.check(self.db_path, gz_path)
+        self.assertTrue(any("not a JSON object" in problem for problem in problems))
+
 
 class SyntaxCoverageTest(unittest.TestCase):
     def setUp(self):

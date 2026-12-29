@@ -99,6 +99,35 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron borrar todos los datos del lector. Inténtalo de nuevo.';
 
   @override
+  String get databaseRecoveryTitle =>
+      'No se pudo preparar el texto de la Biblia';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'No hay suficiente espacio libre para descomprimir la base de datos de la Biblia. Libera espacio e inténtalo de nuevo.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'No se pudo preparar la base de datos de la Biblia. Inténtalo de nuevo.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'progreso y marcadores';
+
+  @override
+  String get readerDataFailedPartSettings => 'ajustes y consentimiento';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'identidad de analítica';
+
+  @override
+  String get readerDataFailedPartReminder => 'recordatorio de repaso';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Falta por eliminar: $parts';
+  }
+
+  @override
   String get translation => 'Traducción';
 
   @override

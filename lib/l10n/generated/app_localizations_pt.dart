@@ -98,6 +98,35 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível apagar todos os dados do leitor. Tente novamente.';
 
   @override
+  String get databaseRecoveryTitle =>
+      'Não foi possível preparar o texto da Bíblia';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Não há espaço livre suficiente para descompactar o banco de dados da Bíblia. Libere espaço e tente novamente.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Não foi possível preparar o banco de dados da Bíblia. Tente novamente.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'progresso e favoritos';
+
+  @override
+  String get readerDataFailedPartSettings => 'configurações e consentimento';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'identidade de análise';
+
+  @override
+  String get readerDataFailedPartReminder => 'lembrete de revisão';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Ainda falta remover: $parts';
+  }
+
+  @override
   String get translation => 'Tradução';
 
   @override

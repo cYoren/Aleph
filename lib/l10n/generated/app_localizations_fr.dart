@@ -99,6 +99,35 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de supprimer toutes les données du lecteur. Réessayez.';
 
   @override
+  String get databaseRecoveryTitle =>
+      'Impossible de préparer le texte de la Bible';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Il n\'y a pas assez d\'espace libre pour décompresser la base de données de la Bible. Libérez de l\'espace et réessayez.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Impossible de préparer la base de données de la Bible. Réessayez.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'progression et signets';
+
+  @override
+  String get readerDataFailedPartSettings => 'réglages et consentement';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'identité d\'analyse';
+
+  @override
+  String get readerDataFailedPartReminder => 'rappel de révision';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Reste à supprimer : $parts';
+  }
+
+  @override
   String get translation => 'Traduction';
 
   @override

@@ -26,6 +26,21 @@
   "readerDataDeleteConfirmBody": "This removes your spaced repetition progress, review history, bookmarks, memorization, streak, reading position, settings, consent choices, analytics identity and AI usage counters. This cannot be undone.",
   "readerDataDeleteConfirmAction": "Delete everything",
   "readerDataDeleteFailed": "Could not delete all reader data. Try again.",
+  "databaseRecoveryTitle": "Could not prepare the Bible text",
+  "databaseRecoveryNoSpace": "There is not enough free space to unpack the Bible database. Free up some storage and try again.",
+  "databaseRecoveryGeneric": "The Bible database could not be prepared. Try again.",
+  "readerDataFailedPartDatabase": "progress and bookmarks",
+  "readerDataFailedPartSettings": "settings and consent",
+  "readerDataFailedPartAnalytics": "analytics identity",
+  "readerDataFailedPartReminder": "review reminder",
+  "readerDataFailedRemaining": "Still to remove: {parts}",
+  "@readerDataFailedRemaining": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
   "translation": "Translation",
   "pronunciation": "Show Pronunciation",
   "pronunciationDesc": "Display transliteration above words",

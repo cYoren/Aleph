@@ -96,6 +96,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not delete all reader data. Try again.';
 
   @override
+  String get databaseRecoveryTitle => 'Could not prepare the Bible text';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'There is not enough free space to unpack the Bible database. Free up some storage and try again.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'The Bible database could not be prepared. Try again.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'progress and bookmarks';
+
+  @override
+  String get readerDataFailedPartSettings => 'settings and consent';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'analytics identity';
+
+  @override
+  String get readerDataFailedPartReminder => 'review reminder';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Still to remove: $parts';
+  }
+
+  @override
   String get translation => 'Translation';
 
   @override

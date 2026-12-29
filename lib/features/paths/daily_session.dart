@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/usage_events.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../providers/database_provider.dart';
 import '../vocabulary/vocabulary_item_tile.dart';
 import '../vocabulary/vocabulary_provider.dart';
@@ -85,26 +86,32 @@ class StreakNotifier extends StateNotifier<int> {
     });
   }
 
-  Future<void> completeToday() async {
-    final prefs = await SharedPreferences.getInstance();
-    final record = readStreak(prefs);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final next = nextStreak(
-      lastDay: record.day,
-      count: record.count,
-      today: now,
-    );
-    final storedDay =
-        record.day != null &&
-            (DateTime.tryParse(record.day!)?.isAfter(today) ?? false)
-        ? record.day!
-        : _day(now);
-    await prefs.setString(
-      _streakRecordKey,
-      jsonEncode({'count': next, 'day': storedDay}),
-    );
-    state = next;
+  Future<bool> completeToday() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final record = readStreak(prefs);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final next = nextStreak(
+        lastDay: record.day,
+        count: record.count,
+        today: now,
+      );
+      final storedDay =
+          record.day != null &&
+              (DateTime.tryParse(record.day!)?.isAfter(today) ?? false)
+          ? record.day!
+          : _day(now);
+      final saved = await prefs.setString(
+        _streakRecordKey,
+        jsonEncode({'count': next, 'day': storedDay}),
+      );
+      if (!saved) return false;
+      state = next;
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }
 
@@ -148,7 +155,19 @@ Future<int?> runDailySession(BuildContext context, WidgetRef ref) async {
     if (active != null) ref.invalidate(bookPathProvider(active));
   }
 
-  await ref.read(streakProvider.notifier).completeToday();
+  final streakSaved = await ref.read(streakProvider.notifier).completeToday();
+  if (!streakSaved && context.mounted) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.settingsSaveFailed),
+        action: SnackBarAction(
+          label: l10n.tryAgain,
+          onPressed: () => ref.read(streakProvider.notifier).completeToday(),
+        ),
+      ),
+    );
+  }
   UsageEvents.record(UsageEvent.dailySessionDone);
   return queue.length;
 }

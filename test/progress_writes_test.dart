@@ -30,6 +30,17 @@ class _CountingStore extends InMemorySharedPreferencesStore {
   }
 }
 
+class _FailingKeyStore extends InMemorySharedPreferencesStore {
+  _FailingKeyStore(super.data, this.failKeys) : super.withData();
+  final List<String> failKeys;
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    if (failKeys.any(key.contains)) return false;
+    return super.setValue(valueType, key, value);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
@@ -204,4 +215,52 @@ void main() {
       expect(restored.state.lastReadVerse, 16);
     });
   });
+  group('failed writes are not reported as success', () {
+    test('reading position reverts when the preference write fails', () async {
+      SharedPreferencesStorePlatform.instance = _FailingKeyStore(
+        {},
+        ['readingPosition'],
+      );
+      SharedPreferences.resetStatic();
+      final notifier = SettingsNotifier();
+      addTearDown(notifier.dispose);
+      for (var i = 0; i < 50 && !notifier.state.isLoaded; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      final before = notifier.state;
+
+      await expectLater(
+        notifier.setLastRead('JHN', 3, verse: 16),
+        throwsA(isA<StateError>()),
+      );
+      expect(notifier.state.lastReadBook, before.lastReadBook);
+      expect(notifier.state.lastReadChapter, before.lastReadChapter);
+      expect(notifier.state.lastReadVerse, before.lastReadVerse);
+
+      final remembered = await notifier.rememberVerse(
+        before.lastReadBook,
+        before.lastReadChapter,
+        9,
+      );
+      expect(remembered, isFalse);
+      expect(notifier.state.lastReadVerse, before.lastReadVerse);
+    });
+
+    test('streak keeps its old state when the preference write fails',
+        () async {
+      SharedPreferencesStorePlatform.instance = _FailingKeyStore(
+        {'flutter.streakCount': 4, 'flutter.streakLastDay': '2999-01-01'},
+        ['streakRecord'],
+      );
+      SharedPreferences.resetStatic();
+      final notifier = StreakNotifier();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(notifier.state, 4);
+
+      expect(await notifier.completeToday(), isFalse);
+      expect(notifier.state, 4);
+      notifier.dispose();
+    });
+  });
+
 }

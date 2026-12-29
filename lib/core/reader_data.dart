@@ -175,6 +175,7 @@ class ReaderDataService {
       failed.add('analytics');
     }
 
+    ReviewReminder.clearCachedFailure();
     return ReaderDataDeletion(failedParts: failed);
   }
 }
