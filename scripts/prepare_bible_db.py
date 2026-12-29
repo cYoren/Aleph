@@ -120,13 +120,38 @@ def compact(db_path: pathlib.Path) -> bool:
     return True
 
 
+def manifest_path(db_path: pathlib.Path) -> pathlib.Path:
+    """The tiny build-time manifest that ties the app to this database content."""
+    return db_path.with_name(db_path.stem + "_manifest.json")
+
+
+def write_manifest(db_path: pathlib.Path) -> pathlib.Path:
+    """Write the content hash the app checks against the bundled asset.
+
+    The version of the bundled database is no longer a hand-bumped constant:
+    it is the SHA-256 of the exact database packed into the app, so a new
+    database always gets a new stamp and nobody has to remember a number.
+    """
+    manifest = manifest_path(db_path)
+    payload = {
+        "format": 1,
+        "sha256": _sha256(db_path),
+        "size": db_path.stat().st_size,
+    }
+    tmp = manifest.with_name(manifest.name + ".part")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(manifest)
+    return manifest
+
+
 def pack(db_path: pathlib.Path, gz_path: pathlib.Path) -> None:
-    """Write the gzip asset the app ships."""
+    """Write the gzip asset the app ships and the manifest that stamps it."""
     tmp = gz_path.with_name(gz_path.name + ".part")
     with db_path.open("rb") as source, tmp.open("wb") as raw:
         with gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=9, mtime=0) as sink:
             shutil.copyfileobj(source, sink, 1 << 20)
     tmp.replace(gz_path)
+    write_manifest(db_path)
 
 
 def _sha256(path: pathlib.Path) -> str:
@@ -173,10 +198,31 @@ def check(db_path: pathlib.Path, gz_path: pathlib.Path) -> list[str]:
     with gzip.open(gz_path, "rb") as stream:
         for chunk in iter(lambda: stream.read(1 << 20), b""):
             unpacked_hash.update(chunk)
-    if unpacked_hash.hexdigest() != _sha256(db_path):
+    db_hash = _sha256(db_path)
+    if unpacked_hash.hexdigest() != db_hash:
         problems.append(
             f"{gz_path.name} does not decode to {db_path.name}; re-run the pack step"
         )
+    manifest = manifest_path(db_path)
+    if not manifest.exists():
+        problems.append(
+            f"missing {manifest.name}; run scripts/prepare_bible_db.py to stamp the build"
+        )
+    else:
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            if data.get("format") != 1:
+                problems.append(f"{manifest.name} has an unsupported format")
+            if data.get("sha256") != db_hash:
+                problems.append(
+                    f"{manifest.name} does not match {db_path.name}; re-run the pack step"
+                )
+            if data.get("size") != db_path.stat().st_size:
+                problems.append(
+                    f"{manifest.name} size does not match {db_path.name}; re-run the pack step"
+                )
+        except (OSError, ValueError) as error:
+            problems.append(f"unreadable {manifest.name}: {error}")
     return problems
 
 

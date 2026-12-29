@@ -18,6 +18,7 @@ Covers the properties the shrink work depends on:
 from __future__ import annotations
 
 import gzip
+import json
 import pathlib
 import sqlite3
 import sys
@@ -178,6 +179,25 @@ class PrepareBibleDbTest(unittest.TestCase):
         prep.pack(self.db_path, gz_path)
         problems = prep.check(self.db_path, gz_path)
         self.assertTrue(any("not compacted" in problem for problem in problems))
+
+    def test_pack_writes_a_manifest_tied_to_the_database_content(self) -> None:
+        gz_path = self.db_path.with_name(self.db_path.name + ".gz")
+        prep.compact(self.db_path)
+        prep.pack(self.db_path, gz_path)
+        manifest = prep.manifest_path(self.db_path)
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        self.assertEqual(data["format"], 1)
+        self.assertEqual(data["sha256"], prep._sha256(self.db_path))
+        self.assertEqual(data["size"], self.db_path.stat().st_size)
+        self.assertEqual(prep.check(self.db_path, gz_path), [])
+
+        # A stale manifest must fail the release gate.
+        db = sqlite3.connect(self.db_path)
+        db.execute("UPDATE syntax_trees SET verses = verses + 1 WHERE book_id = 'GEN'")
+        db.commit()
+        db.close()
+        problems = prep.check(self.db_path, gz_path)
+        self.assertTrue(any("manifest" in problem for problem in problems))
 
 
 class SyntaxCoverageTest(unittest.TestCase):

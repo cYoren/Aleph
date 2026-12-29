@@ -36,6 +36,7 @@ migrate_working_dir/
 # Large files
 assets/*.db
 assets/*.db.gz
+assets/*_manifest.json
 *.db
 *.db.gz
 
