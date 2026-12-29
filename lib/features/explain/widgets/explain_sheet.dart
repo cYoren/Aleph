@@ -229,10 +229,12 @@ class _Body extends StatelessWidget {
         final message = switch (failure) {
           ExplainFailure.offline => l10n.explainErrorOffline,
           ExplainFailure.rateLimited => l10n.explainErrorRateLimited,
+          ExplainFailure.notConsented => l10n.explainErrorDisabled,
+          ExplainFailure.misconfigured => l10n.explainErrorMisconfigured,
           _ => l10n.explainErrorGeneric,
         };
         return Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -252,6 +254,33 @@ class _Body extends StatelessWidget {
                 FilledButton.tonal(
                   onPressed: onRetry,
                   child: Text(l10n.explainRetry),
+                ),
+              ],
+            ),
+          ),
+        );
+
+      case ExplainLimitReached(:final resetsAt):
+        final timeLabel = MaterialLocalizations.of(context).formatTimeOfDay(
+          TimeOfDay.fromDateTime(resetsAt),
+          alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+        );
+        return Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.hourglass_empty,
+                  size: 36,
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.explainLimitReset(timeLabel),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colorScheme.onSurfaceVariant),
                 ),
               ],
             ),

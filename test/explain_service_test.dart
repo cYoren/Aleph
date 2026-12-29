@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:original_bible/features/explain/explain_health.dart';
 import 'package:original_bible/features/explain/explain_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,7 +50,7 @@ void main() {
   // The service records every  call's outcome for the diagnostics screen, and that
   // write goes through SharedPreferences.
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() => SharedPreferences.setMockInitialValues({'aiExplainEnabled': true}));
 
   group('configuration', () {
     test('reports unconfigured when no key was compiled in', () {
@@ -74,6 +75,48 @@ void main() {
             (e) => e.failure,
             'failure',
             ExplainFailure.notConfigured,
+          ),
+        ),
+      );
+      expect(called, isFalse);
+    });
+
+    test('refuses to call the network when AI consent is off', () async {
+      SharedPreferences.setMockInitialValues({'aiExplainEnabled': false});
+      var called = false;
+      final service = _service((_) async {
+        called = true;
+        return _completion('x');
+      });
+
+      await expectLater(
+        _explain(service),
+        throwsA(
+          isA<ExplainException>().having(
+            (e) => e.failure,
+            'failure',
+            ExplainFailure.notConsented,
+          ),
+        ),
+      );
+      expect(called, isFalse);
+    });
+
+    test('a failed consent read is not consent', () async {
+      SharedPreferences.setMockInitialValues({});
+      var called = false;
+      final service = _service((_) async {
+        called = true;
+        return _completion('x');
+      });
+
+      await expectLater(
+        _explain(service),
+        throwsA(
+          isA<ExplainException>().having(
+            (e) => e.failure,
+            'failure',
+            ExplainFailure.notConsented,
           ),
         ),
       );
@@ -198,6 +241,44 @@ void main() {
               .having((e) => e.failure, 'failure', ExplainFailure.badKey),
         ),
       );
+    });
+
+    test('maps a missing proxy binding 503 to a named misconfigured state',
+        () async {
+      final service = _service(
+        (_) async => http.Response(
+          '{"error":"missing_binding","binding":"LIMITER"}',
+          503,
+        ),
+      );
+      await expectLater(
+        _explain(service),
+        throwsA(
+          isA<ExplainException>().having(
+            (e) => e.failure,
+            'failure',
+            ExplainFailure.misconfigured,
+          ),
+        ),
+      );
+    });
+
+    test('an upstream 503 stays a recorded uncertain failure', () async {
+      SharedPreferences.setMockInitialValues({'aiExplainEnabled': true});
+      final service = _service(
+        (_) async => http.Response('{"error":"overloaded"}', 503),
+      );
+      await expectLater(
+        _explain(service),
+        throwsA(
+          isA<ExplainException>()
+              .having((e) => e.failure, 'failure', ExplainFailure.failed)
+              .having((e) => e.uncertain, 'uncertain', isTrue),
+        ),
+      );
+      final samples = await ExplainHealthStore().samples();
+      expect(samples, hasLength(1));
+      expect(samples.single.outcome, ExplainOutcome.error);
     });
 
     test('maps 429 to rate limited, which a free tier will hit', () async {

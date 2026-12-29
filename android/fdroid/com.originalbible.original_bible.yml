@@ -11,6 +11,8 @@
 Categories:
   - Reading
 License: AGPL-3.0-only
+AntiFeatures:
+  - NonFreeNet
 AuthorName: Dr. Gustavo C. Marcelino
 SourceCode: https://github.com/cYoren/Aleph
 IssueTracker: https://github.com/cYoren/Aleph/issues
@@ -31,10 +33,13 @@ Description: |
   * Spaced-repetition vocabulary decks and parsing quizzes
   * Syntax trees for the Greek New Testament and 340,000+ cross references
   * Eight interface languages and eight Bible translations
-  * Everything works offline: no account, no ads
+  * Works offline: no account, no ads
 
-  The F-Droid build omits the store-only plugins: there is no tip jar, no
-  in-app review prompt, and no Shorebird over-the-air updater.
+  Release builds send crash reports unless switched off in Settings, and
+  carry an off-by-default switch for anonymous usage counts. The F-Droid build
+  omits the store-only plugins: there is no tip jar, no in-app review prompt,
+  and no Shorebird over-the-air updater. The AI tutor is not configured in
+  this build.
 
 RepoType: git
 Repo: https://github.com/cYoren/Aleph.git

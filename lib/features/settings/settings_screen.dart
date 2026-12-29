@@ -425,15 +425,43 @@ class SettingsScreen extends ConsumerWidget {
           // Only when this build has somewhere to send the counts: the proxy,
           // or PostHog (whose key always ships). Never a dead switch.
           if (UsageEvents.isConfigured)
-            SwitchListTile(
-              secondary: const Icon(Icons.bar_chart_outlined),
-              title: Text(l10n.usageSharingTitle),
-              subtitle: Text(l10n.usageSharingSubtitle),
-              value: ref.watch(usageSharingProvider),
-              onChanged: (bool value) {
-                ref.read(usageSharingProvider.notifier).set(value);
+            Consumer(
+              builder: (context, ref, _) {
+                final sharing = ref.watch(usageSharingProvider);
+                return SwitchListTile(
+                  secondary: const Icon(Icons.bar_chart_outlined),
+                  title: Text(l10n.usageSharingTitle),
+                  subtitle: Text(l10n.usageSharingSubtitle),
+                  value: sharing.enabled,
+                  onChanged: !sharing.loaded || sharing.busy
+                      ? null
+                      : (bool value) async {
+                          final ok = await ref
+                              .read(usageSharingProvider.notifier)
+                              .set(value);
+                          if (!ok && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.settingsSaveFailed)),
+                            );
+                          }
+                        },
+                );
               },
             ),
+          SwitchListTile(
+            secondary: const Icon(Icons.bug_report_outlined),
+            title: Text(l10n.crashReportingTitle),
+            subtitle: Text(l10n.crashReportingSubtitle),
+            value: settings.crashReportingEnabled,
+            onChanged: (bool value) async {
+              final ok = await notifier.setCrashReportingEnabled(value);
+              if (!ok && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.settingsSaveFailed)),
+                );
+              }
+            },
+          ),
           // Only shown when a key was compiled into this build; otherwise the
           // feature does not exist and the setting would be a dead switch.
           if (ref.watch(explainConfiguredProvider)) ...[
@@ -446,9 +474,18 @@ class SettingsScreen extends ConsumerWidget {
             // real StoreKit / Play Billing entitlement to set it.
             Builder(
               builder: (context) {
+                final now = ref.watch(clockProvider)();
                 final remaining = ref.watch(explainRemainingTodayProvider);
+                final resetLabel = MaterialLocalizations.of(context)
+                    .formatTimeOfDay(
+                      TimeOfDay.fromDateTime(nextAiReset(now)),
+                      alwaysUse24HourFormat:
+                          MediaQuery.alwaysUse24HourFormatOf(context),
+                    );
                 final subtitle = settings.aiExplainEnabled && remaining != null
-                    ? l10n.explainFreeRemaining(remaining)
+                    ? (remaining > 0
+                          ? l10n.explainFreeRemaining(remaining)
+                          : l10n.explainLimitReset(resetLabel))
                     : l10n.explainSettingDesc;
 
                 return SwitchListTile(
@@ -456,8 +493,13 @@ class SettingsScreen extends ConsumerWidget {
                   title: Text(l10n.explainSettingTitle),
                   subtitle: Text(subtitle),
                   value: settings.aiExplainEnabled,
-                  onChanged: (bool value) {
-                    notifier.setAiExplainEnabled(value);
+                  onChanged: (bool value) async {
+                    final ok = await notifier.setAiExplainEnabled(value);
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.settingsSaveFailed)),
+                      );
+                    }
                   },
                 );
               },

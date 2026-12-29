@@ -1,7 +1,12 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/settings_prefs.dart';
 import '../../shared/utils/hebrew_display.dart';
 import '../../shared/utils/reading_tradition.dart';
 
@@ -75,6 +80,28 @@ String defaultTranslationForLanguage(String languageCode) {
   );
 }
 
+/// Clock seam for daily quotas and reset times, overridable in tests.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// The yyyy-mm-dd key used for the daily AI allowance.
+String aiUsageDayKey(DateTime now) {
+  final month = now.month.toString().padLeft(2, '0');
+  final day = now.day.toString().padLeft(2, '0');
+  return '${now.year}-$month-$day';
+}
+
+/// The next local midnight, when the daily AI allowance resets.
+DateTime nextAiReset(DateTime now) =>
+    DateTime(now.year, now.month, now.day + 1);
+
+enum AiQuotaStatus { reserved, limitReached, failed }
+
+class AiQuotaReservation {
+  const AiQuotaReservation(this.status, this.day);
+  final AiQuotaStatus status;
+  final String day;
+}
+
 // State model
 class SettingsState {
   final ThemeMode themeMode;
@@ -130,6 +157,16 @@ class SettingsState {
   /// Free-tier usage, reset each day.
   final int aiExplainUsedToday;
 
+  /// Whether crash reports (Sentry) may be initialised on the next launch.
+  ///
+  /// Defaults to true so existing installs keep today's behaviour until they
+  /// switch it off. A failed settings load forces this false.
+  final bool crashReportingEnabled;
+
+  /// True when stored preferences could not be read. Startup shows a retry
+  /// state instead of replaying onboarding or treating defaults as consent.
+  final bool loadFailed;
+
   /// Day the counter above belongs to, as yyyy-mm-dd.
   final String aiExplainUsageDay;
 
@@ -157,6 +194,8 @@ class SettingsState {
     this.aiProUnlocked = false,
     this.aiExplainUsedToday = 0,
     this.aiExplainUsageDay = '',
+    this.crashReportingEnabled = true,
+    this.loadFailed = false,
     this.hasManuallySelectedTranslation = false,
     this.isLoaded = false,
   });
@@ -182,6 +221,8 @@ class SettingsState {
     bool? aiProUnlocked,
     int? aiExplainUsedToday,
     String? aiExplainUsageDay,
+    bool? crashReportingEnabled,
+    bool? loadFailed,
     bool? hasManuallySelectedTranslation,
     bool? isLoaded,
   }) {
@@ -207,6 +248,9 @@ class SettingsState {
       aiProUnlocked: aiProUnlocked ?? this.aiProUnlocked,
       aiExplainUsedToday: aiExplainUsedToday ?? this.aiExplainUsedToday,
       aiExplainUsageDay: aiExplainUsageDay ?? this.aiExplainUsageDay,
+      crashReportingEnabled:
+          crashReportingEnabled ?? this.crashReportingEnabled,
+      loadFailed: loadFailed ?? this.loadFailed,
       hasManuallySelectedTranslation:
           hasManuallySelectedTranslation ?? this.hasManuallySelectedTranslation,
       isLoaded: isLoaded ?? this.isLoaded,
@@ -216,13 +260,21 @@ class SettingsState {
 
 // Provider
 class SettingsNotifier extends StateNotifier<SettingsState> {
-  SettingsNotifier() : super(const SettingsState()) {
+  SettingsNotifier({DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const SettingsState()) {
     _loadSettings();
   }
+
+  final DateTime Function() _clock;
+  Future<void> _quotaWrites = Future<void>.value();
 
   Future<void> _loadSettings() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (!settingsPreferencesReadable(prefs)) {
+        throw StateError('settings preferences could not be read');
+      }
       final themeIndex = prefs.getInt('themeMode') ?? 0;
       final fontSize = prefs.getDouble('fontSize') ?? 18.0;
       final storedTranslation = prefs.getString('translation');
@@ -248,8 +300,22 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       final hasSeenReadingHint = prefs.getBool('hasSeenReadingHint') ?? false;
       final aiExplainEnabled = prefs.getBool('aiExplainEnabled') ?? false;
       final aiProUnlocked = prefs.getBool('aiProUnlocked') ?? false;
-      final aiExplainUsedToday = prefs.getInt('aiExplainUsedToday') ?? 0;
-      final aiExplainUsageDay = prefs.getString('aiExplainUsageDay') ?? '';
+      var aiExplainUsedToday = prefs.getInt('aiExplainUsedToday') ?? 0;
+      var aiExplainUsageDay = prefs.getString('aiExplainUsageDay') ?? '';
+      final quotaRaw = prefs.getString('aiExplainQuota');
+      if (quotaRaw != null && quotaRaw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(quotaRaw);
+          if (decoded is Map &&
+              decoded['day'] is String &&
+              decoded['used'] is int) {
+            aiExplainUsageDay = decoded['day'] as String;
+            aiExplainUsedToday = decoded['used'] as int;
+          }
+        } catch (_) {}
+      }
+      final crashReportingEnabled =
+          prefs.getBool('crashReportingEnabled') ?? true;
       final hasManuallySelectedTranslation =
           prefs.getBool('hasManuallySelectedTranslation') ?? false;
 
@@ -297,11 +363,53 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
         aiProUnlocked: aiProUnlocked,
         aiExplainUsedToday: aiExplainUsedToday,
         aiExplainUsageDay: aiExplainUsageDay,
+        crashReportingEnabled: crashReportingEnabled,
         hasManuallySelectedTranslation: hasManuallySelectedTranslation,
         isLoaded: true,
       );
     } catch (_) {
-      state = state.copyWith(isLoaded: true);
+      // A failed load must never look like consent or replay onboarding.
+      state = const SettingsState(
+        isLoaded: true,
+        loadFailed: true,
+        crashReportingEnabled: false,
+      );
+    }
+  }
+
+  /// Retries loading settings after a failed read.
+  Future<void> reload() async {
+    state = const SettingsState();
+    await _loadSettings();
+  }
+
+  Future<SharedPreferences?> _prefsForSave() async {
+    try {
+      return await SharedPreferences.getInstance();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists a bool first and only then updates the in-memory state. Returns
+  /// false when the write failed, reverting the optimistic plugin cache.
+  Future<bool> _saveBool(String key, bool value) async {
+    final prefs = await _prefsForSave();
+    if (prefs == null) return false;
+    try {
+      final saved = await prefs.setBool(key, value);
+      if (!saved) {
+        try {
+          await prefs.reload();
+        } catch (_) {}
+        return false;
+      }
+      return true;
+    } catch (_) {
+      try {
+        await prefs.reload();
+      } catch (_) {}
+      return false;
     }
   }
 
@@ -479,10 +587,18 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setBool('showWordConnections', enabled);
   }
 
-  Future<void> setAiExplainEnabled(bool enabled) async {
+  Future<bool> setAiExplainEnabled(bool enabled) async {
+    if (!await _saveBool('aiExplainEnabled', enabled)) return false;
     state = state.copyWith(aiExplainEnabled: enabled);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('aiExplainEnabled', enabled);
+    return true;
+  }
+
+  /// Saves the crash reporting switch. Startup reads the same key before
+  /// initialising Sentry.
+  Future<bool> setCrashReportingEnabled(bool enabled) async {
+    if (!await _saveBool('crashReportingEnabled', enabled)) return false;
+    state = state.copyWith(crashReportingEnabled: enabled);
+    return true;
   }
 
   Future<void> setAiProUnlocked(bool unlocked) async {
@@ -491,23 +607,76 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setBool('aiProUnlocked', unlocked);
   }
 
-  /// Records one free-tier explanation, rolling the counter over at midnight.
-  Future<void> recordAiExplainUse() async {
-    final today = _todayKey();
-    final isNewDay = state.aiExplainUsageDay != today;
-    final used = isNewDay ? 1 : state.aiExplainUsedToday + 1;
-
+  /// Claims one free explanation before the request is sent.
+  ///
+  /// The in-memory check and increment happen without an await between them,
+  /// so two taps cannot both slip past the limit. The write is persisted
+  /// before this returns reserved; a failed write rolls the claim back.
+  Future<AiQuotaReservation> reserveAiExplainUse({required int limit}) async {
+    final today = aiUsageDayKey(_clock());
+    if (state.loadFailed) {
+      return AiQuotaReservation(AiQuotaStatus.failed, today);
+    }
+    final usedToday = state.aiExplainUsageDay == today
+        ? state.aiExplainUsedToday
+        : 0;
+    if (usedToday >= limit) {
+      return AiQuotaReservation(AiQuotaStatus.limitReached, today);
+    }
+    final used = usedToday + 1;
     state = state.copyWith(aiExplainUsedToday: used, aiExplainUsageDay: today);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('aiExplainUsedToday', used);
-    await prefs.setString('aiExplainUsageDay', today);
+    final saved = await _persistQuota(used, today);
+    if (!saved) {
+      await _decrementInMemory(today);
+      return AiQuotaReservation(AiQuotaStatus.failed, today);
+    }
+    return AiQuotaReservation(AiQuotaStatus.reserved, today);
   }
 
-  static String _todayKey() {
-    final now = DateTime.now();
-    final month = now.month.toString().padLeft(2, '0');
-    final day = now.day.toString().padLeft(2, '0');
-    return '${now.year}-$month-$day';
+  /// Returns a reservation after a definite failure (the request did not
+  /// reach the model). Only the reservation's own day is decremented.
+  Future<void> releaseAiExplainReservation(String day) async {
+    if (state.aiExplainUsageDay != day) return;
+    final used = state.aiExplainUsedToday;
+    if (used <= 0) return;
+    final next = used - 1;
+    state = state.copyWith(aiExplainUsedToday: next, aiExplainUsageDay: day);
+    await _persistQuota(next, day);
+  }
+
+  Future<void> _decrementInMemory(String day) async {
+    if (state.aiExplainUsageDay != day) return;
+    final used = state.aiExplainUsedToday;
+    if (used <= 0) return;
+    final next = used - 1;
+    state = state.copyWith(aiExplainUsedToday: next, aiExplainUsageDay: day);
+    await _persistQuota(next, day);
+  }
+
+  Future<bool> _persistQuota(int used, String day) {
+    final completer = Completer<bool>();
+    _quotaWrites = _quotaWrites.then((_) async {
+      var ok = false;
+      try {
+        final prefs = await _prefsForSave();
+        if (prefs != null) {
+          // One value, so day and count cannot disagree after a failed write.
+          ok = await prefs.setString(
+            'aiExplainQuota',
+            jsonEncode({'day': day, 'used': used}),
+          );
+          if (!ok) {
+            try {
+              await prefs.reload();
+            } catch (_) {}
+          }
+        }
+      } catch (_) {
+        ok = false;
+      }
+      if (!completer.isCompleted) completer.complete(ok);
+    });
+    return completer.future;
   }
 
   Future<void> dismissReadingHint() async {
@@ -519,6 +688,6 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
 
 final settingsProvider = StateNotifierProvider<SettingsNotifier, SettingsState>(
   (ref) {
-    return SettingsNotifier();
+    return SettingsNotifier(clock: ref.watch(clockProvider));
   },
 );

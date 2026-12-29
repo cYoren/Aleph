@@ -1,6 +1,8 @@
 /// State for the opt-in AI passage explanation.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -62,20 +64,13 @@ final explainRemainingTodayProvider = Provider<int?>((ref) {
   if (limit == null) return null;
 
   final settings = ref.watch(settingsProvider);
-  final today = _todayKey();
+  final today = aiUsageDayKey(ref.watch(clockProvider)());
   final used = settings.aiExplainUsageDay == today
       ? settings.aiExplainUsedToday
       : 0;
   final remaining = limit - used;
   return remaining < 0 ? 0 : remaining;
 });
-
-String _todayKey() {
-  final now = DateTime.now();
-  final month = now.month.toString().padLeft(2, '0');
-  final day = now.day.toString().padLeft(2, '0');
-  return '${now.year}-$month-$day';
-}
 
 /// Health of every model this device has actually used.
 final explainHealthProvider = FutureProvider<List<ModelHealth>>((ref) async {
@@ -118,31 +113,75 @@ class ExplainFailed extends ExplainState {
   final ExplainFailure failure;
 }
 
+/// The free allowance for today is spent. Shows when it resets next.
+class ExplainLimitReached extends ExplainState {
+  const ExplainLimitReached(this.resetsAt);
+  final DateTime resetsAt;
+}
+
 class ExplainNotifier extends StateNotifier<ExplainState> {
   ExplainNotifier(
     this._service,
     this._languageName,
-    this._config,
-    this._onUsed,
-  ) : super(const ExplainIdle());
+    this._config, {
+    required this.reserve,
+    required this.release,
+    required this.now,
+  }) : super(const ExplainIdle());
 
   final ExplainService _service;
   final String _languageName;
   final ExplainModelConfig _config;
-
-  /// Called after a successful free-tier call so the daily counter advances.
-  final Future<void> Function() _onUsed;
+  final Future<AiQuotaReservation> Function(int limit) reserve;
+  final Future<void> Function(String day) release;
+  final DateTime Function() now;
 
   ExplainModelConfig get config => _config;
 
   /// Guards against a slow response landing after the reader moved on.
   int _generation = 0;
 
+  /// Completes to abort the HTTP request when the sheet closes, the consent
+  /// switches off, or another request replaces this one.
+  Completer<void>? _abort;
+
   Future<void> request(ExplainRequest request) async {
+    // A double tap while one request is in flight must not start a second
+    // request or claim a second daily use.
+    if (state is ExplainLoading) return;
     final generation = ++_generation;
+    if (_abort != null && !_abort!.isCompleted) _abort!.complete();
+    final abort = Completer<void>();
+    _abort = abort;
     state = const ExplainLoading();
 
+    AiQuotaReservation? reservation;
     try {
+      if (!await _service.hasConsent()) {
+        if (generation != _generation || !mounted) return;
+        state = const ExplainFailed(ExplainFailure.notConsented);
+        return;
+      }
+
+      if (!_config.isUnlimited) {
+        reservation = await reserve(_config.dailyLimit!);
+        if (generation != _generation || !mounted) {
+          // Nothing was sent, so a claimed use is a definite failure.
+          if (reservation.status == AiQuotaStatus.reserved) {
+            await _safeRelease(reservation.day);
+          }
+          return;
+        }
+        if (reservation.status == AiQuotaStatus.limitReached) {
+          state = ExplainLimitReached(nextAiReset(now()));
+          return;
+        }
+        if (reservation.status == AiQuotaStatus.failed) {
+          state = const ExplainFailed(ExplainFailure.failed);
+          return;
+        }
+      }
+
       final text = await _service.explain(
         reference: request.reference,
         originalText: request.originalText,
@@ -150,37 +189,71 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
         isHebrew: request.isHebrew,
         languageName: _languageName,
         config: _config,
+        abortTrigger: abort.future,
       );
       if (generation != _generation || !mounted) return;
       state = ExplainReady(text);
-
-      // Only a successful call counts against the free allowance; a failure
-      // the reader did not get an answer from should not cost them one.
-      if (!_config.isUnlimited) {
-        await _onUsed();
-      }
     } on ExplainException catch (e) {
+      // Definite failures (the model did not answer) return the reserved use.
+      // Timeouts, aborts, malformed 200s and empty answers stay counted
+      // because the request may already have reached the model.
+      if (reservation != null &&
+          reservation.status == AiQuotaStatus.reserved &&
+          !e.uncertain) {
+        await _safeRelease(reservation.day);
+      }
       if (generation != _generation || !mounted) return;
       state = ExplainFailed(e.failure);
     } catch (_) {
+      // An unknown outcome may have reached the model: keep the reservation.
       if (generation != _generation || !mounted) return;
       state = const ExplainFailed(ExplainFailure.failed);
+    } finally {
+      if (identical(_abort, abort)) _abort = null;
+      if (!abort.isCompleted) abort.complete();
+    }
+  }
+
+  Future<void> _safeRelease(String day) async {
+    try {
+      await release(day);
+    } catch (_) {
+      // A disposed provider must not turn a failed request into an unhandled
+      // exception; the captured settings notifier normally handles this.
     }
   }
 
   void reset() {
     _generation++;
+    if (_abort != null && !_abort!.isCompleted) _abort!.complete();
+    _abort = null;
     if (mounted) state = const ExplainIdle();
+  }
+
+  @override
+  void dispose() {
+    if (_abort != null && !_abort!.isCompleted) _abort!.complete();
+    _abort = null;
+    super.dispose();
   }
 }
 
 final explainProvider =
     StateNotifierProvider<ExplainNotifier, ExplainState>((ref) {
   final language = ref.watch(settingsProvider.select((s) => s.appLanguage));
+  // Rebuild (and dispose the old notifier, aborting its request) when the
+  // reader turns AI explanations off.
+  ref.watch(settingsProvider.select((s) => s.aiExplainEnabled));
+  // Capture the settings notifier now: the closures below can outlive this
+  // provider's Ref when the provider is disposed mid-request.
+  final settings = ref.read(settingsProvider.notifier);
+  final clock = ref.watch(clockProvider);
   return ExplainNotifier(
     ref.watch(explainServiceProvider),
     kExplainLanguageNames[language] ?? 'English',
     ref.watch(explainModelProvider),
-    () => ref.read(settingsProvider.notifier).recordAiExplainUse(),
+    reserve: (limit) => settings.reserveAiExplainUse(limit: limit),
+    release: (day) => settings.releaseAiExplainReservation(day),
+    now: clock,
   );
 });

@@ -197,6 +197,12 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
+  /// No description provided for @settingsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this setting. Try again.'**
+  String get settingsSaveFailed;
+
   /// No description provided for @translation.
   ///
   /// In en, this message translates to:
@@ -1328,13 +1334,13 @@ abstract class AppLocalizations {
   /// No description provided for @explainSettingDesc.
   ///
   /// In en, this message translates to:
-  /// **'Off by default. When on, the passage you are reading is sent over the internet to be explained. Everything else in this app works fully offline.'**
+  /// **'Off by default. When on, the passage you are reading is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet.'**
   String get explainSettingDesc;
 
   /// No description provided for @explainErrorOffline.
   ///
   /// In en, this message translates to:
-  /// **'No connection. This is the only feature that needs one.'**
+  /// **'No connection. The AI tutor needs the internet.'**
   String get explainErrorOffline;
 
   /// No description provided for @explainErrorRateLimited.
@@ -1348,6 +1354,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The explanation could not be produced.'**
   String get explainErrorGeneric;
+
+  /// No description provided for @explainErrorDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'AI explanations are turned off in Settings.'**
+  String get explainErrorDisabled;
+
+  /// No description provided for @explainErrorMisconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI service is not set up right now. Try again later.'**
+  String get explainErrorMisconfigured;
 
   /// No description provided for @explainRetry.
   ///
@@ -1372,6 +1390,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ve used today\'s free explanations.'**
   String get explainLimitReached;
+
+  /// No description provided for @explainLimitReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit reached. Free explanations reset at {time}.'**
+  String explainLimitReset(String time);
 
   /// No description provided for @explainUpgradeTitle.
   ///
@@ -1424,8 +1448,20 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAiPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'This is the only part of the app that uses the internet: the verse you ask about is sent to be explained. Everything else — the text, dictionaries, grammar, audio — works fully offline. You can change this any time in Settings.'**
+  /// **'When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; crash reports and usage counts have their own switches in Settings. Everything else works offline.'**
   String get onboardingAiPrivacy;
+
+  /// No description provided for @onboardingPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash reports and privacy'**
+  String get onboardingPrivacyTitle;
+
+  /// No description provided for @onboardingPrivacyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings; changes apply when the app starts again.'**
+  String get onboardingPrivacyDesc;
 
   /// Verse menu action: start reading the chapter aloud at this verse instead of the first one.
   ///
@@ -1802,8 +1838,20 @@ abstract class AppLocalizations {
   /// No description provided for @usageSharingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Which features get used, and which book of the Bible is opened. Never the chapter or the verse, and nothing that identifies you.'**
+  /// **'Which features get used, and which book of the Bible is opened. Never the chapter or the verse, and nothing that identifies you. Turning it off sends one final count and erases the anonymous id.'**
   String get usageSharingSubtitle;
+
+  /// No description provided for @crashReportingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send crash reports'**
+  String get crashReportingTitle;
+
+  /// No description provided for @crashReportingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send crash details so crashes get fixed. Never verse text, questions or browsing history. The change applies when the app starts again.'**
+  String get crashReportingSubtitle;
 
   /// Aleph support (donation) sheet
   ///

@@ -59,6 +59,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settings => 'Настройки';
 
   @override
+  String get settingsSaveFailed =>
+      'Не удалось сохранить эту настройку. Повторите попытку.';
+
+  @override
   String get translation => 'Перевод';
 
   @override
@@ -733,11 +737,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'По умолчанию выключено. При включении читаемый отрывок отправляется через интернет для объяснения. Всё остальное в приложении работает полностью офлайн.';
+      'По умолчанию выключено. При включении читаемый отрывок отправляется через интернет для объяснения. Отчёты о сбоях, необязательная статистика использования, чаевые и проверка обновлений тоже используют интернет.';
 
   @override
   String get explainErrorOffline =>
-      'Нет соединения. Это единственная функция, которой оно требуется.';
+      'Нет соединения. ИИ-наставнику нужен интернет.';
 
   @override
   String get explainErrorRateLimited =>
@@ -745,6 +749,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get explainErrorGeneric => 'Не удалось получить объяснение.';
+
+  @override
+  String get explainErrorDisabled => 'ИИ-объяснения отключены в настройках.';
+
+  @override
+  String get explainErrorMisconfigured =>
+      'ИИ-сервис сейчас не настроен. Повторите попытку позже.';
 
   @override
   String get explainRetry => 'Повторить';
@@ -761,6 +772,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get explainLimitReached =>
       'Вы использовали бесплатные объяснения на сегодня.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Достигнут дневной лимит. Бесплатные объяснения сбросятся в $time.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Без ограничений и с более сильной моделью';
@@ -790,7 +806,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Это единственная часть приложения, использующая интернет: стих, о котором вы спрашиваете, отправляется для объяснения. Всё остальное — текст, словари, грамматика, аудио — работает полностью офлайн. Это можно изменить в любой момент в настройках.';
+      'При включении стих, о котором вы спрашиваете, отправляется через интернет для объяснения. Отчёты о сбоях, необязательная статистика использования, чаевые и проверка обновлений тоже используют интернет; у отчётов о сбоях и статистики использования есть свои переключатели в настройках. Всё остальное работает офлайн.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Отчёты о сбоях и конфиденциальность';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph по умолчанию отправляет отчёты о сбоях, чтобы их исправляли. Никогда текст стихов, вопросы или историю чтения. Это можно изменить в любой момент в настройках; изменение применится при следующем запуске приложения.';
 
   @override
   String get reciteFromHere => 'Читать вслух отсюда';
@@ -1039,7 +1062,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Какие функции используются и какая книга Библии открывается. Никогда не глава или стих, и ничего, что вас идентифицирует.';
+      'Какие функции используются и какая книга Библии открывается. Никогда не глава или стих, и ничего, что вас идентифицирует. При отключении отправляется один последний подсчёт, а анонимный идентификатор удаляется.';
+
+  @override
+  String get crashReportingTitle => 'Отправлять отчёты о сбоях';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Отправляет сведения о сбоях, чтобы их исправляли. Никогда текст стихов, вопросы или историю чтения. Изменение применится при следующем запуске приложения.';
 
   @override
   String get supportTitle => 'Поддержать Aleph';

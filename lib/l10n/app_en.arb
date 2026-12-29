@@ -15,6 +15,7 @@
   "onboardingTapTitle": "Tap Any Word",
   "onboardingTapDesc": "Tap any word to see its definition, pronunciation, and grammatical information. Long-press a word for a quick meaning without leaving your place.",
   "settings": "Settings",
+  "settingsSaveFailed": "Could not save this setting. Try again.",
   "translation": "Translation",
   "pronunciation": "Show Pronunciation",
   "pronunciationDesc": "Display transliteration above words",
@@ -356,10 +357,12 @@
   "explainLoading": "Reading the passage…",
   "explainDisclaimer": "Written by AI. It can be wrong — check it against the text.",
   "explainSettingTitle": "AI passage explanation",
-  "explainSettingDesc": "Off by default. When on, the passage you are reading is sent over the internet to be explained. Everything else in this app works fully offline.",
-  "explainErrorOffline": "No connection. This is the only feature that needs one.",
+  "explainSettingDesc": "Off by default. When on, the passage you are reading is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet.",
+  "explainErrorOffline": "No connection. The AI tutor needs the internet.",
   "explainErrorRateLimited": "Too many requests just now. Try again in a moment.",
   "explainErrorGeneric": "The explanation could not be produced.",
+  "explainErrorDisabled": "AI explanations are turned off in Settings.",
+  "explainErrorMisconfigured": "The AI service is not set up right now. Try again later.",
   "explainRetry": "Try again",
   "explainLowQuality": "This answer looks off. Try again — and if it keeps happening, the model may need changing.",
   "explainFreeRemaining": "{count} free explanations left today",
@@ -371,6 +374,14 @@
     }
   },
   "explainLimitReached": "You've used today's free explanations.",
+  "explainLimitReset": "Daily limit reached. Free explanations reset at {time}.",
+  "@explainLimitReset": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "explainUpgradeTitle": "Unlimited, and a sharper model",
   "explainDiagnosticsTitle": "AI diagnostics",
   "explainDiagnosticsDesc": "Success rate and speed of the model answering your questions. Check here if answers seem worse than usual.",
@@ -379,7 +390,9 @@
   "onboardingAiTitle": "Ask about any passage",
   "onboardingAiDesc": "A tutor trained on your question: what does the Hebrew actually say, what does the Greek carry that English cannot. Tap the ✨ on any verse.",
   "onboardingAiToggle": "Enable the AI tutor",
-  "onboardingAiPrivacy": "This is the only part of the app that uses the internet: the verse you ask about is sent to be explained. Everything else — the text, dictionaries, grammar, audio — works fully offline. You can change this any time in Settings.",
+  "onboardingAiPrivacy": "When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; crash reports and usage counts have their own switches in Settings. Everything else works offline.",
+  "onboardingPrivacyTitle": "Crash reports and privacy",
+  "onboardingPrivacyDesc": "Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings; changes apply when the app starts again.",
   "reciteFromHere": "Recite from here",
   "@reciteFromHere": {
     "description": "Verse menu action: start reading the chapter aloud at this verse instead of the first one."
@@ -594,7 +607,9 @@
     }
   },
   "usageSharingTitle": "Share anonymous usage counts",
-  "usageSharingSubtitle": "Which features get used, and which book of the Bible is opened. Never the chapter or the verse, and nothing that identifies you.",
+  "usageSharingSubtitle": "Which features get used, and which book of the Bible is opened. Never the chapter or the verse, and nothing that identifies you. Turning it off sends one final count and erases the anonymous id.",
+  "crashReportingTitle": "Send crash reports",
+  "crashReportingSubtitle": "Send crash details so crashes get fixed. Never verse text, questions or browsing history. The change applies when the app starts again.",
   "supportTitle": "Support Aleph",
   "@supportTitle": {
     "description": "Aleph support (donation) sheet"

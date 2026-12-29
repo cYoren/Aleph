@@ -203,13 +203,16 @@ void main() {
     expect(find.text('The beginning.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('two steps persist completion and land on home', (
+  testWidgets('three steps persist completion and land on home', (
     tester,
   ) async {
     await _start(tester);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Which scriptures are you reading?'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Crash reports and privacy'), findsOneWidget);
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
     expect(find.text('On-ramp destination'), findsNothing);
@@ -224,17 +227,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('On-ramp destination'), findsNothing);
   });
-  testWidgets('configured AI still presents its choice and privacy note', (
+  testWidgets('crash-report disclosure appears even without AI configured', (
     tester,
   ) async {
-    await _start(tester, ai: true);
+    await _start(tester, ai: false);
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
     }
-    expect(find.byType(SwitchListTile), findsOneWidget);
+    expect(find.text('Crash reports and privacy'), findsOneWidget);
     expect(
-      find.textContaining('This is the only part of the app'),
+      find.textContaining('Aleph sends crash reports by default'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(SwitchListTile, 'Send crash reports'),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Send crash reports'));
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('crashReportingEnabled'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('configured AI still presents its choice and privacy note', (
+    tester,
+  ) async {
+    await _start(tester, ai: true);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+    }
+    expect(
+      find.widgetWithText(SwitchListTile, 'Enable the AI tutor'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('When on, the verse you ask about is sent'),
       findsOneWidget,
     );
     expect(find.text('Get Started'), findsOneWidget);
@@ -246,9 +275,11 @@ void main() {
     await _start(tester, locale: 'de', scale: 2);
     final context = tester.element(find.byType(OnboardingScreen));
     final l10n = AppLocalizations.of(context)!;
-    await tester.tap(find.text(l10n.next));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text(l10n.next));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
     await tester.tap(find.text(l10n.getStarted));
     await tester.pumpAndSettle();
     expect(find.text('On-ramp destination'), findsNothing);

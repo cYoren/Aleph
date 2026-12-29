@@ -59,6 +59,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings => 'Configurações';
 
   @override
+  String get settingsSaveFailed =>
+      'Não foi possível salvar esta configuração. Tente novamente.';
+
+  @override
   String get translation => 'Tradução';
 
   @override
@@ -724,11 +728,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'Desativado por padrão. Quando ativado, a passagem que você está lendo é enviada pela internet para ser explicada. Todo o resto do app funciona totalmente offline.';
+      'Desativado por padrão. Quando ativado, a passagem que você está lendo é enviada pela internet para ser explicada. Relatórios de falhas, contagens opcionais de uso, gorjetas e verificações de atualização também usam a internet.';
 
   @override
   String get explainErrorOffline =>
-      'Sem conexão. Este é o único recurso que precisa dela.';
+      'Sem conexão. O tutor de IA precisa da internet.';
 
   @override
   String get explainErrorRateLimited =>
@@ -736,6 +740,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get explainErrorGeneric => 'Não foi possível gerar a explicação.';
+
+  @override
+  String get explainErrorDisabled =>
+      'As explicações por IA estão desativadas nas Configurações.';
+
+  @override
+  String get explainErrorMisconfigured =>
+      'O serviço de IA não está configurado agora. Tente novamente mais tarde.';
 
   @override
   String get explainRetry => 'Tentar novamente';
@@ -752,6 +764,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get explainLimitReached =>
       'Você usou as explicações gratuitas de hoje.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Limite diário atingido. As explicações gratuitas voltam às $time.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Ilimitado, com um modelo melhor';
@@ -781,7 +798,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'Esta é a única parte do app que usa a internet: o versículo sobre o qual você pergunta é enviado para ser explicado. Todo o resto — texto, dicionários, gramática, áudio — funciona totalmente offline. Você pode mudar isso quando quiser nas Configurações.';
+      'Quando ativado, o versículo sobre o qual você pergunta é enviado pela internet para ser explicado. Relatórios de falhas, contagens opcionais de uso, gorjetas e verificações de atualização também usam a internet; relatórios de falhas e contagens de uso têm suas próprias chaves nas Configurações. Todo o resto funciona offline.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Relatórios de falhas e privacidade';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'O Aleph envia relatórios de falhas por padrão para que falhas sejam corrigidas. Nunca texto dos versículos, perguntas ou histórico de leitura. Você pode mudar isso quando quiser nas Configurações; a mudança vale quando o app abrir de novo.';
 
   @override
   String get reciteFromHere => 'Recitar a partir daqui';
@@ -1026,7 +1050,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Quais recursos são usados e qual livro da Bíblia é aberto. Nunca o capítulo ou o versículo, nem nada que identifique você.';
+      'Quais recursos são usados e qual livro da Bíblia é aberto. Nunca o capítulo ou o versículo, nem nada que identifique você. Ao desativar, uma última contagem é enviada e o identificador anônimo é apagado.';
+
+  @override
+  String get crashReportingTitle => 'Enviar relatórios de falhas';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Envia detalhes de falhas para que sejam corrigidas. Nunca o texto dos versículos, perguntas ou histórico de leitura. A mudança vale quando o app abrir de novo.';
 
   @override
   String get supportTitle => 'Apoiar o Aleph';

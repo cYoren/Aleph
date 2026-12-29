@@ -59,6 +59,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings => 'Paramètres';
 
   @override
+  String get settingsSaveFailed =>
+      'Impossible d\'enregistrer ce réglage. Réessayez.';
+
+  @override
   String get translation => 'Traduction';
 
   @override
@@ -724,11 +728,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'Désactivé par défaut. Une fois activé, le passage que vous lisez est envoyé par internet pour être expliqué. Tout le reste de l\'application fonctionne entièrement hors ligne.';
+      'Désactivé par défaut. Une fois activé, le passage que vous lisez est envoyé par internet pour être expliqué. Les rapports de plantage, les statistiques d\'usage optionnelles, les pourboires et les vérifications de mise à jour utilisent aussi internet.';
 
   @override
   String get explainErrorOffline =>
-      'Pas de connexion. C\'est la seule fonction qui en a besoin.';
+      'Pas de connexion. Le tuteur IA a besoin d\'internet.';
 
   @override
   String get explainErrorRateLimited =>
@@ -736,6 +740,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get explainErrorGeneric => 'L\'explication n\'a pas pu être produite.';
+
+  @override
+  String get explainErrorDisabled =>
+      'Les explications IA sont désactivées dans les Réglages.';
+
+  @override
+  String get explainErrorMisconfigured =>
+      'Le service IA n\'est pas configuré pour le moment. Réessayez plus tard.';
 
   @override
   String get explainRetry => 'Réessayer';
@@ -752,6 +764,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get explainLimitReached =>
       'Vous avez utilisé vos explications gratuites du jour.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Limite quotidienne atteinte. Les explications gratuites se réinitialisent à $time.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Illimité, avec un modèle plus fin';
@@ -781,7 +798,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'C\'est la seule partie de l\'application qui utilise internet : le verset sur lequel vous posez une question est envoyé pour être expliqué. Tout le reste — texte, dictionnaires, grammaire, audio — fonctionne entièrement hors ligne. Vous pouvez changer cela à tout moment dans les Réglages.';
+      'Une fois activé, le verset sur lequel vous posez une question est envoyé par internet pour être expliqué. Les rapports de plantage, les statistiques d\'usage optionnelles, les pourboires et les vérifications de mise à jour utilisent aussi internet ; les rapports de plantage et les statistiques d\'usage ont leurs propres réglages dans les Réglages. Tout le reste fonctionne hors ligne.';
+
+  @override
+  String get onboardingPrivacyTitle =>
+      'Rapports de plantage et confidentialité';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph envoie des rapports de plantage par défaut pour les corriger. Jamais le texte des versets, les questions ou l\'historique de lecture. Vous pouvez changer cela à tout moment dans les Réglages ; le changement s\'applique au prochain démarrage de l\'application.';
 
   @override
   String get reciteFromHere => 'Réciter à partir d\'ici';
@@ -1026,7 +1051,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Quelles fonctions sont utilisées et quel livre de la Bible est ouvert. Jamais le chapitre ou le verset, ni rien qui vous identifie.';
+      'Quelles fonctions sont utilisées et quel livre de la Bible est ouvert. Jamais le chapitre ou le verset, ni rien qui vous identifie. La désactivation envoie un dernier comptage et efface l\'identifiant anonyme.';
+
+  @override
+  String get crashReportingTitle => 'Envoyer les rapports de plantage';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Envoie les détails des plantages pour les corriger. Jamais le texte des versets, les questions ou l\'historique de lecture. Le changement s\'applique au prochain démarrage de l\'application.';
 
   @override
   String get supportTitle => 'Soutenir Aleph';

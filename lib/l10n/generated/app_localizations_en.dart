@@ -59,6 +59,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get settingsSaveFailed => 'Could not save this setting. Try again.';
+
+  @override
   String get translation => 'Translation';
 
   @override
@@ -718,11 +721,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      'Off by default. When on, the passage you are reading is sent over the internet to be explained. Everything else in this app works fully offline.';
+      'Off by default. When on, the passage you are reading is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet.';
 
   @override
   String get explainErrorOffline =>
-      'No connection. This is the only feature that needs one.';
+      'No connection. The AI tutor needs the internet.';
 
   @override
   String get explainErrorRateLimited =>
@@ -730,6 +733,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get explainErrorGeneric => 'The explanation could not be produced.';
+
+  @override
+  String get explainErrorDisabled =>
+      'AI explanations are turned off in Settings.';
+
+  @override
+  String get explainErrorMisconfigured =>
+      'The AI service is not set up right now. Try again later.';
 
   @override
   String get explainRetry => 'Try again';
@@ -745,6 +756,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get explainLimitReached => 'You\'ve used today\'s free explanations.';
+
+  @override
+  String explainLimitReset(String time) {
+    return 'Daily limit reached. Free explanations reset at $time.';
+  }
 
   @override
   String get explainUpgradeTitle => 'Unlimited, and a sharper model';
@@ -774,7 +790,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      'This is the only part of the app that uses the internet: the verse you ask about is sent to be explained. Everything else — the text, dictionaries, grammar, audio — works fully offline. You can change this any time in Settings.';
+      'When on, the verse you ask about is sent over the internet to be explained. Crash reports, optional usage counts, tips and update checks also use the internet; crash reports and usage counts have their own switches in Settings. Everything else works offline.';
+
+  @override
+  String get onboardingPrivacyTitle => 'Crash reports and privacy';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph sends crash reports by default so crashes get fixed. Never verse text, questions or browsing history. You can change this any time in Settings; changes apply when the app starts again.';
 
   @override
   String get reciteFromHere => 'Recite from here';
@@ -1018,7 +1041,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      'Which features get used, and which book of the Bible is opened. Never the chapter or the verse, and nothing that identifies you.';
+      'Which features get used, and which book of the Bible is opened. Never the chapter or the verse, and nothing that identifies you. Turning it off sends one final count and erases the anonymous id.';
+
+  @override
+  String get crashReportingTitle => 'Send crash reports';
+
+  @override
+  String get crashReportingSubtitle =>
+      'Send crash details so crashes get fixed. Never verse text, questions or browsing history. The change applies when the app starts again.';
 
   @override
   String get supportTitle => 'Support Aleph';

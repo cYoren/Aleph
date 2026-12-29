@@ -56,6 +56,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings => '设置';
 
   @override
+  String get settingsSaveFailed => '无法保存此设置。请重试。';
+
+  @override
   String get translation => '译本';
 
   @override
@@ -696,16 +699,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get explainSettingDesc =>
-      '默认关闭。开启后，你正在阅读的经文会通过网络发送以获取解释。本应用的其他功能均可完全离线使用。';
+      '默认关闭。开启后，你正在阅读的经文会通过网络发送以获取解释。崩溃报告、可选的使用统计、打赏和更新检查也会使用网络。';
 
   @override
-  String get explainErrorOffline => '无网络连接。这是唯一需要联网的功能。';
+  String get explainErrorOffline => '无网络连接。AI 导师需要联网。';
 
   @override
   String get explainErrorRateLimited => '当前请求过多，请稍后再试。';
 
   @override
   String get explainErrorGeneric => '无法生成解释。';
+
+  @override
+  String get explainErrorDisabled => 'AI 解释已在设置中关闭。';
+
+  @override
+  String get explainErrorMisconfigured => 'AI 服务目前尚未配置好。请稍后再试。';
 
   @override
   String get explainRetry => '重试';
@@ -720,6 +729,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get explainLimitReached => '你已用完今天的免费解释次数。';
+
+  @override
+  String explainLimitReset(String time) {
+    return '已达到每日上限。免费解释将在 $time 重置。';
+  }
 
   @override
   String get explainUpgradeTitle => '无限次数，且模型更强';
@@ -748,7 +762,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingAiPrivacy =>
-      '这是本应用唯一联网的部分：你所提问的经文会被发送以获取解释。其余一切——经文、词典、语法、音频——均可完全离线使用。你可以随时在设置中更改。';
+      '开启后，你所提问的经文会通过网络发送以获取解释。崩溃报告、可选的使用统计、打赏和更新检查也会使用网络；崩溃报告和使用统计在设置中有各自的开关。其余一切均可离线使用。';
+
+  @override
+  String get onboardingPrivacyTitle => '崩溃报告与隐私';
+
+  @override
+  String get onboardingPrivacyDesc =>
+      'Aleph 默认发送崩溃报告以便修复问题。绝不发送经文、问题或阅读记录。你可以随时在设置中更改；更改将在下次启动应用时生效。';
 
   @override
   String get reciteFromHere => '从这里开始诵读';
@@ -976,7 +997,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usageSharingSubtitle =>
-      '哪些功能被使用，以及打开的是圣经哪一卷。绝不会是章或节，也没有任何能识别你的信息。';
+      '哪些功能被使用，以及打开的是圣经哪一卷。绝不会是章或节，也没有任何能识别你的信息。关闭时会发送最后一次统计并删除匿名标识。';
+
+  @override
+  String get crashReportingTitle => '发送崩溃报告';
+
+  @override
+  String get crashReportingSubtitle =>
+      '发送崩溃详情以便修复问题。绝不发送经文、问题或阅读记录。更改将在下次启动应用时生效。';
 
   @override
   String get supportTitle => '支持 Aleph';
