@@ -44,6 +44,36 @@ def run(args: list[str], timeout: int = 300) -> str:
     return finished.stdout
 
 
+def parse_runtime_version(runtime_id: str) -> str | None:
+    """Extract the iOS version from a simctl runtime key.
+
+    com.apple.CoreSimulator.SimRuntime.iOS-27-1 -> "27.1"
+    """
+    marker = "iOS-"
+    if marker not in runtime_id:
+        return None
+    suffix = runtime_id.rsplit(marker, 1)[1]
+    parts = suffix.split("-")
+    if not parts or not all(part.isdigit() for part in parts):
+        return None
+    return ".".join(str(int(part)) for part in parts)
+
+
+def runtime_sort_key(version: str) -> tuple[int, ...]:
+    """Numeric ordering: "27.10" is newer than "27.2", not older."""
+    try:
+        return tuple(int(part) for part in str(version).split("."))
+    except (TypeError, ValueError):
+        return (0,)
+
+
+def lowest_runtime(versions: list[str | None]) -> str | None:
+    values = [version for version in versions if version]
+    if not values:
+        return None
+    return min(values, key=runtime_sort_key)
+
+
 class MissingDependency(RuntimeError):
     pass
 
@@ -84,7 +114,14 @@ def paint_budget(udid: str, timeout: int = PAINT_BUDGET_SECONDS) -> tuple[bool, 
     return (False, elapsed, shot)
 
 
-def check_device(udid: str, name: str, app: Path, bundle: str, out: Path) -> dict:
+def check_device(
+    udid: str,
+    name: str,
+    app: Path,
+    bundle: str,
+    out: Path,
+    runtime: str | None = None,
+) -> dict:
     subprocess.run(["xcrun", "simctl", "shutdown", udid], capture_output=True)
     # A device already booted (or still shutting down) answers boot with an
     # error that does not matter; bootstatus is the authority.
@@ -96,7 +133,7 @@ def check_device(udid: str, name: str, app: Path, bundle: str, out: Path) -> dic
     subprocess.run(["xcrun", "simctl", "uninstall", udid, bundle], capture_output=True)
     run(["xcrun", "simctl", "install", udid, str(app)])
 
-    record: dict = {"device": name, "udid": udid, "launches": []}
+    record: dict = {"device": name, "udid": udid, "runtime": runtime, "launches": []}
     try:
         for attempt in range(2):
             if attempt:
@@ -151,34 +188,37 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
+    started = time.monotonic()
     result: dict = {
         "bundle": info.get("CFBundleIdentifier"),
         "build": info.get("CFBundleVersion"),
         "version": info.get("CFBundleShortVersionString"),
         "appPath": str(app),
+        "runtime": None,
         "devices": [],
         "passed": False,
         "startedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
 
     listing = json.loads(run(["xcrun", "simctl", "list", "devices", "available", "--json"]))["devices"]
-    by_udid = {device["udid"]: device for devices in listing.values() for device in devices}
+    by_udid: dict[str, dict] = {}
+    runtime_by_udid: dict[str, str | None] = {}
+    for runtime_id, devices in listing.items():
+        version = parse_runtime_version(runtime_id)
+        for device in devices:
+            by_udid[device["udid"]] = device
+            runtime_by_udid[device["udid"]] = version
 
     udids = args.device or []
     if not udids:
         # Numeric, not lexicographic: "iOS-9-0" would beat "iOS-26-0" as a string.
-        def major(runtime_id: str) -> tuple[int, ...]:
-            parts = runtime_id.rsplit("-", 3)
-            numbers = [p for p in parts if p.isdigit()]
-            return tuple(int(p) for p in numbers) or (0,)
-
         # Newest runtime per device family: a machine can have the iPhone on one
         # iOS runtime and the iPad on another.
         for prefix in ("iPhone", "iPad"):
             runtimes = [
-                runtime
-                for runtime, devices in listing.items()
-                if "iOS" in runtime
+                runtime_id
+                for runtime_id, devices in listing.items()
+                if parse_runtime_version(runtime_id) is not None
                 and any(device["name"].startswith(prefix) for device in devices)
             ]
             if not runtimes:
@@ -190,7 +230,10 @@ def main() -> int:
                     f"(available families: {families})."
                 )
                 return 2
-            runtime = max(runtimes, key=major)
+            runtime = max(
+                runtimes,
+                key=lambda runtime_id: runtime_sort_key(parse_runtime_version(runtime_id) or "0"),
+            )
             match = next(
                 device["udid"] for device in listing[runtime] if device["name"].startswith(prefix)
             )
@@ -204,15 +247,31 @@ def main() -> int:
         print(f"sim_launch_check: needs an iPhone and an iPad, got {names}")
         return 2
 
+    # release-gate validates the oldest iOS runtime tested, so a mixed-runtime
+    # run records each device's version and the minimum at the top level.
+    result["runtime"] = lowest_runtime([runtime_by_udid.get(udid) for udid in udids])
+
     try:
         for udid in udids:
             name = by_udid.get(udid, {}).get("name", udid)
-            result["devices"].append(check_device(udid, name, app, args.bundle, out))
+            result["devices"].append(
+                check_device(
+                    udid,
+                    name,
+                    app,
+                    args.bundle,
+                    out,
+                    runtime=runtime_by_udid.get(udid),
+                )
+            )
         result["passed"] = True
     except BaseException as error:
         result["error"] = str(error)
         print(f"sim_launch_check: FAILED: {error}")
     finally:
+        finished = time.monotonic()
+        result["finishedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        result["seconds"] = round(max(0.0, finished - started), 1)
         (out / "result.json").write_text(json.dumps(result, indent=2))
         print(f"sim_launch_check: evidence in {out / 'result.json'}")
 
