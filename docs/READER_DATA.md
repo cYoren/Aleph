@@ -48,16 +48,21 @@ Settings > Your data > Delete all reader data removes, after a confirmation
 that names the items:
 
 - every row in `bookmarks`, `srs_progress`, `srs_reviews`,
-  `memorization_passages`, `notes`, `highlights` and `reading_progress`
+  `memorization_passages`, `notes`, `highlights`, `reading_progress` and
+  `reader_progress`
 - every shared preference: settings, reading position, streak, consent
   choices, analytics identity, AI counters, first-run timestamps and review
   prompt state
 - the pending review reminder notification
+- temporary `aleph-reader-data-*.json` export files
 - in-flight analytics sends and pending milestone stamps
 
-The operation reports any part that failed and can be run again. After it
-succeeds the app reloads settings and returns to language selection, which is
-what a fresh install shows.
+Preferences are cleared before the database rows: if preferences cannot be
+cleared, the database rows are left untouched so the next start cannot migrate
+the old preference progress back, and the failure is reported. The operation
+reports any part that failed and can be run again. After it succeeds the app
+reloads settings and returns to language selection, which is what a fresh
+install shows.
 
 ## What counts as progress
 
@@ -67,7 +72,7 @@ stores these keys:
 
 | Key | Decision | Stored in `reader_progress` |
 | --- | --- | --- |
-| `streak` (and v1.0.9 `streakCount`, `streakLastDay`; `streakRecord` mirror) | Progress | yes, `{"count":N,"day":"YYYY-MM-DD"}` |
+| `streak` (and v1.0.9 `streakCount`, `streakLastDay`; `streakRecord` from earlier unreleased builds) | Progress | yes, `{"count":N,"day":"YYYY-MM-DD"}` |
 | `readingPosition` (and legacy `lastReadBook`, `lastReadChapter`, `verse:<book>:<chapter>`) | Progress | yes, `{"book":..,"chapter":..,"verse":..}` |
 | `activePathBook` | Progress (the book path the reader chose) | yes, empty string means no active path |
 | `firstRunLaunchAt`, `firstRunLettersAt`, `firstRunVerseAt`, `firstRunReviewAt`, `firstRunGreek`, `firstRunSkipped` | Learning milestones | yes |

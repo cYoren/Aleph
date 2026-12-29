@@ -210,16 +210,24 @@ Future<void> migrateReaderProgressFromPreferences(Database db) async {
   });
 }
 
-/// Database-backed progress with a best-effort preference mirror.
+/// Database-backed progress.
 ///
-/// The database is the source of truth for backup; the mirror keeps older app
-/// versions and the pre-migration fallback readable and lets a failed database
-/// write still survive locally until the next start retries the migration.
+/// The database is the single source of truth for progress writes. The old
+/// preference values are kept only as the migration source and as the fallback
+/// while the table has no row (for example after an interrupted migration); a
+/// failed database write returns false and never reports success through a
+/// preference mirror.
 class ReaderProgressStore {
   ReaderProgressStore({UserDatabaseHelper? dbHelper})
     : _dbHelper = dbHelper ?? UserDatabaseHelper.instance;
 
-  static final ReaderProgressStore instance = ReaderProgressStore();
+  static final ReaderProgressStore _defaultInstance = ReaderProgressStore();
+
+  /// Test seam: widget tests use an in-memory implementation.
+  @visibleForTesting
+  static ReaderProgressStore? debugOverride;
+
+  static ReaderProgressStore get instance => debugOverride ?? _defaultInstance;
 
   final UserDatabaseHelper _dbHelper;
 
@@ -240,7 +248,6 @@ class ReaderProgressStore {
   }
 
   Future<bool> write(String key, String value) async {
-    var saved = false;
     try {
       final db = await _dbHelper.database;
       await db.transaction((txn) async {
@@ -250,54 +257,9 @@ class ReaderProgressStore {
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       });
-      saved = true;
+      return true;
     } catch (e) {
       if (kDebugMode) debugPrint('ReaderProgress write failed for $key: $e');
-    }
-    final mirrored = await _mirrorPreference(key, value);
-    return saved || mirrored;
-  }
-
-  Future<bool> remove(String key) async {
-    var saved = false;
-    try {
-      final db = await _dbHelper.database;
-      await db.delete(
-        kReaderProgressTable,
-        where: 'key = ?',
-        whereArgs: [key],
-      );
-      saved = true;
-    } catch (e) {
-      if (kDebugMode) debugPrint('ReaderProgress remove failed for $key: $e');
-    }
-    final mirrored = await _mirrorPreference(key, null);
-    return saved || mirrored;
-  }
-
-  Future<bool> _mirrorPreference(String key, String? value) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (kProgressFirstRunKeys.contains(key)) {
-        if (value == null) {
-          return await prefs.remove(key);
-        } else if (key == 'firstRunGreek' || key == 'firstRunSkipped') {
-          return await prefs.setBool(key, value == 'true');
-        } else {
-          final parsed = int.tryParse(value);
-          return parsed == null ? false : await prefs.setInt(key, parsed);
-        }
-      }
-      final prefKey = switch (key) {
-        kProgressActivePath => 'activePathBook',
-        kProgressStreak => 'streakRecord',
-        _ => key,
-      };
-      if (value == null || (key == kProgressActivePath && value.isEmpty)) {
-        return await prefs.remove(prefKey);
-      }
-      return await prefs.setString(prefKey, value);
-    } catch (_) {
       return false;
     }
   }

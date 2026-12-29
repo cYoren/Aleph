@@ -16,6 +16,8 @@ import 'package:original_bible/features/reading/reading_provider.dart';
 import 'package:original_bible/features/reading/reading_screen.dart';
 import 'package:original_bible/l10n/generated/app_localizations.dart';
 import 'package:original_bible/providers/database_provider.dart';
+import 'package:original_bible/data/database/reader_progress.dart';
+import 'package:original_bible/features/settings/settings_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
@@ -70,6 +72,22 @@ class _FailingPositionStore extends InMemorySharedPreferencesStore {
   Future<bool> setValue(String valueType, String key, Object value) async {
     if (key.contains('readingPosition')) return false;
     return super.setValue(valueType, key, value);
+  }
+}
+
+
+class _ToggleProgressStore extends ReaderProgressStore {
+  bool fail = true;
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<bool> write(String key, String value) async {
+    if (fail) return false;
+    values[key] = value;
+    return true;
   }
 }
 
@@ -164,6 +182,51 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a stale retry never overwrites a newer loaded chapter', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'appLanguage': 'en',
+      'translation': 'KJV',
+      'hasCompletedOnboarding': true,
+      'hasSeenReadingHint': true,
+    });
+    final progress = _ToggleProgressStore();
+    ReaderProgressStore.debugOverride = progress;
+    addTearDown(() => ReaderProgressStore.debugOverride = null);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [bibleDaoProvider.overrideWithValue(_FakeBibleDao())],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          theme: AppTheme.light('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ReadingScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ReadingScreen)),
+    );
+    final notifier = container.read(readingProvider.notifier);
+
+    await notifier.loadChapter('GEN', 2);
+    await tester.pumpAndSettle();
+    expect(container.read(readingProvider).positionSaveFailures, 1);
+
+    progress.fail = false;
+    await notifier.loadChapter('GEN', 3);
+    await tester.pumpAndSettle();
+    await notifier.retrySavePosition();
+    await tester.pumpAndSettle();
+
+    final settings = container.read(settingsProvider);
+    expect(settings.lastReadBook, 'GEN');
+    expect(settings.lastReadChapter, 3);
   });
 
 }

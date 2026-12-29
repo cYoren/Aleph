@@ -9,6 +9,8 @@ import 'package:original_bible/core/reader_data.dart';
 import 'package:original_bible/core/review_reminder.dart';
 import 'package:original_bible/data/database/user_database_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 
@@ -28,6 +30,20 @@ class _FakeReminderPlatform implements ReviewReminderPlatform {
     required String body,
     required String payload,
   }) async => true;
+}
+
+
+class _NoClearStore extends InMemorySharedPreferencesStore {
+  _NoClearStore(super.data) : super.withData();
+
+  @override
+  Future<bool> clear() async => false;
+
+  @override
+  Future<bool> clearWithPrefix(String prefix) async => false;
+
+  @override
+  Future<bool> remove(String key) async => false;
 }
 
 void main() {
@@ -128,7 +144,7 @@ void main() {
 
   test('export is versioned and carries every table and preference', () async {
     await seed();
-    final service = ReaderDataService();
+    final service = ReaderDataService(temporaryDirectory: () async => temp);
     final now = DateTime.utc(2026, 12, 29, 12);
     final document = await service.buildExport(now: now);
 
@@ -167,7 +183,7 @@ void main() {
   test('delete removes database rows, preferences and identity, and repeats',
       () async {
     await seed();
-    final service = ReaderDataService();
+    final service = ReaderDataService(temporaryDirectory: () async => temp);
 
     final first = await service.deleteAll();
     expect(first.success, isTrue, reason: first.failedParts.join(', '));
@@ -193,7 +209,7 @@ void main() {
       CREATE TRIGGER block_bookmark_delete BEFORE DELETE ON bookmarks
       BEGIN SELECT RAISE(ABORT, 'blocked'); END
     ''');
-    final service = ReaderDataService();
+    final service = ReaderDataService(temporaryDirectory: () async => temp);
 
     final failed = await service.deleteAll();
     expect(failed.success, isFalse);
@@ -205,4 +221,45 @@ void main() {
     expect(retried.success, isTrue, reason: retried.failedParts.join(', '));
     expect(await db.query('bookmarks'), isEmpty);
   });
+  test('delete all removes temporary export files', () async {
+    await seed();
+    final service = ReaderDataService(temporaryDirectory: () async => temp);
+    final file = await service.export(directory: temp);
+    expect(await file.exists(), isTrue);
+
+    final result = await service.deleteAll();
+    expect(result.success, isTrue, reason: result.failedParts.join(', '));
+    expect(await file.exists(), isFalse);
+  });
+
+  test('delete all leaves database rows when preferences cannot be cleared',
+      () async {
+    await seed();
+    final db = await UserDatabaseHelper.instance.database;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('legacyProgress', 'keep');
+
+    // A store whose clear and remove both fail.
+    SharedPreferencesStorePlatform.instance = _NoClearStore({
+      'flutter.legacyProgress': 'keep',
+      'flutter.streakCount': 5,
+    });
+    SharedPreferences.resetStatic();
+    final service = ReaderDataService(temporaryDirectory: () async => temp);
+    final failed = await service.deleteAll();
+    expect(failed.success, isFalse);
+    expect(failed.failedParts, contains('settings'));
+    // Database rows were not deleted, so the next start cannot resurrect a
+    // mixture: the delete simply did not happen yet.
+    expect(await db.query('bookmarks'), isNotEmpty);
+    expect(await db.query('reader_progress'), isNotEmpty);
+
+    // Retry with working preferences succeeds.
+    SharedPreferences.setMockInitialValues({});
+    final retried = await service.deleteAll();
+    expect(retried.success, isTrue, reason: retried.failedParts.join(', '));
+    expect(await db.query('bookmarks'), isEmpty);
+    expect(await db.query('reader_progress'), isEmpty);
+  });
+
 }

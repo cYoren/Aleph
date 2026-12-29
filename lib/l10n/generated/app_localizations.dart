@@ -305,6 +305,12 @@ abstract class AppLocalizations {
   /// **'review reminder'**
   String get readerDataFailedPartReminder;
 
+  /// No description provided for @readerDataFailedPartExports.
+  ///
+  /// In en, this message translates to:
+  /// **'exported files'**
+  String get readerDataFailedPartExports;
+
   /// No description provided for @readerDataFailedRemaining.
   ///
   /// In en, this message translates to:

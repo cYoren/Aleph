@@ -33,6 +33,7 @@
   "readerDataFailedPartSettings": "réglages et consentement",
   "readerDataFailedPartAnalytics": "identité d'analyse",
   "readerDataFailedPartReminder": "rappel de révision",
+  "readerDataFailedPartExports": "fichiers exportés",
   "readerDataFailedRemaining": "Reste à supprimer : {parts}",
   "translation": "Traduction",
   "pronunciation": "Afficher la Prononciation",

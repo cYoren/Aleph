@@ -114,6 +114,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get readerDataFailedPartReminder => '복습 리마인더';
 
   @override
+  String get readerDataFailedPartExports => '내보낸 파일';
+
+  @override
   String readerDataFailedRemaining(String parts) {
     return '아직 삭제할 항목: $parts';
   }

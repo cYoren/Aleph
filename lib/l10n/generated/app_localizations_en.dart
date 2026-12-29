@@ -119,6 +119,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerDataFailedPartReminder => 'review reminder';
 
   @override
+  String get readerDataFailedPartExports => 'exported files';
+
+  @override
   String readerDataFailedRemaining(String parts) {
     return 'Still to remove: $parts';
   }

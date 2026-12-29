@@ -82,6 +82,9 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
 
   Future<void> loadChapter(String bookId, int chapter, {int? verse}) async {
     final requestId = ++_loadRequestId;
+    _pendingPositionBook = null;
+    _pendingPositionChapter = null;
+    _pendingPositionVerse = null;
     if (kDebugMode) {
       debugPrint('ReadingNotifier: loadChapter($bookId, $chapter)');
     }
@@ -133,13 +136,19 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
       final saved = await _ref
           .read(settingsProvider.notifier)
           .setLastRead(bookId, chapter, verse: destination);
-      if (!saved && mounted && requestId == _loadRequestId) {
-        _pendingPositionBook = bookId;
-        _pendingPositionChapter = chapter;
-        _pendingPositionVerse = destination;
-        state = state.copyWith(
-          positionSaveFailures: state.positionSaveFailures + 1,
-        );
+      if (mounted && requestId == _loadRequestId) {
+        if (saved) {
+          _pendingPositionBook = null;
+          _pendingPositionChapter = null;
+          _pendingPositionVerse = null;
+        } else {
+          _pendingPositionBook = bookId;
+          _pendingPositionChapter = chapter;
+          _pendingPositionVerse = destination;
+          state = state.copyWith(
+            positionSaveFailures: state.positionSaveFailures + 1,
+          );
+        }
       }
     } catch (e) {
       if (!mounted || requestId != _loadRequestId) {
@@ -157,6 +166,14 @@ class ReadingNotifier extends StateNotifier<ReadingState> {
     final book = _pendingPositionBook;
     final chapter = _pendingPositionChapter;
     if (book == null || chapter == null) return;
+    // The reader may have moved on while the retry snackbar was visible; never
+    // overwrite a newer loaded chapter with the old pending destination.
+    if (state.bookId != book || state.chapter != chapter) {
+      _pendingPositionBook = null;
+      _pendingPositionChapter = null;
+      _pendingPositionVerse = null;
+      return;
+    }
     final saved = await _ref
         .read(settingsProvider.notifier)
         .setLastRead(book, chapter, verse: _pendingPositionVerse);

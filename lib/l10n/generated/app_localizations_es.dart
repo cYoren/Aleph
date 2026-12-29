@@ -123,6 +123,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readerDataFailedPartReminder => 'recordatorio de repaso';
 
   @override
+  String get readerDataFailedPartExports => 'archivos exportados';
+
+  @override
   String readerDataFailedRemaining(String parts) {
     return 'Falta por eliminar: $parts';
   }

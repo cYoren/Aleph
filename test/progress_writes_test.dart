@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:original_bible/data/database/daos/srs_dao.dart';
 import 'package:original_bible/data/database/daos/user_data_dao.dart';
+import 'package:original_bible/data/database/reader_progress.dart';
 import 'package:original_bible/data/database/user_database_helper.dart';
 import 'package:original_bible/features/paths/daily_session.dart';
 import 'package:original_bible/features/settings/settings_provider.dart';
@@ -43,26 +44,38 @@ class _FailingKeyStore extends InMemorySharedPreferencesStore {
 }
 
 
-class _DelayedFirstFailureStore extends InMemorySharedPreferencesStore {
-  _DelayedFirstFailureStore(super.data) : super.withData();
-  final Completer<bool> failFirst = Completer<bool>();
-  int positionWrites = 0;
-  bool _armed = false;
+
+
+class _FailingProgressStore extends ReaderProgressStore {
+  @override
+  Future<String?> read(String key) async => null;
+  @override
+  Future<bool> write(String key, String value) async => false;
+}
+
+class _DelayedProgressStore extends ReaderProgressStore {
+  Completer<bool> firstWrite = Completer<bool>();
+  bool delayNext = false;
+  final Map<String, String> values = {};
 
   void arm() {
-    _armed = true;
-    positionWrites = 0;
+    delayNext = true;
+    firstWrite = Completer<bool>();
   }
 
   @override
-  Future<bool> setValue(String valueType, String key, Object value) async {
-    if (_armed && key.contains('readingPosition')) {
-      positionWrites++;
-      if (positionWrites == 1) {
-        return failFirst.future;
-      }
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<bool> write(String key, String value) async {
+    if (delayNext) {
+      delayNext = false;
+      final ok = await firstWrite.future;
+      if (ok) values[key] = value;
+      return ok;
     }
-    return super.setValue(valueType, key, value);
+    values[key] = value;
+    return true;
   }
 }
 
@@ -81,18 +94,11 @@ void main() {
   });
 
   tearDown(() async {
+    ReaderProgressStore.debugOverride = null;
     await UserDatabaseHelper.instance.close();
     UserDatabaseHelper.debugDatabasePathOverride = null;
     if (await temp.exists()) await temp.delete(recursive: true);
   });
-
-  Future<void> blockDatabase() async {
-    await UserDatabaseHelper.instance.close();
-    final blocker = File('${temp.path}/blocker');
-    await blocker.writeAsString('not a directory');
-    UserDatabaseHelper.debugDatabasePathOverride =
-        '${blocker.path}/user_data.db';
-  }
 
   group('SRS writes', () {
     test('two concurrent reviews both land and keep a coherent log', () async {
@@ -195,12 +201,15 @@ void main() {
       await notifier.completeToday();
       notifier.dispose();
 
-      expect(store.writes, 1);
-      expect(store.keys.single, 'flutter.streakRecord');
-      final prefs = await SharedPreferences.getInstance();
-      final record = jsonDecode(prefs.getString('streakRecord')!) as Map;
+      expect(store.writes, 0);
+      final db = await UserDatabaseHelper.instance.database;
+      final rows = await db.query(kReaderProgressTable);
+      expect(rows.single['key'], kProgressStreak);
+      final record = jsonDecode(rows.single['value'] as String) as Map;
       expect(record['count'], 4);
       expect(record['day'], '2999-01-01');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('streakRecord'), isNull);
     });
   });
 
@@ -232,10 +241,14 @@ void main() {
 
       await notifier.setLastRead('JHN', 3, verse: 16);
 
-      expect(store.writes, 1);
-      expect(store.keys.single, 'flutter.readingPosition');
-      final prefs = await SharedPreferences.getInstance();
-      final decoded = jsonDecode(prefs.getString('readingPosition')!) as Map;
+      expect(store.writes, 0);
+      final db = await UserDatabaseHelper.instance.database;
+      final rows = await db.query(
+        kReaderProgressTable,
+        where: 'key = ?',
+        whereArgs: [kProgressReadingPosition],
+      );
+      final decoded = jsonDecode(rows.single['value'] as String) as Map;
       expect(decoded, {'book': 'JHN', 'chapter': 3, 'verse': 16});
 
       final restored = SettingsNotifier();
@@ -250,7 +263,7 @@ void main() {
   });
   group('failed writes are not reported as success', () {
     test('reading position reverts when the preference write fails', () async {
-      await blockDatabase();
+      ReaderProgressStore.debugOverride = _FailingProgressStore();
       SharedPreferencesStorePlatform.instance = _FailingKeyStore(
         {},
         ['readingPosition'],
@@ -279,7 +292,7 @@ void main() {
 
     test('streak keeps its old state when the preference write fails',
         () async {
-      await blockDatabase();
+      ReaderProgressStore.debugOverride = _FailingProgressStore();
       SharedPreferencesStorePlatform.instance = _FailingKeyStore(
         {'flutter.streakCount': 4, 'flutter.streakLastDay': '2999-01-01'},
         ['streakRecord'],
@@ -298,7 +311,7 @@ void main() {
   group('reading position failures', () {
     test('same-chapter setLastRead reports failure when the verse write fails',
         () async {
-      await blockDatabase();
+      ReaderProgressStore.debugOverride = _FailingProgressStore();
       SharedPreferencesStorePlatform.instance = _FailingKeyStore(
         {'flutter.lastReadBook': 'PSA', 'flutter.lastReadChapter': 119},
         ['readingPosition'],
@@ -315,23 +328,23 @@ void main() {
     });
 
     test('an older failed write does not roll back a newer verse', () async {
-      await blockDatabase();
-      final store = _DelayedFirstFailureStore({});
-      SharedPreferencesStorePlatform.instance = store;
-      SharedPreferences.resetStatic();
+      final progress = _DelayedProgressStore();
+      ReaderProgressStore.debugOverride = progress;
+      SharedPreferences.setMockInitialValues({});
       final notifier = SettingsNotifier();
       addTearDown(notifier.dispose);
       for (var i = 0; i < 50 && !notifier.state.isLoaded; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
-      await notifier.setLastRead('PSA', 119);
-      store.arm();
+      // Seed a saved position first.
+      expect(await notifier.setLastRead('PSA', 119), isTrue);
+      progress.arm();
 
       final older = notifier.rememberVerse('PSA', 119, 5);
       await Future<void>.delayed(const Duration(milliseconds: 5));
       final newer = notifier.rememberVerse('PSA', 119, 6);
       expect(await newer, isTrue);
-      store.failFirst.complete(false);
+      progress.firstWrite.complete(false);
       expect(await older, isFalse);
       expect(notifier.state.lastReadVerse, 6);
     });

@@ -33,6 +33,7 @@
   "readerDataFailedPartSettings": "设置和同意选项",
   "readerDataFailedPartAnalytics": "分析标识",
   "readerDataFailedPartReminder": "复习提醒",
+  "readerDataFailedPartExports": "导出的文件",
   "readerDataFailedRemaining": "仍需移除：{parts}",
   "translation": "译本",
   "pronunciation": "显示发音",

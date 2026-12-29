@@ -780,6 +780,7 @@ class _DeleteAllReaderDataDialogState
       'settings' => l10n.readerDataFailedPartSettings,
       'analytics' => l10n.readerDataFailedPartAnalytics,
       'reminder' => l10n.readerDataFailedPartReminder,
+      'exports' => l10n.readerDataFailedPartExports,
       _ => part,
     };
   }

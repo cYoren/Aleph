@@ -33,6 +33,7 @@
   "readerDataFailedPartSettings": "설정과 동의 선택",
   "readerDataFailedPartAnalytics": "분석 식별자",
   "readerDataFailedPartReminder": "복습 리마인더",
+  "readerDataFailedPartExports": "내보낸 파일",
   "readerDataFailedRemaining": "아직 삭제할 항목: {parts}",
   "translation": "번역",
   "pronunciation": "발음 표시",

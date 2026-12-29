@@ -33,6 +33,7 @@
   "readerDataFailedPartSettings": "settings and consent",
   "readerDataFailedPartAnalytics": "analytics identity",
   "readerDataFailedPartReminder": "review reminder",
+  "readerDataFailedPartExports": "exported files",
   "readerDataFailedRemaining": "Still to remove: {parts}",
   "@readerDataFailedRemaining": {
     "placeholders": {

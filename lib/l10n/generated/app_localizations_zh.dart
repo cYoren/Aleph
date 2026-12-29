@@ -111,6 +111,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerDataFailedPartReminder => '复习提醒';
 
   @override
+  String get readerDataFailedPartExports => '导出的文件';
+
+  @override
   String readerDataFailedRemaining(String parts) {
     return '仍需移除：$parts';
   }

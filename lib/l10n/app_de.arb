@@ -33,6 +33,7 @@
   "readerDataFailedPartSettings": "Einstellungen und Einwilligung",
   "readerDataFailedPartAnalytics": "Analyse-ID",
   "readerDataFailedPartReminder": "Wiederholungserinnerung",
+  "readerDataFailedPartExports": "exportierte Dateien",
   "readerDataFailedRemaining": "Noch zu entfernen: {parts}",
   "translation": "Übersetzung",
   "pronunciation": "Aussprache anzeigen",

@@ -121,6 +121,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get readerDataFailedPartReminder => 'напоминание о повторении';
 
   @override
+  String get readerDataFailedPartExports => 'экспортированные файлы';
+
+  @override
   String readerDataFailedRemaining(String parts) {
     return 'Осталось удалить: $parts';
   }

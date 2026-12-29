@@ -140,14 +140,17 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
 
   Future<void> chooseGreek(bool greek) async {
     await _loaded;
-    await ReaderProgressStore.instance.write(_greekKey, '$greek');
-    if (mounted) state = state.copyWith(greek: greek);
+    final saved = await ReaderProgressStore.instance.write(
+      _greekKey,
+      '$greek',
+    );
+    if (saved && mounted) state = state.copyWith(greek: greek);
   }
 
   Future<void> skipLesson() async {
     await _loaded;
-    await ReaderProgressStore.instance.write(_skipKey, 'true');
-    if (mounted) state = state.copyWith(skipped: true);
+    final saved = await ReaderProgressStore.instance.write(_skipKey, 'true');
+    if (saved && mounted) state = state.copyWith(skipped: true);
   }
 
   /// Stamps the first launch, once. Called from the startup gate so the clock
@@ -156,23 +159,27 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
     await _loaded;
     if (await _storedInt(_launchKey) != null) return;
     final now = DateTime.now();
-    await ReaderProgressStore.instance.write(
+    final saved = await ReaderProgressStore.instance.write(
       _launchKey,
       '${now.millisecondsSinceEpoch}',
     );
-    if (mounted) state = state.copyWith(launchedAt: now);
+    if (saved && mounted) state = state.copyWith(launchedAt: now);
   }
 
-  Future<void> completeLetters() => _stamp(_lettersKey, state.lettersAt);
+  Future<void> completeLetters() async {
+    await _loaded;
+    await _stamp(_lettersKey, state.lettersAt);
+  }
 
   Future<void> completeVerse() async {
     await _loaded;
     final now = DateTime.now();
     if (await _storedInt(_verseKey) == null) {
-      await ReaderProgressStore.instance.write(
+      final saved = await ReaderProgressStore.instance.write(
         _verseKey,
         '${now.millisecondsSinceEpoch}',
       );
+      if (!saved) return;
     }
     if (mounted) {
       state = state.copyWith(
@@ -187,10 +194,11 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
     await _loaded;
     final now = DateTime.now();
     if (await _storedInt(_reviewKey) == null) {
-      await ReaderProgressStore.instance.write(
+      final saved = await ReaderProgressStore.instance.write(
         _reviewKey,
         '${now.millisecondsSinceEpoch}',
       );
+      if (!saved) return;
     }
     if (mounted) state = state.copyWith(reviewAt: state.reviewAt ?? now);
     UsageEvents.record(UsageEvent.firstReviewDone);
@@ -198,12 +206,18 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
 
   /// "Start again" on the closing card: the steps repeat, the first-launch
   /// stamp does not (the measurement stays true to the first time).
+  ///
+  /// Cleared steps are written as empty/false values, not deleted rows, so an
+  /// old preference value cannot migrate them back on the next start.
   Future<void> restart() async {
     await _loaded;
-    await ReaderProgressStore.instance.remove(_lettersKey);
-    await ReaderProgressStore.instance.remove(_verseKey);
-    await ReaderProgressStore.instance.remove(_reviewKey);
-    await ReaderProgressStore.instance.remove(_skipKey);
+    final results = await Future.wait([
+      ReaderProgressStore.instance.write(_lettersKey, ''),
+      ReaderProgressStore.instance.write(_verseKey, ''),
+      ReaderProgressStore.instance.write(_reviewKey, ''),
+      ReaderProgressStore.instance.write(_skipKey, 'false'),
+    ]);
+    if (results.any((saved) => !saved)) return;
     if (mounted) {
       state = FirstRunState(
         launchedAt: state.launchedAt,
@@ -216,11 +230,11 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
   Future<void> _stamp(String key, DateTime? existing) async {
     if (existing != null) return;
     final now = DateTime.now();
-    await ReaderProgressStore.instance.write(
+    final saved = await ReaderProgressStore.instance.write(
       key,
       '${now.millisecondsSinceEpoch}',
     );
-    if (!mounted) return;
+    if (!saved || !mounted) return;
     if (key == _lettersKey) {
       state = state.copyWith(lettersAt: now);
     }

@@ -14,6 +14,8 @@ import 'package:original_bible/features/paths/book_path.dart';
 import 'package:original_bible/features/paths/daily_session.dart';
 import 'package:original_bible/features/settings/settings_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class _FakeReminderPlatform implements ReviewReminderPlatform {
@@ -51,6 +53,25 @@ Future<void> _waitUntil(bool Function() ready) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
   fail('condition not reached in time');
+}
+
+
+class _FailingProgressStore extends ReaderProgressStore {
+  @override
+  Future<String?> read(String key) async => null;
+  @override
+  Future<bool> write(String key, String value) async => false;
+}
+
+
+class _NoClearStore extends InMemorySharedPreferencesStore {
+  _NoClearStore(super.data) : super.withData();
+  @override
+  Future<bool> clear() async => false;
+  @override
+  Future<bool> clearWithPrefix(String prefix) async => false;
+  @override
+  Future<bool> remove(String key) async => false;
 }
 
 void main() {
@@ -278,7 +299,7 @@ void main() {
     await _waitUntil(() => before.state == 200);
     expect(before.state, 200);
 
-    final result = await ReaderDataService().deleteAll();
+    final result = await ReaderDataService(temporaryDirectory: () async => temp).deleteAll();
     expect(result.success, isTrue, reason: result.failedParts.join(', '));
     final db = await UserDatabaseHelper.instance.database;
     expect(await db.query(kReaderProgressTable), isEmpty);
@@ -301,4 +322,166 @@ void main() {
     );
     expect(rows, isEmpty);
   });
+  test('streak merge runs through the migration with an existing row',
+      () async {
+    final path = '${temp.path}/user_data.db';
+    await _createV6Database(path);
+    UserDatabaseHelper.debugDatabasePathOverride = path;
+    final db = await UserDatabaseHelper.instance.database;
+    await db.insert(
+      kReaderProgressTable,
+      {'key': kProgressStreak, 'value': '{"count":10,"day":"2026-12-01"}'},
+    );
+    await UserDatabaseHelper.instance.close();
+    SharedPreferences.setMockInitialValues({
+      'streakCount': 3,
+      'streakLastDay': '2026-12-02',
+    });
+    final reopened = await UserDatabaseHelper.instance.database;
+    final rows = await reopened.query(
+      kReaderProgressTable,
+      where: 'key = ?',
+      whereArgs: [kProgressStreak],
+    );
+    expect(rows.single['value'], '{"count":3,"day":"2026-12-02"}');
+
+    await reopened.update(
+      kReaderProgressTable,
+      {'value': '{"count":10,"day":"2026-12-02"}'},
+      where: 'key = ?',
+      whereArgs: [kProgressStreak],
+    );
+    await UserDatabaseHelper.instance.close();
+    final third = await UserDatabaseHelper.instance.database;
+    final rows2 = await third.query(kReaderProgressTable);
+    expect(rows2.single['value'], '{"count":10,"day":"2026-12-02"}');
+  });
+
+  test('interrupted migration falls back for position, path and milestones',
+      () async {
+    SharedPreferences.setMockInitialValues({
+      'activePathBook': 'RUT',
+      'lastReadBook': 'EXO',
+      'lastReadChapter': 7,
+      'verse:EXO:7': 12,
+      'firstRunLaunchAt': 5555,
+    });
+    final path = '${temp.path}/user_data.db';
+    await _createV6Database(path);
+    final raw = await databaseFactory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(version: 6),
+    );
+    await raw.execute(
+      'CREATE TABLE IF NOT EXISTS reader_progress (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+    );
+    await raw.execute(
+      "CREATE TRIGGER block_progress BEFORE INSERT ON reader_progress BEGIN SELECT RAISE(ABORT, 'blocked'); END",
+    );
+    await raw.close();
+    UserDatabaseHelper.debugDatabasePathOverride = path;
+
+    final settings = SettingsNotifier();
+    addTearDown(settings.dispose);
+    await _waitUntil(() => settings.state.isLoaded);
+    expect(settings.state.lastReadBook, 'EXO');
+    expect(settings.state.lastReadChapter, 7);
+    expect(settings.state.lastReadVerse, 12);
+
+    final pathNotifier = ActivePathNotifier();
+    addTearDown(pathNotifier.dispose);
+    await _waitUntil(() => pathNotifier.state != null);
+    expect(pathNotifier.state, 'RUT');
+
+    final firstRun = FirstRunNotifier();
+    addTearDown(firstRun.dispose);
+    await _waitUntil(() => firstRun.state.isLoaded);
+    expect(firstRun.state.launchedAt?.millisecondsSinceEpoch, 5555);
+
+    final db = await UserDatabaseHelper.instance.database;
+    await db.execute('DROP TRIGGER block_progress');
+    await UserDatabaseHelper.instance.close();
+    await UserDatabaseHelper.instance.database;
+    final rows = await (await UserDatabaseHelper.instance.database).query(
+      kReaderProgressTable,
+    );
+    final map = {for (final r in rows) r['key'] as String: r['value'] as String};
+    expect(map[kProgressActivePath], 'RUT');
+    expect(
+      map[kProgressReadingPosition],
+      '{"book":"EXO","chapter":7,"verse":12}',
+    );
+    expect(map['firstRunLaunchAt'], '5555');
+  });
+
+  test('first-run writes do not report success when the database fails',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    ReaderProgressStore.debugOverride = _FailingProgressStore();
+    addTearDown(() => ReaderProgressStore.debugOverride = null);
+    final notifier = FirstRunNotifier();
+    addTearDown(notifier.dispose);
+    await notifier.touchLaunch();
+    await notifier.chooseGreek(true);
+    await notifier.skipLesson();
+    expect(notifier.state.launchedAt, isNull);
+    expect(notifier.state.greek, isFalse);
+    expect(notifier.state.skipped, isFalse);
+    expect(notifier.state.showLesson, isTrue);
+  });
+
+  test('failed delete all does not resurrect or report success after restart',
+      () async {
+    final today = _day(DateTime.now());
+    SharedPreferences.setMockInitialValues({
+      'streakCount': 200,
+      'streakLastDay': today,
+    });
+    final path = '${temp.path}/user_data.db';
+    await _createV6Database(path);
+    UserDatabaseHelper.debugDatabasePathOverride = path;
+    final db = await UserDatabaseHelper.instance.database;
+    expect(await db.query(kReaderProgressTable), hasLength(1));
+
+    SharedPreferencesStorePlatform.instance = _NoClearStore({
+      'flutter.streakCount': 200,
+      'flutter.streakLastDay': today,
+    });
+    SharedPreferences.resetStatic();
+    final failed = await ReaderDataService(
+      temporaryDirectory: () async => temp,
+    ).deleteAll();
+    expect(failed.success, isFalse);
+    expect(failed.failedParts, contains('settings'));
+    // Preferences failed to clear, so the database rows were not deleted.
+    expect(await db.query(kReaderProgressTable), hasLength(1));
+
+    await UserDatabaseHelper.instance.close();
+    final restarted = StreakNotifier();
+    addTearDown(restarted.dispose);
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(restarted.state, 200, reason: 'delete did not complete, still truth');
+
+    SharedPreferences.setMockInitialValues({});
+    final retried = await ReaderDataService(
+      temporaryDirectory: () async => temp,
+    ).deleteAll();
+    expect(retried.success, isTrue, reason: retried.failedParts.join(', '));
+    await UserDatabaseHelper.instance.close();
+    final zero = StreakNotifier();
+    addTearDown(zero.dispose);
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(zero.state, 0);
+  });
+
+  test('active path write failure keeps the previous state', () async {
+    SharedPreferences.setMockInitialValues({});
+    ReaderProgressStore.debugOverride = _FailingProgressStore();
+    addTearDown(() => ReaderProgressStore.debugOverride = null);
+    final notifier = ActivePathNotifier();
+    addTearDown(notifier.dispose);
+    await notifier.choose('RUT');
+    expect(notifier.state, isNull);
+  });
+
 }

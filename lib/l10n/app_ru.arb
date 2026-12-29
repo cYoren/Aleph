@@ -33,6 +33,7 @@
   "readerDataFailedPartSettings": "настройки и согласие",
   "readerDataFailedPartAnalytics": "идентификатор аналитики",
   "readerDataFailedPartReminder": "напоминание о повторении",
+  "readerDataFailedPartExports": "экспортированные файлы",
   "readerDataFailedRemaining": "Осталось удалить: {parts}",
   "translation": "Перевод",
   "pronunciation": "Показывать произношение",

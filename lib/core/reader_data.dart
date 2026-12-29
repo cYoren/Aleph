@@ -48,7 +48,10 @@ class ReaderDataDeletion {
 }
 
 class ReaderDataService {
-  ReaderDataService();
+  ReaderDataService({Future<Directory> Function()? temporaryDirectory})
+    : _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory;
+
+  final Future<Directory> Function() _temporaryDirectory;
 
   /// Builds the versioned export document. Pure with respect to the app's
   /// storage: it only reads.
@@ -83,7 +86,7 @@ class ReaderDataService {
 
   /// Writes the export to a JSON file the reader can share or save.
   Future<File> export({Directory? directory, DateTime? now}) async {
-    final targetDir = directory ?? await getTemporaryDirectory();
+    final targetDir = directory ?? await _temporaryDirectory();
     await targetDir.create(recursive: true);
     // Old exports contain notes, preferences and the analytics identity; do
     // not let them accumulate in temporary storage.
@@ -124,6 +127,10 @@ class ReaderDataService {
 
   /// Deletes all reader data. Every step reports its own failure so a partial
   /// delete is never presented as done, and running it again retries the rest.
+  ///
+  /// Preferences are cleared before the database rows: if preferences cannot
+  /// be cleared, the database rows are left alone too, so the next start
+  /// cannot migrate the old preference progress back.
   Future<ReaderDataDeletion> deleteAll() async {
     final failed = <String>[];
     UsageEvents.cancelInFlight();
@@ -136,43 +143,7 @@ class ReaderDataService {
       failed.add('reminder');
     }
 
-    try {
-      final db = await UserDatabaseHelper.instance.database;
-      await db.transaction((txn) async {
-        for (final table in kReaderDataTables) {
-          final exists = await txn.rawQuery(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name = ?",
-            [table],
-          );
-          if (exists.isNotEmpty) await txn.delete(table);
-        }
-        final hasSequence = await txn.rawQuery(
-          "SELECT 1 FROM sqlite_master WHERE type='table' AND name = 'sqlite_sequence'",
-        );
-        if (hasSequence.isNotEmpty) {
-          final placeholders = kReaderDataTables.map((_) => '?').join(',');
-          await txn.delete(
-            'sqlite_sequence',
-            where: 'name IN ($placeholders)',
-            whereArgs: kReaderDataTables,
-          );
-        }
-        for (final table in kReaderDataTables) {
-          final exists = await txn.rawQuery(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name = ?",
-            [table],
-          );
-          if (exists.isEmpty) continue;
-          final rows = await txn.rawQuery('SELECT COUNT(*) AS n FROM $table');
-          if (((rows.first['n'] as num?)?.toInt() ?? 0) != 0) {
-            throw StateError('$table still has rows');
-          }
-        }
-      });
-    } catch (_) {
-      failed.add('database');
-    }
-
+    var settingsCleared = false;
     try {
       final prefs = await SharedPreferences.getInstance();
       var cleared = await prefs.clear();
@@ -185,9 +156,65 @@ class ReaderDataService {
         await prefs.reload();
       } catch (_) {}
       if (prefs.getKeys().isNotEmpty) cleared = false;
+      settingsCleared = cleared;
       if (!cleared) failed.add('settings');
     } catch (_) {
       failed.add('settings');
+    }
+
+    try {
+      final dir = await _temporaryDirectory();
+      if (await dir.exists()) {
+        await for (final entity in dir.list()) {
+          final name = path.basename(entity.path);
+          if (entity is File &&
+              name.startsWith('aleph-reader-data-') &&
+              name.endsWith('.json')) {
+            await entity.delete();
+          }
+        }
+      }
+    } catch (_) {
+      failed.add('exports');
+    }
+
+    if (settingsCleared) {
+      try {
+        final db = await UserDatabaseHelper.instance.database;
+        await db.transaction((txn) async {
+          for (final table in kReaderDataTables) {
+            final exists = await txn.rawQuery(
+              "SELECT 1 FROM sqlite_master WHERE type='table' AND name = ?",
+              [table],
+            );
+            if (exists.isNotEmpty) await txn.delete(table);
+          }
+          final hasSequence = await txn.rawQuery(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name = 'sqlite_sequence'",
+          );
+          if (hasSequence.isNotEmpty) {
+            final placeholders = kReaderDataTables.map((_) => '?').join(',');
+            await txn.delete(
+              'sqlite_sequence',
+              where: 'name IN ($placeholders)',
+              whereArgs: kReaderDataTables,
+            );
+          }
+          for (final table in kReaderDataTables) {
+            final exists = await txn.rawQuery(
+              "SELECT 1 FROM sqlite_master WHERE type='table' AND name = ?",
+              [table],
+            );
+            if (exists.isEmpty) continue;
+            final rows = await txn.rawQuery('SELECT COUNT(*) AS n FROM $table');
+            if (((rows.first['n'] as num?)?.toInt() ?? 0) != 0) {
+              throw StateError('$table still has rows');
+            }
+          }
+        });
+      } catch (_) {
+        failed.add('database');
+      }
     }
 
     try {

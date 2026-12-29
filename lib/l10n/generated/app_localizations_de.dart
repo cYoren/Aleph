@@ -122,6 +122,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readerDataFailedPartReminder => 'Wiederholungserinnerung';
 
   @override
+  String get readerDataFailedPartExports => 'exportierte Dateien';
+
+  @override
   String readerDataFailedRemaining(String parts) {
     return 'Noch zu entfernen: $parts';
   }

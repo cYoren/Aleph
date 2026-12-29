@@ -191,7 +191,7 @@ void main() {
     expect(progress!.exposureCount, 2);
     expect(progress.masteryScore, 0.4);
 
-    final service = ReaderDataService();
+    final service = ReaderDataService(temporaryDirectory: () async => temp);
     final exported = await service.buildExport();
     final tables = exported['tables'] as Map<String, Object?>;
     expect(
