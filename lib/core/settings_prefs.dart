@@ -15,6 +15,7 @@ const Map<String, SettingsPrefType> kSettingsPreferenceTypes = {
   'translation': SettingsPrefType.stringValue,
   'lastReadBook': SettingsPrefType.stringValue,
   'lastReadChapter': SettingsPrefType.intValue,
+  'readingPosition': SettingsPrefType.stringValue,
   'showPronunciation': SettingsPrefType.boolValue,
   'appLanguage': SettingsPrefType.stringValue,
   'hasCompletedOnboarding': SettingsPrefType.boolValue,

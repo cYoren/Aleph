@@ -63,6 +63,72 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сохранить эту настройку. Повторите попытку.';
 
   @override
+  String get readerDataSectionTitle => 'Ваши данные';
+
+  @override
+  String get readerDataExportTitle => 'Экспорт данных читателя';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Сохраните прогресс, закладки, историю повторений и настройки в файл.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Не удалось экспортировать данные. Повторите попытку.';
+
+  @override
+  String get readerDataDeleteTitle => 'Удалить все данные читателя';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Удалить прогресс, закладки и настройки с этого устройства.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Удалить все данные читателя?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Будут удалены прогресс интервальных повторений, история повторений, закладки, заучивание, серия дней, позиция чтения, настройки, выбор согласия, идентификатор аналитики и счётчики использования ИИ. Это действие нельзя отменить.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Удалить всё';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Не удалось удалить все данные читателя. Повторите попытку.';
+
+  @override
+  String get databaseRecoveryTitle => 'Не удалось подготовить текст Библии';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Недостаточно свободного места для распаковки базы данных Библии. Освободите место и повторите попытку.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Не удалось подготовить базу данных Библии. Повторите попытку.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'прогресс и закладки';
+
+  @override
+  String get readerDataFailedPartSettings => 'настройки и согласие';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'идентификатор аналитики';
+
+  @override
+  String get readerDataFailedPartReminder => 'напоминание о повторении';
+
+  @override
+  String get readerDataFailedPartExports => 'экспортированные файлы';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Осталось удалить: $parts';
+  }
+
+  @override
   String get translation => 'Перевод';
 
   @override
@@ -368,6 +434,18 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get srsNegativeFeedback =>
       'Продолжайте практиковаться. Мы будем показывать это слово чаще.';
+
+  @override
+  String get srsSaveFailed =>
+      'Не удалось сохранить этот ответ. Повторите попытку.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Не удалось обновить эту закладку. Повторите попытку.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Не удалось удалить эту закладку. Повторите попытку.';
 
   @override
   String get exportVerseTitle => 'Экспорт стиха';
@@ -905,6 +983,18 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reviewReminderSettingSubtitle =>
       'Вечернее напоминание, когда пора повторить слова';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'Уведомления Aleph отключены. Разрешите их в настройках устройства, чтобы включить напоминание.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Напоминания недоступны на этом устройстве.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Не удалось запланировать напоминание. Повторите попытку.';
 
   @override
   String reminderDueTitle(int count) {

@@ -19,6 +19,9 @@ import 'package:original_bible/l10n/generated/app_localizations.dart';
 import 'package:original_bible/providers/database_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/memory_progress_store.dart';
+import 'package:original_bible/data/database/reader_progress.dart';
+
 class _FakeBibleDao extends BibleDAO {
   @override
   Future<List<Word>> getWordsForVerse(String verseId) async {
@@ -175,7 +178,13 @@ Widget _wrap(Widget child) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    ReaderProgressStore.debugOverride = MemoryProgressStore();
+    SharedPreferences.setMockInitialValues({});
+  });
+  tearDown(() {
+    ReaderProgressStore.debugOverride = null;
+  });
 
   testWidgets('starts with three letters and their sounds', (tester) async {
     await tester.pumpWidget(_wrap(const FirstStepsScreen()));

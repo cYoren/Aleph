@@ -52,17 +52,38 @@ class UserDataDAO {
     return count > 0;
   }
 
-  /// Toggle bookmark for a verse (add if not exists, remove if exists)
+  /// Toggle bookmark for a verse (add if not exists, remove if exists).
+  ///
+  /// One transaction, so two quick taps or two writers cannot both observe the
+  /// same state and lose one of the changes.
   Future<bool> toggleBookmark(String verseId, {String? collectionName}) async {
-    final isCurrentlyBookmarked = await isBookmarked(verseId);
-
-    if (isCurrentlyBookmarked) {
-      await removeBookmark(verseId);
-      return false;
-    } else {
-      await addBookmark(verseId, collectionName: collectionName);
+    final db = await _dbHelper.database;
+    return db.transaction((txn) async {
+      final existing = await txn.query(
+        'bookmarks',
+        where: 'verse_id = ?',
+        whereArgs: [verseId],
+        limit: 1,
+      );
+      if (existing.isNotEmpty) {
+        await txn.delete(
+          'bookmarks',
+          where: 'verse_id = ?',
+          whereArgs: [verseId],
+        );
+        return false;
+      }
+      final bookmark = Bookmark(
+        verseId: verseId,
+        collectionName: collectionName,
+      );
+      await txn.insert(
+        'bookmarks',
+        bookmark.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
       return true;
-    }
+    });
   }
 
   /// Check if a verse is bookmarked

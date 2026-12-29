@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/settings_prefs.dart';
+import '../../data/database/reader_progress.dart';
 import '../../shared/utils/hebrew_display.dart';
 import '../../shared/utils/reading_tradition.dart';
 
@@ -82,6 +83,39 @@ String defaultTranslationForLanguage(String languageCode) {
 
 /// Clock seam for daily quotas and reset times, overridable in tests.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+const _readingPositionKey = 'readingPosition';
+
+/// The saved reading position. The current format is one JSON value; older
+/// installs stored the book, chapter and verse in separate keys. Reading the
+/// legacy keys keeps the place a reader had in v1.0.9.
+({String book, int chapter, int? verse}) readReadingPosition(
+  SharedPreferences prefs,
+) {
+  final raw = prefs.getString(_readingPositionKey);
+  if (raw != null && raw.isNotEmpty) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map &&
+          decoded['book'] is String &&
+          decoded['chapter'] is int &&
+          decoded['verse'] is int) {
+        return (
+          book: decoded['book'] as String,
+          chapter: decoded['chapter'] as int,
+          verse: decoded['verse'] as int,
+        );
+      }
+    } catch (_) {}
+  }
+  final book = prefs.getString('lastReadBook') ?? 'GEN';
+  final chapter = prefs.getInt('lastReadChapter') ?? 1;
+  return (
+    book: book,
+    chapter: chapter,
+    verse: prefs.getInt('verse:$book:$chapter'),
+  );
+}
 
 /// The yyyy-mm-dd key used for the daily AI allowance.
 String aiUsageDayKey(DateTime now) {
@@ -258,6 +292,18 @@ class SettingsState {
   }
 }
 
+Future<({String book, int chapter, int? verse})> _loadStoredReadingPosition(
+  SharedPreferences prefs,
+) async {
+  final stored = parseReadingPositionRecord(
+    await ReaderProgressStore.instance.read(kProgressReadingPosition),
+  );
+  if (stored != null) {
+    return (book: stored.book, chapter: stored.chapter, verse: stored.verse);
+  }
+  return readReadingPosition(prefs);
+}
+
 // Provider
 class SettingsNotifier extends StateNotifier<SettingsState> {
   SettingsNotifier({DateTime Function()? clock})
@@ -268,6 +314,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
 
   final DateTime Function() _clock;
   Future<void> _quotaWrites = Future<void>.value();
+  int _positionVersion = 0;
 
   Future<void> _loadSettings() async {
     try {
@@ -278,8 +325,9 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       final themeIndex = prefs.getInt('themeMode') ?? 0;
       final fontSize = prefs.getDouble('fontSize') ?? 18.0;
       final storedTranslation = prefs.getString('translation');
-      final lastReadBook = prefs.getString('lastReadBook') ?? 'GEN';
-      final lastReadChapter = prefs.getInt('lastReadChapter') ?? 1;
+      final position = await _loadStoredReadingPosition(prefs);
+      final lastReadBook = position.book;
+      final lastReadChapter = position.chapter;
       final showPronunciation = prefs.getBool('showPronunciation') ?? true;
       final storedAppLanguage = prefs.getString('appLanguage');
       final appLanguage = storedAppLanguage == null
@@ -347,8 +395,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
         translation: translation,
         lastReadBook: lastReadBook,
         lastReadChapter: lastReadChapter,
-        lastReadVerse:
-            prefs.getInt('verse:$lastReadBook:$lastReadChapter') ?? 1,
+        lastReadVerse: position.verse ?? 1,
         showPronunciation: showPronunciation,
         appLanguage: appLanguage,
         hasCompletedOnboarding: hasCompletedOnboarding,
@@ -446,34 +493,61 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setString('translation', normalized);
   }
 
-  Future<void> setLastRead(String bookId, int chapter, {int? verse}) async {
+  Future<bool> setLastRead(String bookId, int chapter, {int? verse}) async {
     if (state.lastReadBook == bookId && state.lastReadChapter == chapter) {
-      if (verse != null) await rememberVerse(bookId, chapter, verse);
-      return;
+      if (verse != null) return rememberVerse(bookId, chapter, verse);
+      return true;
     }
+    final nextVerse = verse ?? 1;
+    final previous = state;
+    final version = ++_positionVersion;
     state = state.copyWith(
       lastReadBook: bookId,
       lastReadChapter: chapter,
-      lastReadVerse: verse ?? 1,
+      lastReadVerse: nextVerse,
     );
-    final prefs = await SharedPreferences.getInstance();
-    await Future.wait([
-      prefs.setString('lastReadBook', bookId),
-      prefs.setInt('lastReadChapter', chapter),
-      prefs.setInt('verse:$bookId:$chapter', verse ?? 1),
-    ]);
+    if (!await _writeReadingPosition(bookId, chapter, nextVerse)) {
+      if (version == _positionVersion) state = previous;
+      return false;
+    }
+    return true;
   }
 
-  Future<void> rememberVerse(String bookId, int chapter, int verse) async {
+  Future<bool> rememberVerse(String bookId, int chapter, int verse) async {
     if (bookId != state.lastReadBook ||
         chapter != state.lastReadChapter ||
         verse == state.lastReadVerse ||
         verse < 1) {
-      return;
+      return true;
     }
+    final previous = state;
+    final version = ++_positionVersion;
     state = state.copyWith(lastReadVerse: verse);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('verse:$bookId:$chapter', verse);
+    if (!await _writeReadingPosition(bookId, chapter, verse)) {
+      // Only roll back if no newer position write has started; an older
+      // failure must not overwrite a newer successful verse.
+      if (version == _positionVersion) state = previous;
+      return false;
+    }
+    return true;
+  }
+
+  /// One preference write, so a new book can never be paired with an old
+  /// chapter or verse after a crash between writes. Returns false when the
+  /// write did not confirm, so the caller can revert its optimistic state.
+  Future<bool> _writeReadingPosition(
+    String bookId,
+    int chapter,
+    int verse,
+  ) async {
+    try {
+      return await ReaderProgressStore.instance.write(
+        kProgressReadingPosition,
+        encodeReadingPositionRecord(bookId, chapter, verse),
+      );
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> setShowPronunciation(bool show) async {

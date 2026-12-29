@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:original_bible/features/onboarding/first_run.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/temp_user_db.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -52,7 +54,11 @@ void main() {
   });
 
   group('FirstRunNotifier', () {
-    setUp(() => SharedPreferences.setMockInitialValues({}));
+    setUp(() async {
+      await setUpTempUserDatabase();
+      SharedPreferences.setMockInitialValues({});
+    });
+    tearDown(tearDownTempUserDatabase);
 
     test(
       'skipping and selecting Greek survive restart without faking progress',

@@ -4,8 +4,12 @@ import 'package:original_bible/features/reading/widgets/verse_list.dart';
 import 'package:original_bible/features/settings/settings_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/temp_user_db.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(setUpTempUserDatabase);
+  tearDown(tearDownTempUserDatabase);
   test(
     'cold start restores verse; a new chapter rejects stale scroll events',
     () async {
@@ -13,7 +17,9 @@ void main() {
       Future<SettingsNotifier> load() async {
         final settings = SettingsNotifier();
         addTearDown(settings.dispose);
-        await Future<void>.delayed(Duration.zero);
+        for (var i = 0; i < 100 && !settings.state.isLoaded; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
         return settings;
       }
 

@@ -59,6 +59,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSaveFailed => '无法保存此设置。请重试。';
 
   @override
+  String get readerDataSectionTitle => '你的数据';
+
+  @override
+  String get readerDataExportTitle => '导出读者数据';
+
+  @override
+  String get readerDataExportSubtitle => '将你的进度、书签、复习记录和设置保存到文件。';
+
+  @override
+  String get readerDataExportFailed => '无法导出你的数据。请重试。';
+
+  @override
+  String get readerDataDeleteTitle => '删除所有读者数据';
+
+  @override
+  String get readerDataDeleteSubtitle => '从此设备移除进度、书签和设置。';
+
+  @override
+  String get readerDataDeleteConfirmTitle => '删除所有读者数据？';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      '这会移除你的间隔复习进度、复习记录、书签、背诵、连续天数、阅读位置、设置、同意选择、分析标识和 AI 使用次数。此操作无法撤销。';
+
+  @override
+  String get readerDataDeleteConfirmAction => '全部删除';
+
+  @override
+  String get readerDataDeleteFailed => '无法删除所有读者数据。请重试。';
+
+  @override
+  String get databaseRecoveryTitle => '无法准备圣经文本';
+
+  @override
+  String get databaseRecoveryNoSpace => '没有足够的可用空间解压圣经数据库。请释放一些存储空间后重试。';
+
+  @override
+  String get databaseRecoveryGeneric => '无法准备圣经数据库。请重试。';
+
+  @override
+  String get readerDataFailedPartDatabase => '进度和书签';
+
+  @override
+  String get readerDataFailedPartSettings => '设置和同意选项';
+
+  @override
+  String get readerDataFailedPartAnalytics => '分析标识';
+
+  @override
+  String get readerDataFailedPartReminder => '复习提醒';
+
+  @override
+  String get readerDataFailedPartExports => '导出的文件';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return '仍需移除：$parts';
+  }
+
+  @override
   String get translation => '译本';
 
   @override
@@ -348,6 +408,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srsNegativeFeedback => '继续练习。我们会更频繁地展示这个词。';
+
+  @override
+  String get srsSaveFailed => '无法保存本次复习。请重试。';
+
+  @override
+  String get bookmarkSaveFailed => '无法更新此书签。请重试。';
+
+  @override
+  String get bookmarkRemoveFailed => '无法移除此书签。请重试。';
 
   @override
   String get exportVerseTitle => '导出经文';
@@ -854,6 +923,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reviewReminderSettingSubtitle => '有单词需要复习时，晚上提醒你';
+
+  @override
+  String get reviewReminderPermissionDenied => 'Aleph 的通知已关闭。请在设备设置中允许通知以开启提醒。';
+
+  @override
+  String get reviewReminderUnavailable => '此设备不支持提醒。';
+
+  @override
+  String get reviewReminderScheduleFailed => '无法安排提醒。请重试。';
 
   @override
   String reminderDueTitle(int count) {

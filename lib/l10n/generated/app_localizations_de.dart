@@ -63,6 +63,73 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Einstellung konnte nicht gespeichert werden. Versuchen Sie es erneut.';
 
   @override
+  String get readerDataSectionTitle => 'Deine Daten';
+
+  @override
+  String get readerDataExportTitle => 'Leserdaten exportieren';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Speichere deinen Fortschritt, Lesezeichen, Wiederholungsverlauf und Einstellungen in einer Datei.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Deine Daten konnten nicht exportiert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get readerDataDeleteTitle => 'Alle Leserdaten löschen';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Fortschritt, Lesezeichen und Einstellungen von diesem Gerät entfernen.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Alle Leserdaten löschen?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Dadurch werden dein Wiederholungsfortschritt, Wiederholungsverlauf, Lesezeichen, Auswendiglernen, Serie, Leseposition, Einstellungen, Einwilligungen, Analyse-ID und KI-Nutzungszähler entfernt. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Alles löschen';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Alle Leserdaten konnten nicht gelöscht werden. Versuchen Sie es erneut.';
+
+  @override
+  String get databaseRecoveryTitle =>
+      'Der Bibeltext konnte nicht vorbereitet werden';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Es ist nicht genug freier Speicherplatz vorhanden, um die Bibeldatenbank zu entpacken. Schaffe Platz und versuche es erneut.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Die Bibeldatenbank konnte nicht vorbereitet werden. Versuchen Sie es erneut.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'Fortschritt und Lesezeichen';
+
+  @override
+  String get readerDataFailedPartSettings => 'Einstellungen und Einwilligung';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'Analyse-ID';
+
+  @override
+  String get readerDataFailedPartReminder => 'Wiederholungserinnerung';
+
+  @override
+  String get readerDataFailedPartExports => 'exportierte Dateien';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Noch zu entfernen: $parts';
+  }
+
+  @override
   String get translation => 'Übersetzung';
 
   @override
@@ -359,6 +426,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get srsNegativeFeedback =>
       'Weiter üben. Dieses Wort zeigen wir häufiger.';
+
+  @override
+  String get srsSaveFailed =>
+      'Diese Wiederholung konnte nicht gespeichert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Dieses Lesezeichen konnte nicht aktualisiert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Dieses Lesezeichen konnte nicht entfernt werden. Versuchen Sie es erneut.';
 
   @override
   String get exportVerseTitle => 'Vers exportieren';
@@ -897,6 +976,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reviewReminderSettingSubtitle =>
       'Ein Hinweis am Abend, wenn Wörter fällig sind';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'Benachrichtigungen für Aleph sind aus. Erlaube sie in den Geräteeinstellungen, um die Erinnerung einzuschalten.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Erinnerungen sind auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Die Erinnerung konnte nicht geplant werden. Versuchen Sie es erneut.';
 
   @override
   String reminderDueTitle(int count) {

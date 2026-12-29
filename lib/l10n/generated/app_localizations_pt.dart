@@ -63,6 +63,73 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível salvar esta configuração. Tente novamente.';
 
   @override
+  String get readerDataSectionTitle => 'Seus dados';
+
+  @override
+  String get readerDataExportTitle => 'Exportar dados do leitor';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Salve seu progresso, favoritos, histórico de revisões e configurações em um arquivo.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Não foi possível exportar seus dados. Tente novamente.';
+
+  @override
+  String get readerDataDeleteTitle => 'Apagar todos os dados do leitor';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Remover progresso, favoritos e configurações deste aparelho.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Apagar todos os dados do leitor?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Isso remove seu progresso de repetição espaçada, histórico de revisões, favoritos, memorização, sequência de dias, posição de leitura, configurações, escolhas de consentimento, identidade de análise e contadores de uso da IA. Não é possível desfazer.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Apagar tudo';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Não foi possível apagar todos os dados do leitor. Tente novamente.';
+
+  @override
+  String get databaseRecoveryTitle =>
+      'Não foi possível preparar o texto da Bíblia';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Não há espaço livre suficiente para descompactar o banco de dados da Bíblia. Libere espaço e tente novamente.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Não foi possível preparar o banco de dados da Bíblia. Tente novamente.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'progresso e favoritos';
+
+  @override
+  String get readerDataFailedPartSettings => 'configurações e consentimento';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'identidade de análise';
+
+  @override
+  String get readerDataFailedPartReminder => 'lembrete de revisão';
+
+  @override
+  String get readerDataFailedPartExports => 'arquivos exportados';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Ainda falta remover: $parts';
+  }
+
+  @override
   String get translation => 'Tradução';
 
   @override
@@ -359,6 +426,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get srsNegativeFeedback =>
       'Continue praticando. Mostraremos esta palavra com mais frequência.';
+
+  @override
+  String get srsSaveFailed =>
+      'Não foi possível salvar esta revisão. Tente novamente.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Não foi possível atualizar este favorito. Tente novamente.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Não foi possível remover este favorito. Tente novamente.';
 
   @override
   String get exportVerseTitle => 'Exportar versículo';
@@ -897,6 +976,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get reviewReminderSettingSubtitle =>
       'Um aviso à noite quando houver palavras para revisar';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'As notificações do Aleph estão desligadas. Permita-as nas configurações do aparelho para ativar o lembrete.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Lembretes não estão disponíveis neste aparelho.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Não foi possível agendar o lembrete. Tente novamente.';
 
   @override
   String reminderDueTitle(int count) {

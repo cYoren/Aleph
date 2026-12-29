@@ -203,6 +203,120 @@ abstract class AppLocalizations {
   /// **'Could not save this setting. Try again.'**
   String get settingsSaveFailed;
 
+  /// No description provided for @readerDataSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get readerDataSectionTitle;
+
+  /// No description provided for @readerDataExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export reader data'**
+  String get readerDataExportTitle;
+
+  /// No description provided for @readerDataExportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your progress, bookmarks, review history and settings to a file.'**
+  String get readerDataExportSubtitle;
+
+  /// No description provided for @readerDataExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export your data. Try again.'**
+  String get readerDataExportFailed;
+
+  /// No description provided for @readerDataDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all reader data'**
+  String get readerDataDeleteTitle;
+
+  /// No description provided for @readerDataDeleteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove progress, bookmarks and settings from this device.'**
+  String get readerDataDeleteSubtitle;
+
+  /// No description provided for @readerDataDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all reader data?'**
+  String get readerDataDeleteConfirmTitle;
+
+  /// No description provided for @readerDataDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your spaced repetition progress, review history, bookmarks, memorization, streak, reading position, settings, consent choices, analytics identity and AI usage counters. This cannot be undone.'**
+  String get readerDataDeleteConfirmBody;
+
+  /// No description provided for @readerDataDeleteConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get readerDataDeleteConfirmAction;
+
+  /// No description provided for @readerDataDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete all reader data. Try again.'**
+  String get readerDataDeleteFailed;
+
+  /// No description provided for @databaseRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the Bible text'**
+  String get databaseRecoveryTitle;
+
+  /// No description provided for @databaseRecoveryNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough free space to unpack the Bible database. Free up some storage and try again.'**
+  String get databaseRecoveryNoSpace;
+
+  /// No description provided for @databaseRecoveryGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The Bible database could not be prepared. Try again.'**
+  String get databaseRecoveryGeneric;
+
+  /// No description provided for @readerDataFailedPartDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'progress and bookmarks'**
+  String get readerDataFailedPartDatabase;
+
+  /// No description provided for @readerDataFailedPartSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'settings and consent'**
+  String get readerDataFailedPartSettings;
+
+  /// No description provided for @readerDataFailedPartAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'analytics identity'**
+  String get readerDataFailedPartAnalytics;
+
+  /// No description provided for @readerDataFailedPartReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'review reminder'**
+  String get readerDataFailedPartReminder;
+
+  /// No description provided for @readerDataFailedPartExports.
+  ///
+  /// In en, this message translates to:
+  /// **'exported files'**
+  String get readerDataFailedPartExports;
+
+  /// No description provided for @readerDataFailedRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to remove: {parts}'**
+  String readerDataFailedRemaining(String parts);
+
   /// No description provided for @translation.
   ///
   /// In en, this message translates to:
@@ -688,6 +802,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep practicing. We\'ll show this word more often.'**
   String get srsNegativeFeedback;
+
+  /// No description provided for @srsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this review. Try again.'**
+  String get srsSaveFailed;
+
+  /// No description provided for @bookmarkSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update this bookmark. Try again.'**
+  String get bookmarkSaveFailed;
+
+  /// No description provided for @bookmarkRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove this bookmark. Try again.'**
+  String get bookmarkRemoveFailed;
 
   /// No description provided for @exportVerseTitle.
   ///
@@ -1624,6 +1756,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An evening nudge when words are due'**
   String get reviewReminderSettingSubtitle;
+
+  /// No description provided for @reviewReminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Aleph. Allow them in your device settings to turn on the reminder.'**
+  String get reviewReminderPermissionDenied;
+
+  /// No description provided for @reviewReminderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are not available on this device.'**
+  String get reviewReminderUnavailable;
+
+  /// No description provided for @reviewReminderScheduleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not schedule the reminder. Try again.'**
+  String get reviewReminderScheduleFailed;
 
   /// Notification title when vocabulary is due
   ///

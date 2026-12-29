@@ -63,6 +63,74 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'enregistrer ce réglage. Réessayez.';
 
   @override
+  String get readerDataSectionTitle => 'Vos données';
+
+  @override
+  String get readerDataExportTitle => 'Exporter les données du lecteur';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Enregistrez votre progression, vos signets, votre historique de révision et vos réglages dans un fichier.';
+
+  @override
+  String get readerDataExportFailed =>
+      'Impossible d\'exporter vos données. Réessayez.';
+
+  @override
+  String get readerDataDeleteTitle => 'Supprimer toutes les données du lecteur';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Retirer la progression, les signets et les réglages de cet appareil.';
+
+  @override
+  String get readerDataDeleteConfirmTitle =>
+      'Supprimer toutes les données du lecteur ?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'Cela supprime votre progression de répétition espacée, votre historique de révision, vos signets, votre mémorisation, votre série, votre position de lecture, vos réglages, vos choix de consentement, votre identité d\'analyse et vos compteurs d\'utilisation de l\'IA. Cette action est irréversible.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Tout supprimer';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Impossible de supprimer toutes les données du lecteur. Réessayez.';
+
+  @override
+  String get databaseRecoveryTitle =>
+      'Impossible de préparer le texte de la Bible';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'Il n\'y a pas assez d\'espace libre pour décompresser la base de données de la Bible. Libérez de l\'espace et réessayez.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'Impossible de préparer la base de données de la Bible. Réessayez.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'progression et signets';
+
+  @override
+  String get readerDataFailedPartSettings => 'réglages et consentement';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'identité d\'analyse';
+
+  @override
+  String get readerDataFailedPartReminder => 'rappel de révision';
+
+  @override
+  String get readerDataFailedPartExports => 'fichiers exportés';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Reste à supprimer : $parts';
+  }
+
+  @override
   String get translation => 'Traduction';
 
   @override
@@ -359,6 +427,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get srsNegativeFeedback =>
       'Continuez à pratiquer. Nous montrerons ce mot plus souvent.';
+
+  @override
+  String get srsSaveFailed =>
+      'Impossible d\'enregistrer cette révision. Réessayez.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Impossible de mettre à jour ce signet. Réessayez.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Impossible de supprimer ce signet. Réessayez.';
 
   @override
   String get exportVerseTitle => 'Exporter le verset';
@@ -898,6 +978,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get reviewReminderSettingSubtitle =>
       'Un rappel le soir quand des mots sont à revoir';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'Les notifications d\'Aleph sont désactivées. Autorisez-les dans les réglages de l\'appareil pour activer le rappel.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Les rappels ne sont pas disponibles sur cet appareil.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Impossible de programmer le rappel. Réessayez.';
 
   @override
   String reminderDueTitle(int count) {

@@ -393,7 +393,7 @@ void main() {
         whereArgs: ['H7225'],
       );
       final progress = SrsProgress.fromMap(rows.single);
-      expect(await db.getVersion(), 6);
+      expect(await db.getVersion(), 7);
 
       expect(progress.masteryScore, 0.2);
       expect(progress.exposureCount, 9);

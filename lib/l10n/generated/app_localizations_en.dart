@@ -62,6 +62,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaveFailed => 'Could not save this setting. Try again.';
 
   @override
+  String get readerDataSectionTitle => 'Your data';
+
+  @override
+  String get readerDataExportTitle => 'Export reader data';
+
+  @override
+  String get readerDataExportSubtitle =>
+      'Save your progress, bookmarks, review history and settings to a file.';
+
+  @override
+  String get readerDataExportFailed => 'Could not export your data. Try again.';
+
+  @override
+  String get readerDataDeleteTitle => 'Delete all reader data';
+
+  @override
+  String get readerDataDeleteSubtitle =>
+      'Remove progress, bookmarks and settings from this device.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => 'Delete all reader data?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      'This removes your spaced repetition progress, review history, bookmarks, memorization, streak, reading position, settings, consent choices, analytics identity and AI usage counters. This cannot be undone.';
+
+  @override
+  String get readerDataDeleteConfirmAction => 'Delete everything';
+
+  @override
+  String get readerDataDeleteFailed =>
+      'Could not delete all reader data. Try again.';
+
+  @override
+  String get databaseRecoveryTitle => 'Could not prepare the Bible text';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      'There is not enough free space to unpack the Bible database. Free up some storage and try again.';
+
+  @override
+  String get databaseRecoveryGeneric =>
+      'The Bible database could not be prepared. Try again.';
+
+  @override
+  String get readerDataFailedPartDatabase => 'progress and bookmarks';
+
+  @override
+  String get readerDataFailedPartSettings => 'settings and consent';
+
+  @override
+  String get readerDataFailedPartAnalytics => 'analytics identity';
+
+  @override
+  String get readerDataFailedPartReminder => 'review reminder';
+
+  @override
+  String get readerDataFailedPartExports => 'exported files';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return 'Still to remove: $parts';
+  }
+
+  @override
   String get translation => 'Translation';
 
   @override
@@ -356,6 +421,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get srsNegativeFeedback =>
       'Keep practicing. We\'ll show this word more often.';
+
+  @override
+  String get srsSaveFailed => 'Could not save this review. Try again.';
+
+  @override
+  String get bookmarkSaveFailed => 'Could not update this bookmark. Try again.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Could not remove this bookmark. Try again.';
 
   @override
   String get exportVerseTitle => 'Export Verse';
@@ -889,6 +964,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reviewReminderSettingSubtitle =>
       'An evening nudge when words are due';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'Notifications are off for Aleph. Allow them in your device settings to turn on the reminder.';
+
+  @override
+  String get reviewReminderUnavailable =>
+      'Reminders are not available on this device.';
+
+  @override
+  String get reviewReminderScheduleFailed =>
+      'Could not schedule the reminder. Try again.';
 
   @override
   String reminderDueTitle(int count) {

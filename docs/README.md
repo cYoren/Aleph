@@ -27,6 +27,7 @@ here is unverified: check it against code before citing it.
 | `../fdroid/README.md` | F-Droid flavour boundary |
 | `../proxy/README.md` | AI proxy deploy and usage counts |
 | `../screenshots/README.md` | Finished store screenshot sets |
+| `READER_DATA.md` | Reader data export format, delete all and backup policy |
 
 ## Historical, kept for provenance
 

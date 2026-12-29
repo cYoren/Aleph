@@ -89,21 +89,35 @@ class SrsDao {
   /// drops it into relearning, back in ten minutes. See
   /// `lib/shared/utils/fsrs_scheduler.dart` for the transition itself.
   Future<void> recordReview(String strongsId, {required bool isCorrect}) async {
-    final current = await getProgress(strongsId);
-    final now = DateTime.now();
-    final updated = applyFsrsReview(
-      current,
-      strongsId: strongsId,
-      isCorrect: isCorrect,
-      now: now,
-    );
-    await saveProgress(updated);
-    await _logReview(
-      strongsId,
-      isCorrect: isCorrect,
-      before: current,
-      now: now,
-    );
+    final db = await _dbHelper.database;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'srs_progress',
+        where: 'strongs_id = ?',
+        whereArgs: [strongsId],
+        limit: 1,
+      );
+      final current = rows.isEmpty ? null : SrsProgress.fromMap(rows.first);
+      final now = DateTime.now();
+      final updated = applyFsrsReview(
+        current,
+        strongsId: strongsId,
+        isCorrect: isCorrect,
+        now: now,
+      );
+      await txn.insert(
+        'srs_progress',
+        updated.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await _logReview(
+        txn,
+        strongsId,
+        isCorrect: isCorrect,
+        before: current,
+        now: now,
+      );
+    });
   }
 
   /// One row per answered card, appended after the state moves.
@@ -114,32 +128,27 @@ class SrsDao {
   /// starts today cannot be given that history later. The SM-2 numbers are
   /// kept beside the FSRS ones so the two eras stay comparable.
   Future<void> _logReview(
+    Transaction txn,
     String strongsId, {
     required bool isCorrect,
     required SrsProgress? before,
     required DateTime now,
   }) async {
-    try {
-      final db = await _dbHelper.database;
-      final elapsedDays = before == null
-          ? null
-          : now.difference(before.lastReviewedAt).inMinutes / (24 * 60);
-      await db.insert('srs_reviews', {
-        'strongs_id': strongsId,
-        'reviewed_at': now.millisecondsSinceEpoch,
-        'grade': isCorrect ? 1 : 0,
-        'rating': fsrsRatingFor(isCorrect: isCorrect).value,
-        'repetitions_before': before?.repetitions ?? 0,
-        'easiness_before': before?.easiness ?? 2.5,
-        'interval_before': before?.intervalDays ?? 0.0,
-        'stability_before': before?.fsrsStability,
-        'difficulty_before': before?.fsrsDifficulty,
-        'elapsed_days': elapsedDays,
-      });
-    } catch (e) {
-      // An older install without the log table must not lose the review itself.
-      if (kDebugMode) debugPrint('SrsDao review log error: $e');
-    }
+    final elapsedDays = before == null
+        ? null
+        : now.difference(before.lastReviewedAt).inMinutes / (24 * 60);
+    await txn.insert('srs_reviews', {
+      'strongs_id': strongsId,
+      'reviewed_at': now.millisecondsSinceEpoch,
+      'grade': isCorrect ? 1 : 0,
+      'rating': fsrsRatingFor(isCorrect: isCorrect).value,
+      'repetitions_before': before?.repetitions ?? 0,
+      'easiness_before': before?.easiness ?? 2.5,
+      'interval_before': before?.intervalDays ?? 0.0,
+      'stability_before': before?.fsrsStability,
+      'difficulty_before': before?.fsrsDifficulty,
+      'elapsed_days': elapsedDays,
+    });
   }
 
   /// How many reviews this reader has answered, ever.
@@ -191,33 +200,46 @@ class SrsDao {
   /// as a card that has never been seen the first time it is reviewed.
   Future<SrsProgress> markKnown(String strongsId, {DateTime? now}) async {
     final at = now ?? DateTime.now();
-    final current = await getProgress(strongsId);
-    final masteries = <double>[
-      current?.masteryScore ?? 0.0,
-      kReaderModeMasterySuppression + 0.15,
-    ];
-    final easiness = current?.easiness ?? 2.5;
-    final updated = SrsProgress(
-      id: current?.id,
-      strongsId: strongsId,
-      exposureCount: current?.exposureCount ?? 0,
-      masteryScore: masteries.reduce((a, b) => a > b ? a : b),
-      lastReviewedAt: current?.lastReviewedAt ?? at,
-      nextReviewAt: at.add(const Duration(days: 180)),
-      repetitions: current == null || current.repetitions < 1
-          ? 1
-          : current.repetitions,
-      easiness: easiness,
-      intervalDays: 180,
-      fsrsStability: 180,
-      fsrsDifficulty: fsrsDifficultyFromEasiness(easiness),
-      fsrsState: kFsrsStateReview,
-      fsrsReps: current?.fsrsReps ?? 0,
-      fsrsLapses: current?.fsrsLapses ?? 0,
-      fsrsFloorPending: true,
-    );
-    await saveProgress(updated);
-    return updated;
+    final db = await _dbHelper.database;
+    return db.transaction((txn) async {
+      final rows = await txn.query(
+        'srs_progress',
+        where: 'strongs_id = ?',
+        whereArgs: [strongsId],
+        limit: 1,
+      );
+      final current = rows.isEmpty ? null : SrsProgress.fromMap(rows.first);
+      final masteries = <double>[
+        current?.masteryScore ?? 0.0,
+        kReaderModeMasterySuppression + 0.15,
+      ];
+      final easiness = current?.easiness ?? 2.5;
+      final updated = SrsProgress(
+        id: current?.id,
+        strongsId: strongsId,
+        exposureCount: current?.exposureCount ?? 0,
+        masteryScore: masteries.reduce((a, b) => a > b ? a : b),
+        lastReviewedAt: current?.lastReviewedAt ?? at,
+        nextReviewAt: at.add(const Duration(days: 180)),
+        repetitions: current == null || current.repetitions < 1
+            ? 1
+            : current.repetitions,
+        easiness: easiness,
+        intervalDays: 180,
+        fsrsStability: 180,
+        fsrsDifficulty: fsrsDifficultyFromEasiness(easiness),
+        fsrsState: kFsrsStateReview,
+        fsrsReps: current?.fsrsReps ?? 0,
+        fsrsLapses: current?.fsrsLapses ?? 0,
+        fsrsFloorPending: true,
+      );
+      await txn.insert(
+        'srs_progress',
+        updated.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      return updated;
+    });
   }
 
   /// Words the reader has met but not yet mastered, newest first.

@@ -61,6 +61,67 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSaveFailed => '이 설정을 저장하지 못했습니다. 다시 시도해 주세요.';
 
   @override
+  String get readerDataSectionTitle => '내 데이터';
+
+  @override
+  String get readerDataExportTitle => '독자 데이터 내보내기';
+
+  @override
+  String get readerDataExportSubtitle => '진도, 북마크, 복습 기록과 설정을 파일로 저장합니다.';
+
+  @override
+  String get readerDataExportFailed => '데이터를 내보내지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get readerDataDeleteTitle => '모든 독자 데이터 삭제';
+
+  @override
+  String get readerDataDeleteSubtitle => '이 기기에서 진도, 북마크와 설정을 제거합니다.';
+
+  @override
+  String get readerDataDeleteConfirmTitle => '모든 독자 데이터를 삭제할까요?';
+
+  @override
+  String get readerDataDeleteConfirmBody =>
+      '간격 반복 진도, 복습 기록, 북마크, 암송, 연속 일수, 읽기 위치, 설정, 동의 선택, 분석 식별자와 AI 사용 횟수가 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get readerDataDeleteConfirmAction => '모두 삭제';
+
+  @override
+  String get readerDataDeleteFailed => '모든 독자 데이터를 삭제하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get databaseRecoveryTitle => '성경 본문을 준비하지 못했습니다';
+
+  @override
+  String get databaseRecoveryNoSpace =>
+      '성경 데이터베이스를 압축 해제할 여유 공간이 부족합니다. 저장 공간을 확보한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get databaseRecoveryGeneric => '성경 데이터베이스를 준비하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get readerDataFailedPartDatabase => '진도와 북마크';
+
+  @override
+  String get readerDataFailedPartSettings => '설정과 동의 선택';
+
+  @override
+  String get readerDataFailedPartAnalytics => '분석 식별자';
+
+  @override
+  String get readerDataFailedPartReminder => '복습 리마인더';
+
+  @override
+  String get readerDataFailedPartExports => '내보낸 파일';
+
+  @override
+  String readerDataFailedRemaining(String parts) {
+    return '아직 삭제할 항목: $parts';
+  }
+
+  @override
   String get translation => '번역';
 
   @override
@@ -350,6 +411,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get srsNegativeFeedback => '계속 연습하세요. 이 단어를 더 자주 보여드릴게요.';
+
+  @override
+  String get srsSaveFailed => '이 복습을 저장하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get bookmarkSaveFailed => '이 북마크를 업데이트하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get bookmarkRemoveFailed => '이 북마크를 삭제하지 못했습니다. 다시 시도해 주세요.';
 
   @override
   String get exportVerseTitle => '구절 내보내기';
@@ -868,6 +938,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reviewReminderSettingSubtitle => '복습할 단어가 있을 때 저녁에 알려 드려요';
+
+  @override
+  String get reviewReminderPermissionDenied =>
+      'Aleph 알림이 꺼져 있습니다. 기기 설정에서 알림을 허용하면 리마인더를 켤 수 있습니다.';
+
+  @override
+  String get reviewReminderUnavailable => '이 기기에서는 리마인더를 사용할 수 없습니다.';
+
+  @override
+  String get reviewReminderScheduleFailed => '리마인더를 예약하지 못했습니다. 다시 시도해 주세요.';
 
   @override
   String reminderDueTitle(int count) {
