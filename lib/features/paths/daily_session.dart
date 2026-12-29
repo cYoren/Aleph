@@ -45,9 +45,16 @@ int nextStreak({
 ({int count, String? day}) readStreak(SharedPreferences prefs) =>
     readPreferenceStreak(prefs);
 
-Future<({int count, String? day})> _loadStoredStreak() async {
+Future<({int count, String? day})> _loadStoredStreak({
+  bool forUpdate = false,
+}) async {
+  final store = ReaderProgressStore.instance;
   final stored = parseStreakRecord(
-    await ReaderProgressStore.instance.read(kProgressStreak),
+    // Before an update, a failed read must stop: the preference value can be
+    // months old, and writing it back would replace the newer streak.
+    forUpdate
+        ? await store.readOrThrow(kProgressStreak)
+        : await store.read(kProgressStreak),
   );
   if (stored != null) return stored;
   final prefs = await SharedPreferences.getInstance();
@@ -88,7 +95,7 @@ class StreakNotifier extends StateNotifier<int> {
   Future<bool> completeToday() async {
     await _loaded;
     try {
-      final record = await _loadStoredStreak();
+      final record = await _loadStoredStreak(forUpdate: true);
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final next = nextStreak(

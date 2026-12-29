@@ -50,6 +50,8 @@ class _FailingProgressStore extends ReaderProgressStore {
   @override
   Future<String?> read(String key) async => null;
   @override
+  Future<String?> readOrThrow(String key) async => null;
+  @override
   Future<bool> write(String key, String value) async => false;
 }
 

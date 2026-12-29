@@ -233,18 +233,24 @@ class ReaderProgressStore {
 
   Future<String?> read(String key) async {
     try {
-      final db = await _dbHelper.database;
-      final rows = await db.query(
-        kReaderProgressTable,
-        where: 'key = ?',
-        whereArgs: [key],
-        limit: 1,
-      );
-      if (rows.isNotEmpty) return rows.first['value'] as String?;
+      return await readOrThrow(key);
     } catch (e) {
       if (kDebugMode) debugPrint('ReaderProgress read failed for $key: $e');
+      return null;
     }
-    return null;
+  }
+
+  /// Like [read], but a failed read throws instead of looking like a missing
+  /// row. For a caller that writes back what it computed from the old value.
+  Future<String?> readOrThrow(String key) async {
+    final db = await _dbHelper.database;
+    final rows = await db.query(
+      kReaderProgressTable,
+      where: 'key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first['value'] as String?;
   }
 
   Future<bool> write(String key, String value) async {

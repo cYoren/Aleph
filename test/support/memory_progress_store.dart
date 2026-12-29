@@ -7,6 +7,9 @@ class MemoryProgressStore extends ReaderProgressStore {
   Future<String?> read(String key) async => values[key];
 
   @override
+  Future<String?> readOrThrow(String key) async => values[key];
+
+  @override
   Future<bool> write(String key, String value) async {
     values[key] = value;
     return true;

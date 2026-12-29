@@ -74,6 +74,29 @@ class _NoClearStore extends InMemorySharedPreferencesStore {
   Future<bool> remove(String key) async => false;
 }
 
+/// The database row is there, but the next read fails.
+class _UnreadableOnceStore extends ReaderProgressStore {
+  _UnreadableOnceStore(this.value);
+
+  String value;
+  bool failNextRead = false;
+
+  @override
+  Future<String?> readOrThrow(String key) async {
+    if (failNextRead) {
+      failNextRead = false;
+      throw StateError('disk error');
+    }
+    return value;
+  }
+
+  @override
+  Future<bool> write(String key, String next) async {
+    value = next;
+    return true;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
@@ -484,4 +507,28 @@ void main() {
     expect(notifier.state, isNull);
   });
 
+  test(
+    'a failed read never replaces a newer streak with the old preference',
+    () async {
+      final now = DateTime.now();
+      final yesterday = _day(DateTime(now.year, now.month, now.day - 1));
+      SharedPreferences.setMockInitialValues({
+        'streakRecord': encodeStreakRecord(5, '2026-01-01'),
+      });
+      final store = _UnreadableOnceStore(encodeStreakRecord(200, yesterday));
+      ReaderProgressStore.debugOverride = store;
+      addTearDown(() => ReaderProgressStore.debugOverride = null);
+      final notifier = StreakNotifier();
+      addTearDown(notifier.dispose);
+      await _waitUntil(() => notifier.state == 200);
+
+      store.failNextRead = true;
+      expect(await notifier.completeToday(), isFalse);
+      expect(store.value, encodeStreakRecord(200, yesterday));
+      expect(notifier.state, 200);
+
+      expect(await notifier.completeToday(), isTrue);
+      expect(notifier.state, 201);
+    },
+  );
 }
