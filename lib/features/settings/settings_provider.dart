@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -73,6 +76,28 @@ String defaultTranslationForLanguage(String languageCode) {
   return normalizeTranslationCode(
     languageToTranslation[normalizedLanguage] ?? 'KJV',
   );
+}
+
+/// Clock seam for daily quotas and reset times, overridable in tests.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// The yyyy-mm-dd key used for the daily AI allowance.
+String aiUsageDayKey(DateTime now) {
+  final month = now.month.toString().padLeft(2, '0');
+  final day = now.day.toString().padLeft(2, '0');
+  return '${now.year}-$month-$day';
+}
+
+/// The next local midnight, when the daily AI allowance resets.
+DateTime nextAiReset(DateTime now) =>
+    DateTime(now.year, now.month, now.day + 1);
+
+enum AiQuotaStatus { reserved, limitReached, failed }
+
+class AiQuotaReservation {
+  const AiQuotaReservation(this.status, this.day);
+  final AiQuotaStatus status;
+  final String day;
 }
 
 // State model
@@ -233,9 +258,14 @@ class SettingsState {
 
 // Provider
 class SettingsNotifier extends StateNotifier<SettingsState> {
-  SettingsNotifier() : super(const SettingsState()) {
+  SettingsNotifier({DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const SettingsState()) {
     _loadSettings();
   }
+
+  final DateTime Function() _clock;
+  Future<void> _quotaWrites = Future<void>.value();
 
   Future<void> _loadSettings() async {
     try {
@@ -560,23 +590,74 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setBool('aiProUnlocked', unlocked);
   }
 
-  /// Records one free-tier explanation, rolling the counter over at midnight.
-  Future<void> recordAiExplainUse() async {
-    final today = _todayKey();
-    final isNewDay = state.aiExplainUsageDay != today;
-    final used = isNewDay ? 1 : state.aiExplainUsedToday + 1;
-
+  /// Claims one free explanation before the request is sent.
+  ///
+  /// The in-memory check and increment happen without an await between them,
+  /// so two taps cannot both slip past the limit. The write is persisted
+  /// before this returns reserved; a failed write rolls the claim back.
+  Future<AiQuotaReservation> reserveAiExplainUse({required int limit}) async {
+    final today = aiUsageDayKey(_clock());
+    if (state.loadFailed) {
+      return AiQuotaReservation(AiQuotaStatus.failed, today);
+    }
+    final usedToday = state.aiExplainUsageDay == today
+        ? state.aiExplainUsedToday
+        : 0;
+    if (usedToday >= limit) {
+      return AiQuotaReservation(AiQuotaStatus.limitReached, today);
+    }
+    final used = usedToday + 1;
     state = state.copyWith(aiExplainUsedToday: used, aiExplainUsageDay: today);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('aiExplainUsedToday', used);
-    await prefs.setString('aiExplainUsageDay', today);
+    final saved = await _persistQuota(used, today);
+    if (!saved) {
+      await _decrementInMemory(today);
+      return AiQuotaReservation(AiQuotaStatus.failed, today);
+    }
+    return AiQuotaReservation(AiQuotaStatus.reserved, today);
   }
 
-  static String _todayKey() {
-    final now = DateTime.now();
-    final month = now.month.toString().padLeft(2, '0');
-    final day = now.day.toString().padLeft(2, '0');
-    return '${now.year}-$month-$day';
+  /// Returns a reservation after a definite failure (the request did not
+  /// reach the model). Only the reservation's own day is decremented.
+  Future<void> releaseAiExplainReservation(String day) async {
+    if (state.aiExplainUsageDay != day) return;
+    final used = state.aiExplainUsedToday;
+    if (used <= 0) return;
+    final next = used - 1;
+    state = state.copyWith(aiExplainUsedToday: next, aiExplainUsageDay: day);
+    await _persistQuota(next, day);
+  }
+
+  Future<void> _decrementInMemory(String day) async {
+    if (state.aiExplainUsageDay != day) return;
+    final used = state.aiExplainUsedToday;
+    if (used <= 0) return;
+    final next = used - 1;
+    state = state.copyWith(aiExplainUsedToday: next, aiExplainUsageDay: day);
+    await _persistQuota(next, day);
+  }
+
+  Future<bool> _persistQuota(int used, String day) {
+    final completer = Completer<bool>();
+    _quotaWrites = _quotaWrites.then((_) async {
+      var ok = false;
+      try {
+        final prefs = await _prefsForSave();
+        if (prefs != null) {
+          final savedDay = await prefs.setString('aiExplainUsageDay', day);
+          final savedUsed = await prefs.setInt('aiExplainUsedToday', used);
+          ok = savedDay && savedUsed;
+          if (!ok) {
+            try {
+              await prefs.reload();
+            } catch (_) {}
+          }
+        }
+      } catch (_) {
+        ok = false;
+      }
+      if (!completer.isCompleted) completer.complete(ok);
+    });
+    return completer.future;
   }
 
   Future<void> dismissReadingHint() async {
@@ -588,6 +669,6 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
 
 final settingsProvider = StateNotifierProvider<SettingsNotifier, SettingsState>(
   (ref) {
-    return SettingsNotifier();
+    return SettingsNotifier(clock: ref.watch(clockProvider));
   },
 );

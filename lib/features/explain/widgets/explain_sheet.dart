@@ -259,6 +259,33 @@ class _Body extends StatelessWidget {
           ),
         );
 
+      case ExplainLimitReached(:final resetsAt):
+        final timeLabel = MaterialLocalizations.of(context).formatTimeOfDay(
+          TimeOfDay.fromDateTime(resetsAt),
+          alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+        );
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.hourglass_empty,
+                  size: 36,
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.explainLimitReset(timeLabel),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+        );
+
       case ExplainIdle():
         return const SizedBox.shrink();
     }

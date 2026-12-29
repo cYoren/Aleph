@@ -12,6 +12,7 @@ import 'package:original_bible/data/models/word.dart';
 import 'package:original_bible/features/explain/explain_provider.dart';
 import 'package:original_bible/features/explain/explain_service.dart';
 import 'package:original_bible/app/theme.dart';
+import 'package:original_bible/features/settings/settings_provider.dart';
 import 'package:original_bible/features/settings/settings_screen.dart';
 import 'package:original_bible/l10n/generated/app_localizations.dart';
 import 'package:original_bible/providers/book_names_provider.dart';
@@ -140,6 +141,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('AI switch shows the limit reset time when exhausted', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'aiExplainEnabled': true,
+      'aiExplainUsedToday': 5,
+      'aiExplainUsageDay': aiUsageDayKey(DateTime.now()),
+      'crashReportingEnabled': true,
+      'usageSharingEnabled': false,
+      'appLanguage': 'en',
+      'hasCompletedOnboarding': true,
+    });
+    await _pumpSettings(tester, const Size(390, 844));
+    await tester.scrollUntilVisible(
+      find.textContaining('Daily limit reached'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('Daily limit reached'), findsOneWidget);
+    expect(find.textContaining('reset at'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a failed save shows an error and leaves the switch on', (
     tester,

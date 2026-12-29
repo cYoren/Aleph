@@ -399,7 +399,10 @@ void main() {
         service,
         'English',
         kFreeModel,
-        () async {},
+        reserve: (_) async =>
+            const AiQuotaReservation(AiQuotaStatus.reserved, '2026-12-29'),
+        release: (_) async {},
+        now: DateTime.now,
       );
       addTearDown(notifier.dispose);
 

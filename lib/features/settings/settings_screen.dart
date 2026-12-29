@@ -474,9 +474,18 @@ class SettingsScreen extends ConsumerWidget {
             // real StoreKit / Play Billing entitlement to set it.
             Builder(
               builder: (context) {
+                final now = ref.watch(clockProvider)();
                 final remaining = ref.watch(explainRemainingTodayProvider);
+                final resetLabel = MaterialLocalizations.of(context)
+                    .formatTimeOfDay(
+                      TimeOfDay.fromDateTime(nextAiReset(now)),
+                      alwaysUse24HourFormat:
+                          MediaQuery.alwaysUse24HourFormatOf(context),
+                    );
                 final subtitle = settings.aiExplainEnabled && remaining != null
-                    ? l10n.explainFreeRemaining(remaining)
+                    ? (remaining > 0
+                          ? l10n.explainFreeRemaining(remaining)
+                          : l10n.explainLimitReset(resetLabel))
                     : l10n.explainSettingDesc;
 
                 return SwitchListTile(

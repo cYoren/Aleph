@@ -64,20 +64,13 @@ final explainRemainingTodayProvider = Provider<int?>((ref) {
   if (limit == null) return null;
 
   final settings = ref.watch(settingsProvider);
-  final today = _todayKey();
+  final today = aiUsageDayKey(ref.watch(clockProvider)());
   final used = settings.aiExplainUsageDay == today
       ? settings.aiExplainUsedToday
       : 0;
   final remaining = limit - used;
   return remaining < 0 ? 0 : remaining;
 });
-
-String _todayKey() {
-  final now = DateTime.now();
-  final month = now.month.toString().padLeft(2, '0');
-  final day = now.day.toString().padLeft(2, '0');
-  return '${now.year}-$month-$day';
-}
 
 /// Health of every model this device has actually used.
 final explainHealthProvider = FutureProvider<List<ModelHealth>>((ref) async {
@@ -120,20 +113,28 @@ class ExplainFailed extends ExplainState {
   final ExplainFailure failure;
 }
 
+/// The free allowance for today is spent. Shows when it resets next.
+class ExplainLimitReached extends ExplainState {
+  const ExplainLimitReached(this.resetsAt);
+  final DateTime resetsAt;
+}
+
 class ExplainNotifier extends StateNotifier<ExplainState> {
   ExplainNotifier(
     this._service,
     this._languageName,
-    this._config,
-    this._onUsed,
-  ) : super(const ExplainIdle());
+    this._config, {
+    required this.reserve,
+    required this.release,
+    required this.now,
+  }) : super(const ExplainIdle());
 
   final ExplainService _service;
   final String _languageName;
   final ExplainModelConfig _config;
-
-  /// Called after a successful free-tier call so the daily counter advances.
-  final Future<void> Function() _onUsed;
+  final Future<AiQuotaReservation> Function(int limit) reserve;
+  final Future<void> Function(String day) release;
+  final DateTime Function() now;
 
   ExplainModelConfig get config => _config;
 
@@ -145,13 +146,42 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
   Completer<void>? _abort;
 
   Future<void> request(ExplainRequest request) async {
+    // A double tap while one request is in flight must not start a second
+    // request or claim a second daily use.
+    if (state is ExplainLoading) return;
     final generation = ++_generation;
     if (_abort != null && !_abort!.isCompleted) _abort!.complete();
     final abort = Completer<void>();
     _abort = abort;
     state = const ExplainLoading();
 
+    AiQuotaReservation? reservation;
     try {
+      if (!await _service.hasConsent()) {
+        if (generation != _generation || !mounted) return;
+        state = const ExplainFailed(ExplainFailure.notConsented);
+        return;
+      }
+
+      if (!_config.isUnlimited) {
+        reservation = await reserve(_config.dailyLimit!);
+        if (generation != _generation || !mounted) {
+          // Nothing was sent, so a claimed use is a definite failure.
+          if (reservation.status == AiQuotaStatus.reserved) {
+            await release(reservation.day);
+          }
+          return;
+        }
+        if (reservation.status == AiQuotaStatus.limitReached) {
+          state = ExplainLimitReached(nextAiReset(now()));
+          return;
+        }
+        if (reservation.status == AiQuotaStatus.failed) {
+          state = const ExplainFailed(ExplainFailure.failed);
+          return;
+        }
+      }
+
       final text = await _service.explain(
         reference: request.reference,
         originalText: request.originalText,
@@ -163,16 +193,19 @@ class ExplainNotifier extends StateNotifier<ExplainState> {
       );
       if (generation != _generation || !mounted) return;
       state = ExplainReady(text);
-
-      // Only a successful call counts against the free allowance; a failure
-      // the reader did not get an answer from should not cost them one.
-      if (!_config.isUnlimited) {
-        await _onUsed();
-      }
     } on ExplainException catch (e) {
+      // Definite failures (the model did not answer) return the reserved use.
+      // Timeouts, aborts, malformed 200s and empty answers stay counted
+      // because the request may already have reached the model.
+      if (reservation != null &&
+          reservation.status == AiQuotaStatus.reserved &&
+          !e.uncertain) {
+        await release(reservation.day);
+      }
       if (generation != _generation || !mounted) return;
       state = ExplainFailed(e.failure);
     } catch (_) {
+      // An unknown outcome may have reached the model: keep the reservation.
       if (generation != _generation || !mounted) return;
       state = const ExplainFailed(ExplainFailure.failed);
     } finally {
@@ -206,6 +239,10 @@ final explainProvider =
     ref.watch(explainServiceProvider),
     kExplainLanguageNames[language] ?? 'English',
     ref.watch(explainModelProvider),
-    () => ref.read(settingsProvider.notifier).recordAiExplainUse(),
+    reserve: (limit) =>
+        ref.read(settingsProvider.notifier).reserveAiExplainUse(limit: limit),
+    release: (day) =>
+        ref.read(settingsProvider.notifier).releaseAiExplainReservation(day),
+    now: ref.watch(clockProvider),
   );
 });
