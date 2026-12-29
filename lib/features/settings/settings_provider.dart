@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/settings_prefs.dart';
+import '../../data/database/reader_progress.dart';
 import '../../shared/utils/hebrew_display.dart';
 import '../../shared/utils/reading_tradition.dart';
 
@@ -291,6 +292,18 @@ class SettingsState {
   }
 }
 
+Future<({String book, int chapter, int? verse})> _loadStoredReadingPosition(
+  SharedPreferences prefs,
+) async {
+  final stored = parseReadingPositionRecord(
+    await ReaderProgressStore.instance.read(kProgressReadingPosition),
+  );
+  if (stored != null) {
+    return (book: stored.book, chapter: stored.chapter, verse: stored.verse);
+  }
+  return readReadingPosition(prefs);
+}
+
 // Provider
 class SettingsNotifier extends StateNotifier<SettingsState> {
   SettingsNotifier({DateTime Function()? clock})
@@ -312,7 +325,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       final themeIndex = prefs.getInt('themeMode') ?? 0;
       final fontSize = prefs.getDouble('fontSize') ?? 18.0;
       final storedTranslation = prefs.getString('translation');
-      final position = readReadingPosition(prefs);
+      final position = await _loadStoredReadingPosition(prefs);
       final lastReadBook = position.book;
       final lastReadChapter = position.chapter;
       final showPronunciation = prefs.getBool('showPronunciation') ?? true;
@@ -528,10 +541,9 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     int verse,
   ) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return await prefs.setString(
-        _readingPositionKey,
-        jsonEncode({'book': bookId, 'chapter': chapter, 'verse': verse}),
+      return await ReaderProgressStore.instance.write(
+        kProgressReadingPosition,
+        encodeReadingPositionRecord(bookId, chapter, verse),
       );
     } catch (_) {
       return false;

@@ -3,6 +3,12 @@
 <full-backup-content>
     <!-- The reader's learning progress lives in its own database file. -->
     <include domain="database" path="user_data.db" />
+    <!-- SQLite side files: sqflite disables WAL by default on Android, so the
+         normal side file is -journal; include -wal and -shm too in case WAL is
+         ever enabled or another SQLite build leaves them behind. -->
+    <include domain="database" path="user_data.db-journal" />
+    <include domain="database" path="user_data.db-wal" />
+    <include domain="database" path="user_data.db-shm" />
     <!-- Consent switches, analytics identifiers, settings and streak live in
          Flutter's shared preferences file. Leaving that file out keeps
          consent and identifiers from being restored without a fresh choice. -->

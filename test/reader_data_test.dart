@@ -119,6 +119,11 @@ void main() {
       'day_number': 1,
       'completed_at': 100,
     });
+    await db.update(
+      'reader_progress',
+      {'value': '{"count":12,"day":"2026-12-29"}'},
+      where: "key = 'streak'",
+    );
   }
 
   test('export is versioned and carries every table and preference', () async {
@@ -138,6 +143,10 @@ void main() {
     expect((tables['notes'] as List).single, containsPair('content', 'note'));
     expect((tables['highlights'] as List).single, containsPair('color', 'yellow'));
     expect((tables['reading_progress'] as List).single, containsPair('plan_id', 'plan'));
+    expect(
+      tables['reader_progress'] as List,
+      contains(containsPair('key', 'streak')),
+    );
     final prefs = document['preferences'] as Map<String, Object?>;
     expect(prefs['usageSharingEnabled'], isTrue);
     expect(prefs['analyticsDistinctId'], 'reader-1');

@@ -86,6 +86,14 @@ void main() {
     if (await temp.exists()) await temp.delete(recursive: true);
   });
 
+  Future<void> blockDatabase() async {
+    await UserDatabaseHelper.instance.close();
+    final blocker = File('${temp.path}/blocker');
+    await blocker.writeAsString('not a directory');
+    UserDatabaseHelper.debugDatabasePathOverride =
+        '${blocker.path}/user_data.db';
+  }
+
   group('SRS writes', () {
     test('two concurrent reviews both land and keep a coherent log', () async {
       final dao = SrsDao();
@@ -242,6 +250,7 @@ void main() {
   });
   group('failed writes are not reported as success', () {
     test('reading position reverts when the preference write fails', () async {
+      await blockDatabase();
       SharedPreferencesStorePlatform.instance = _FailingKeyStore(
         {},
         ['readingPosition'],
@@ -270,6 +279,7 @@ void main() {
 
     test('streak keeps its old state when the preference write fails',
         () async {
+      await blockDatabase();
       SharedPreferencesStorePlatform.instance = _FailingKeyStore(
         {'flutter.streakCount': 4, 'flutter.streakLastDay': '2999-01-01'},
         ['streakRecord'],
@@ -288,6 +298,7 @@ void main() {
   group('reading position failures', () {
     test('same-chapter setLastRead reports failure when the verse write fails',
         () async {
+      await blockDatabase();
       SharedPreferencesStorePlatform.instance = _FailingKeyStore(
         {'flutter.lastReadBook': 'PSA', 'flutter.lastReadChapter': 119},
         ['readingPosition'],
@@ -304,6 +315,7 @@ void main() {
     });
 
     test('an older failed write does not roll back a newer verse', () async {
+      await blockDatabase();
       final store = _DelayedFirstFailureStore({});
       SharedPreferencesStorePlatform.instance = store;
       SharedPreferences.resetStatic();

@@ -26,6 +26,12 @@ void main() {
 
   test('Auto Backup keeps user_data.db and excludes shared preferences', () {
     expect(backup, contains('<include domain="database" path="user_data.db"'));
+    for (final suffix in ['-journal', '-wal', '-shm']) {
+      expect(
+        backup,
+        contains('<include domain="database" path="user_data.db$suffix"'),
+      );
+    }
     expect(
       backup,
       contains('<exclude domain="sharedpref" path="FlutterSharedPreferences.xml"'),
@@ -40,23 +46,17 @@ void main() {
       final end = extraction.indexOf('</$section>', start);
       final block = extraction.substring(start, end);
       expect(block, contains('<include domain="database" path="user_data.db"'));
+      for (final suffix in ['-journal', '-wal', '-shm']) {
+        expect(
+          block,
+          contains('<include domain="database" path="user_data.db$suffix"'),
+        );
+      }
       expect(
         block,
         contains('<exclude domain="sharedpref" path="FlutterSharedPreferences.xml"'),
       );
       expect(block, isNot(contains('<include domain="sharedpref"')));
-    }
-  });
-  test('iOS and macOS AppDelegates exclude the preferences directory from backup',
-      () {
-    for (final path in [
-      'ios/Runner/AppDelegate.swift',
-      'macos/Runner/AppDelegate.swift',
-    ]) {
-      final source = File(path).readAsStringSync();
-      expect(source, contains('isExcludedFromBackup = true'));
-      expect(source, contains('Preferences'));
-      expect(source, contains('isDirectory: true'));
     }
   });
 

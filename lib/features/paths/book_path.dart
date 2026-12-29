@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/usage_events.dart';
+import '../../data/database/reader_progress.dart';
 import '../../data/models/book.dart';
 import '../../data/models/srs_progress.dart';
 import '../../providers/books_provider.dart';
@@ -29,7 +30,6 @@ const kStarterPathBooks = ['JON', 'RUT', '1JN', 'JHN', 'GEN', 'MRK'];
 /// the glosses the reader already shows.
 const double kPathGoalCoverage = 0.80;
 
-const _activePathKey = 'activePathBook';
 
 /// A word counts as "learning" once it has had one correct review.
 bool _isLearning(SrsProgress? p) => p != null && p.repetitions >= 1;
@@ -190,19 +190,31 @@ final activePathProvider = StateNotifierProvider<ActivePathNotifier, String?>(
 
 class ActivePathNotifier extends StateNotifier<String?> {
   ActivePathNotifier() : super(null) {
-    SharedPreferences.getInstance().then((prefs) {
-      if (mounted) state = prefs.getString(_activePathKey);
-    });
+    _loaded = _load();
+  }
+
+  late final Future<void> _loaded;
+
+  Future<void> _load() async {
+    final stored = await ReaderProgressStore.instance.read(kProgressActivePath);
+    if (stored != null) {
+      if (mounted) state = stored.isEmpty ? null : stored;
+      return;
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (mounted) state = prefs.getString('activePathBook');
+    } catch (_) {}
   }
 
   Future<void> choose(String? bookId) async {
+    await _loaded;
+    final saved = await ReaderProgressStore.instance.write(
+      kProgressActivePath,
+      bookId ?? '',
+    );
+    if (!saved) return;
     state = bookId;
     if (bookId != null) UsageEvents.record(UsageEvent.pathStarted);
-    final prefs = await SharedPreferences.getInstance();
-    if (bookId == null) {
-      await prefs.remove(_activePathKey);
-    } else {
-      await prefs.setString(_activePathKey, bookId);
-    }
   }
 }

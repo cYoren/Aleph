@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/usage_events.dart';
+import '../../data/database/reader_progress.dart';
 
 const _launchKey = 'firstRunLaunchAt';
 const _lettersKey = 'firstRunLettersAt';
@@ -88,60 +89,90 @@ final firstRunProvider = StateNotifierProvider<FirstRunNotifier, FirstRunState>(
 
 class FirstRunNotifier extends StateNotifier<FirstRunState> {
   FirstRunNotifier() : super(const FirstRunState()) {
-    _load();
+    _loaded = _load();
+  }
+
+  late final Future<void> _loaded;
+
+  Future<String?> _stored(String key) async {
+    final value = await ReaderProgressStore.instance.read(key);
+    if (value != null) return value;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!prefs.containsKey(key)) return null;
+      return prefs.get(key)?.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<int?> _storedInt(String key) async {
+    final value = await _stored(key);
+    return value == null ? null : int.tryParse(value);
+  }
+
+  Future<bool?> _storedBool(String key) async {
+    final value = await _stored(key);
+    if (value == null) return null;
+    return value == 'true';
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final launched = prefs.getInt(_launchKey);
+    final launched = await _storedInt(_launchKey);
+    final letters = await _storedInt(_lettersKey);
+    final verse = await _storedInt(_verseKey);
+    final review = await _storedInt(_reviewKey);
+    final greek = await _storedBool(_greekKey);
+    final skipped = await _storedBool(_skipKey);
     if (!mounted) return;
+    DateTime? date(int? ms) =>
+        ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
     state = FirstRunState(
-      launchedAt: launched == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(launched),
-      lettersAt: _read(prefs, _lettersKey),
-      verseAt: _read(prefs, _verseKey),
-      reviewAt: _read(prefs, _reviewKey),
-      greek: prefs.getBool(_greekKey) ?? false,
-      skipped: prefs.getBool(_skipKey) ?? false,
+      launchedAt: date(launched),
+      lettersAt: date(letters),
+      verseAt: date(verse),
+      reviewAt: date(review),
+      greek: greek ?? false,
+      skipped: skipped ?? false,
       isLoaded: true,
     );
   }
 
   Future<void> chooseGreek(bool greek) async {
-    state = state.copyWith(greek: greek);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_greekKey, greek);
+    await _loaded;
+    await ReaderProgressStore.instance.write(_greekKey, '$greek');
+    if (mounted) state = state.copyWith(greek: greek);
   }
 
   Future<void> skipLesson() async {
-    state = state.copyWith(skipped: true);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_skipKey, true);
-  }
-
-  DateTime? _read(SharedPreferences prefs, String key) {
-    final value = prefs.getInt(key);
-    return value == null ? null : DateTime.fromMillisecondsSinceEpoch(value);
+    await _loaded;
+    await ReaderProgressStore.instance.write(_skipKey, 'true');
+    if (mounted) state = state.copyWith(skipped: true);
   }
 
   /// Stamps the first launch, once. Called from the startup gate so the clock
   /// covers onboarding too.
   Future<void> touchLaunch() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getInt(_launchKey) != null) return;
+    await _loaded;
+    if (await _storedInt(_launchKey) != null) return;
     final now = DateTime.now();
-    await prefs.setInt(_launchKey, now.millisecondsSinceEpoch);
+    await ReaderProgressStore.instance.write(
+      _launchKey,
+      '${now.millisecondsSinceEpoch}',
+    );
     if (mounted) state = state.copyWith(launchedAt: now);
   }
 
   Future<void> completeLetters() => _stamp(_lettersKey, state.lettersAt);
 
   Future<void> completeVerse() async {
+    await _loaded;
     final now = DateTime.now();
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getInt(_verseKey) == null) {
-      await prefs.setInt(_verseKey, now.millisecondsSinceEpoch);
+    if (await _storedInt(_verseKey) == null) {
+      await ReaderProgressStore.instance.write(
+        _verseKey,
+        '${now.millisecondsSinceEpoch}',
+      );
     }
     if (mounted) {
       state = state.copyWith(
@@ -153,10 +184,13 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
   }
 
   Future<void> completeReview() async {
+    await _loaded;
     final now = DateTime.now();
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getInt(_reviewKey) == null) {
-      await prefs.setInt(_reviewKey, now.millisecondsSinceEpoch);
+    if (await _storedInt(_reviewKey) == null) {
+      await ReaderProgressStore.instance.write(
+        _reviewKey,
+        '${now.millisecondsSinceEpoch}',
+      );
     }
     if (mounted) state = state.copyWith(reviewAt: state.reviewAt ?? now);
     UsageEvents.record(UsageEvent.firstReviewDone);
@@ -165,11 +199,11 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
   /// "Start again" on the closing card: the steps repeat, the first-launch
   /// stamp does not (the measurement stays true to the first time).
   Future<void> restart() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_lettersKey);
-    await prefs.remove(_verseKey);
-    await prefs.remove(_reviewKey);
-    await prefs.remove(_skipKey);
+    await _loaded;
+    await ReaderProgressStore.instance.remove(_lettersKey);
+    await ReaderProgressStore.instance.remove(_verseKey);
+    await ReaderProgressStore.instance.remove(_reviewKey);
+    await ReaderProgressStore.instance.remove(_skipKey);
     if (mounted) {
       state = FirstRunState(
         launchedAt: state.launchedAt,
@@ -182,8 +216,10 @@ class FirstRunNotifier extends StateNotifier<FirstRunState> {
   Future<void> _stamp(String key, DateTime? existing) async {
     if (existing != null) return;
     final now = DateTime.now();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(key, now.millisecondsSinceEpoch);
+    await ReaderProgressStore.instance.write(
+      key,
+      '${now.millisecondsSinceEpoch}',
+    );
     if (!mounted) return;
     if (key == _lettersKey) {
       state = state.copyWith(lettersAt: now);

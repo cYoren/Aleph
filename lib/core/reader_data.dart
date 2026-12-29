@@ -32,6 +32,7 @@ const List<String> kReaderDataTables = [
   'notes',
   'highlights',
   'reading_progress',
+  'reader_progress',
 ];
 
 final readerDataServiceProvider = Provider<ReaderDataService>(

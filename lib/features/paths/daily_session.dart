@@ -2,14 +2,13 @@
 /// path. Finishing it extends a streak; walking away mid-session does not.
 library;
 
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/usage_events.dart';
+import '../../data/database/reader_progress.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers/database_provider.dart';
 import '../vocabulary/vocabulary_item_tile.dart';
@@ -18,11 +17,6 @@ import 'book_path.dart';
 
 const _maxDue = 10;
 const _maxNew = 3;
-const _streakRecordKey = 'streakRecord';
-// Read for upgrades from v1.0.9 and earlier, which stored the two values in
-// separate keys and could lose one of them on a crash between the writes.
-const _legacyStreakDayKey = 'streakLastDay';
-const _legacyStreakCountKey = 'streakCount';
 
 String _day(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -45,22 +39,19 @@ int nextStreak({
   return lastDay == _day(yesterday) ? count + 1 : 1;
 }
 
-/// One stored streak record. The count and its day travel in one preference
-/// write, so a crash cannot leave a new count paired with an old day.
-({int count, String? day}) readStreak(SharedPreferences prefs) {
-  final raw = prefs.getString(_streakRecordKey);
-  if (raw != null && raw.isNotEmpty) {
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is Map && decoded['count'] is int && decoded['day'] is String) {
-        return (count: decoded['count'] as int, day: decoded['day'] as String);
-      }
-    } catch (_) {}
-  }
-  return (
-    count: prefs.getInt(_legacyStreakCountKey) ?? 0,
-    day: prefs.getString(_legacyStreakDayKey),
+/// One stored streak record from preferences (current record key first, then
+/// the v1.0.9 legacy pair). Used as the fallback while the database has no row
+/// or its migration failed.
+({int count, String? day}) readStreak(SharedPreferences prefs) =>
+    readPreferenceStreak(prefs);
+
+Future<({int count, String? day})> _loadStoredStreak() async {
+  final stored = parseStreakRecord(
+    await ReaderProgressStore.instance.read(kProgressStreak),
   );
+  if (stored != null) return stored;
+  final prefs = await SharedPreferences.getInstance();
+  return readStreak(prefs);
 }
 
 /// Current streak, or 0 when the last session was before yesterday.
@@ -70,8 +61,14 @@ final streakProvider = StateNotifierProvider<StreakNotifier, int>(
 
 class StreakNotifier extends StateNotifier<int> {
   StreakNotifier() : super(0) {
-    SharedPreferences.getInstance().then((prefs) {
-      final record = readStreak(prefs);
+    _loaded = _load();
+  }
+
+  late final Future<void> _loaded;
+
+  Future<void> _load() async {
+    try {
+      final record = await _loadStoredStreak();
       final today = DateTime.now();
       final last = record.day;
       final alive =
@@ -83,13 +80,15 @@ class StreakNotifier extends StateNotifier<int> {
                   ) ==
                   true);
       if (mounted) state = alive ? record.count : 0;
-    });
+    } catch (_) {
+      if (mounted) state = 0;
+    }
   }
 
   Future<bool> completeToday() async {
+    await _loaded;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final record = readStreak(prefs);
+      final record = await _loadStoredStreak();
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final next = nextStreak(
@@ -102,9 +101,9 @@ class StreakNotifier extends StateNotifier<int> {
               (DateTime.tryParse(record.day!)?.isAfter(today) ?? false)
           ? record.day!
           : _day(now);
-      final saved = await prefs.setString(
-        _streakRecordKey,
-        jsonEncode({'count': next, 'day': storedDay}),
+      final saved = await ReaderProgressStore.instance.write(
+        kProgressStreak,
+        encodeStreakRecord(next, storedDay),
       );
       if (!saved) return false;
       state = next;
