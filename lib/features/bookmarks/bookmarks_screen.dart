@@ -110,25 +110,77 @@ class BookmarksScreen extends ConsumerWidget {
   ) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.removeBookmark),
-        content: Text(l10n.removeBookmarkConfirmation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          FilledButton(
-            onPressed: () {
-              ref
-                  .read(bookmarkNotifierProvider.notifier)
-                  .removeBookmark(verseId);
-              Navigator.of(context).pop();
-            },
-            child: Text(l10n.removeBookmark),
-          ),
+      builder: (context) => _DeleteBookmarkDialog(verseId: verseId),
+    );
+  }
+}
+
+/// Confirms the removal and only closes once the write succeeded. A failed
+/// write keeps the dialog open with the error and a retry, so it never looks
+/// done when the bookmark is still there.
+class _DeleteBookmarkDialog extends ConsumerStatefulWidget {
+  const _DeleteBookmarkDialog({required this.verseId});
+
+  final String verseId;
+
+  @override
+  ConsumerState<_DeleteBookmarkDialog> createState() =>
+      _DeleteBookmarkDialogState();
+}
+
+class _DeleteBookmarkDialogState extends ConsumerState<_DeleteBookmarkDialog> {
+  bool _busy = false;
+  bool _failed = false;
+
+  Future<void> _remove() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    final ok = await ref
+        .read(bookmarkNotifierProvider.notifier)
+        .removeBookmark(widget.verseId);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _failed = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l10n.removeBookmark),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.removeBookmarkConfirmation),
+          if (_failed) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.bookmarkRemoveFailed,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
         ],
       ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _remove,
+          child: Text(l10n.removeBookmark),
+        ),
+      ],
     );
   }
 }

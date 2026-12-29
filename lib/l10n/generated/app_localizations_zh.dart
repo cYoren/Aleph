@@ -350,6 +350,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srsNegativeFeedback => '继续练习。我们会更频繁地展示这个词。';
 
   @override
+  String get srsSaveFailed => '无法保存本次复习。请重试。';
+
+  @override
+  String get bookmarkSaveFailed => '无法更新此书签。请重试。';
+
+  @override
+  String get bookmarkRemoveFailed => '无法移除此书签。请重试。';
+
+  @override
   String get exportVerseTitle => '导出经文';
 
   @override

@@ -352,6 +352,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get srsNegativeFeedback => '계속 연습하세요. 이 단어를 더 자주 보여드릴게요.';
 
   @override
+  String get srsSaveFailed => '이 복습을 저장하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get bookmarkSaveFailed => '이 북마크를 업데이트하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get bookmarkRemoveFailed => '이 북마크를 삭제하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
   String get exportVerseTitle => '구절 내보내기';
 
   @override

@@ -361,6 +361,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Weiter üben. Dieses Wort zeigen wir häufiger.';
 
   @override
+  String get srsSaveFailed =>
+      'Diese Wiederholung konnte nicht gespeichert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Dieses Lesezeichen konnte nicht aktualisiert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Dieses Lesezeichen konnte nicht entfernt werden. Versuchen Sie es erneut.';
+
+  @override
   String get exportVerseTitle => 'Vers exportieren';
 
   @override

@@ -361,6 +361,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Continuez à pratiquer. Nous montrerons ce mot plus souvent.';
 
   @override
+  String get srsSaveFailed =>
+      'Impossible d\'enregistrer cette révision. Réessayez.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Impossible de mettre à jour ce signet. Réessayez.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Impossible de supprimer ce signet. Réessayez.';
+
+  @override
   String get exportVerseTitle => 'Exporter le verset';
 
   @override

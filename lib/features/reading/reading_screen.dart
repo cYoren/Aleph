@@ -79,6 +79,23 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
     _pageController = PageController(initialPage: 1);
   }
 
+  Future<void> _toggleBookmark(String verseId, AppLocalizations l10n) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await ref
+        .read(bookmarkNotifierProvider.notifier)
+        .toggleBookmark(verseId);
+    if (result != null || !mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.bookmarkSaveFailed),
+        action: SnackBarAction(
+          label: l10n.tryAgain,
+          onPressed: () => _toggleBookmark(verseId, l10n),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -608,11 +625,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
                         tooltip: isBookmarked
                             ? l10n.removeBookmark
                             : l10n.addBookmark,
-                        onPressed: () {
-                          ref
-                              .read(bookmarkNotifierProvider.notifier)
-                              .toggleBookmark(verse.id);
-                        },
+                        onPressed: () =>
+                            _toggleBookmark(verse.id, l10n),
                       );
                     },
                   ),

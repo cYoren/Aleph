@@ -362,6 +362,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sigue practicando. Mostraremos esta palabra más seguido.';
 
   @override
+  String get srsSaveFailed =>
+      'No se pudo guardar esta revisión. Inténtalo de nuevo.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'No se pudo actualizar este marcador. Inténtalo de nuevo.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'No se pudo eliminar este marcador. Inténtalo de nuevo.';
+
+  @override
   String get exportVerseTitle => 'Exportar versículo';
 
   @override

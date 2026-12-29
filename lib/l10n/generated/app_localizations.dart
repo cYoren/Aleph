@@ -689,6 +689,24 @@ abstract class AppLocalizations {
   /// **'Keep practicing. We\'ll show this word more often.'**
   String get srsNegativeFeedback;
 
+  /// No description provided for @srsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this review. Try again.'**
+  String get srsSaveFailed;
+
+  /// No description provided for @bookmarkSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update this bookmark. Try again.'**
+  String get bookmarkSaveFailed;
+
+  /// No description provided for @bookmarkRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove this bookmark. Try again.'**
+  String get bookmarkRemoveFailed;
+
   /// No description provided for @exportVerseTitle.
   ///
   /// In en, this message translates to:

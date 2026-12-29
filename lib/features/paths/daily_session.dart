@@ -2,6 +2,8 @@
 /// path. Finishing it extends a streak; walking away mid-session does not.
 library;
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -15,21 +17,49 @@ import 'book_path.dart';
 
 const _maxDue = 10;
 const _maxNew = 3;
-const _streakDayKey = 'streakLastDay';
-const _streakCountKey = 'streakCount';
+const _streakRecordKey = 'streakRecord';
+// Read for upgrades from v1.0.9 and earlier, which stored the two values in
+// separate keys and could lose one of them on a crash between the writes.
+const _legacyStreakDayKey = 'streakLastDay';
+const _legacyStreakCountKey = 'streakCount';
 
 String _day(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// Streak after completing a session on [today], given the last completed day.
+///
+/// A last day after [today] means the clock moved backwards. That is not a
+/// missed day, so a live streak is kept instead of reset to one.
 int nextStreak({
   required String? lastDay,
   required int count,
   required DateTime today,
 }) {
-  if (lastDay == _day(today)) return count;
+  final todayKey = _day(today);
+  if (lastDay == todayKey) return count;
+  final parsed = lastDay == null ? null : DateTime.tryParse(lastDay);
+  final todayDate = DateTime(today.year, today.month, today.day);
+  if (parsed != null && parsed.isAfter(todayDate)) return count;
   final yesterday = DateTime(today.year, today.month, today.day - 1);
   return lastDay == _day(yesterday) ? count + 1 : 1;
+}
+
+/// One stored streak record. The count and its day travel in one preference
+/// write, so a crash cannot leave a new count paired with an old day.
+({int count, String? day}) readStreak(SharedPreferences prefs) {
+  final raw = prefs.getString(_streakRecordKey);
+  if (raw != null && raw.isNotEmpty) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map && decoded['count'] is int && decoded['day'] is String) {
+        return (count: decoded['count'] as int, day: decoded['day'] as String);
+      }
+    } catch (_) {}
+  }
+  return (
+    count: prefs.getInt(_legacyStreakCountKey) ?? 0,
+    day: prefs.getString(_legacyStreakDayKey),
+  );
 }
 
 /// Current streak, or 0 when the last session was before yesterday.
@@ -40,25 +70,40 @@ final streakProvider = StateNotifierProvider<StreakNotifier, int>(
 class StreakNotifier extends StateNotifier<int> {
   StreakNotifier() : super(0) {
     SharedPreferences.getInstance().then((prefs) {
-      final count = prefs.getInt(_streakCountKey) ?? 0;
-      final last = prefs.getString(_streakDayKey);
+      final record = readStreak(prefs);
       final today = DateTime.now();
+      final last = record.day;
       final alive =
           last == _day(today) ||
-          last == _day(DateTime(today.year, today.month, today.day - 1));
-      if (mounted) state = alive ? count : 0;
+          last == _day(DateTime(today.year, today.month, today.day - 1)) ||
+          (last != null &&
+              DateTime.tryParse(last)?.isAfter(
+                    DateTime(today.year, today.month, today.day),
+                  ) ==
+                  true);
+      if (mounted) state = alive ? record.count : 0;
     });
   }
 
   Future<void> completeToday() async {
     final prefs = await SharedPreferences.getInstance();
+    final record = readStreak(prefs);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final next = nextStreak(
-      lastDay: prefs.getString(_streakDayKey),
-      count: prefs.getInt(_streakCountKey) ?? 0,
-      today: DateTime.now(),
+      lastDay: record.day,
+      count: record.count,
+      today: now,
     );
-    await prefs.setInt(_streakCountKey, next);
-    await prefs.setString(_streakDayKey, _day(DateTime.now()));
+    final storedDay =
+        record.day != null &&
+            (DateTime.tryParse(record.day!)?.isAfter(today) ?? false)
+        ? record.day!
+        : _day(now);
+    await prefs.setString(
+      _streakRecordKey,
+      jsonEncode({'count': next, 'day': storedDay}),
+    );
     state = next;
   }
 }

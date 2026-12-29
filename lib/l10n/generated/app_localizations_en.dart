@@ -358,6 +358,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep practicing. We\'ll show this word more often.';
 
   @override
+  String get srsSaveFailed => 'Could not save this review. Try again.';
+
+  @override
+  String get bookmarkSaveFailed => 'Could not update this bookmark. Try again.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Could not remove this bookmark. Try again.';
+
+  @override
   String get exportVerseTitle => 'Export Verse';
 
   @override

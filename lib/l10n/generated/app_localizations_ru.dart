@@ -370,6 +370,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Продолжайте практиковаться. Мы будем показывать это слово чаще.';
 
   @override
+  String get srsSaveFailed =>
+      'Не удалось сохранить этот ответ. Повторите попытку.';
+
+  @override
+  String get bookmarkSaveFailed =>
+      'Не удалось обновить эту закладку. Повторите попытку.';
+
+  @override
+  String get bookmarkRemoveFailed =>
+      'Не удалось удалить эту закладку. Повторите попытку.';
+
+  @override
   String get exportVerseTitle => 'Экспорт стиха';
 
   @override
