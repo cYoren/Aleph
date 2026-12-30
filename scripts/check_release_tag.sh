@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fails when the release tag does not match the version in pubspec.yaml.
 #
-#   scripts/check_release_tag.sh v1.0.9 [pubspec.yaml]
+#   scripts/check_release_tag.sh v1.0.10 [pubspec.yaml]
 set -euo pipefail
 tag="${1:?usage: check_release_tag.sh <tag> [pubspec.yaml]}"
 pubspec="${2:-pubspec.yaml}"

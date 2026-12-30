@@ -78,7 +78,7 @@ void main() {
 
   test('check_release_tag.sh accepts the matching tag and rejects a mismatch',
       () async {
-    final ok = await Process.run('./scripts/check_release_tag.sh', ['v1.0.9']);
+    final ok = await Process.run('./scripts/check_release_tag.sh', ['v1.0.10']);
     expect(ok.exitCode, 0, reason: '${ok.stdout}${ok.stderr}');
     final bad = await Process.run('./scripts/check_release_tag.sh', ['v1.0.8']);
     expect(bad.exitCode, isNot(0));
