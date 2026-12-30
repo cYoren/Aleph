@@ -14,7 +14,7 @@ document is self-describing and versioned:
   "format": "aleph-reader-export",
   "formatVersion": 1,
   "exportedAt": "2026-12-29T12:00:00.000Z",
-  "appVersion": "1.0.9",
+  "appVersion": "1.0.10",
   "tables": {
     "bookmarks": [],
     "srs_progress": [],
