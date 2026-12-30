@@ -182,7 +182,13 @@ class DefinitionSheet extends ConsumerWidget {
 
                     return ListView(
                       controller: scrollController,
-                      padding: const EdgeInsets.all(16),
+                      // On iPhone the glass tab bar floats over this sheet.
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        16,
+                        16,
+                        16 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       children: [
                         // The meaning comes first. Someone who taps a word
                         // wants to know what it means; the dictionary form,

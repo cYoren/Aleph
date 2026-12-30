@@ -23,10 +23,13 @@ class LearningScreen extends StatelessWidget {
         ],
       ),
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: EdgeInsets.symmetric(
-            horizontal: readableGutter(context),
-            vertical: 12,
+          padding: EdgeInsets.fromLTRB(
+            readableGutter(context),
+            12,
+            readableGutter(context),
+            12 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             const PathHomeCard(),

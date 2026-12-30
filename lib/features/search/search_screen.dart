@@ -184,7 +184,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   // the screen read as a lexicon that happened to list some
                   // verses underneath.
                   return ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      0,
+                      16,
+                      MediaQuery.paddingOf(context).bottom,
+                    ),
                     children: [
                       if (verses.isNotEmpty) ...[
                         _buildSectionLabel(
