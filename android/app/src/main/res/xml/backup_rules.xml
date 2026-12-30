@@ -9,11 +9,14 @@
     <include domain="database" path="user_data.db-journal" />
     <include domain="database" path="user_data.db-wal" />
     <include domain="database" path="user_data.db-shm" />
-    <!-- Consent switches, analytics identifiers, AI counters and settings live
-         in Flutter's shared preferences file. Progress (streak, reading
-         position, active path and first-run milestones) lives in
-         user_data.db's reader_progress table. Leaving preferences out keeps
-         consent and identifiers from being restored without a fresh choice
-         while progress comes back. -->
-    <exclude domain="sharedpref" path="FlutterSharedPreferences.xml" />
+    <!-- Android backup is allowlist-only once any <include> rule is present,
+         so anything not included above is excluded by omission. That covers
+         FlutterSharedPreferences.xml (consent switches, analytics
+         identifiers, AI counters and settings) as well as every other
+         database and file. Progress (streak, reading position, active path
+         and first-run milestones) lives in user_data.db's reader_progress
+         table, so it is restored while consent and identifiers require a
+         fresh choice. Do not add an <exclude> rule for a path outside the
+         included set: Android's FullBackupContent lint rejects that as a
+         fatal error. -->
 </full-backup-content>

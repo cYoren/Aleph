@@ -24,7 +24,7 @@ void main() {
     );
   });
 
-  test('Auto Backup keeps user_data.db and excludes shared preferences', () {
+  test('Auto Backup includes only user_data.db allowlist entries', () {
     expect(backup, contains('<include domain="database" path="user_data.db"'));
     for (final suffix in ['-journal', '-wal', '-shm']) {
       expect(
@@ -32,11 +32,20 @@ void main() {
         contains('<include domain="database" path="user_data.db$suffix"'),
       );
     }
-    expect(
-      backup,
-      contains('<exclude domain="sharedpref" path="FlutterSharedPreferences.xml"'),
-    );
+    // Allowlist mode already excludes FlutterSharedPreferences.xml by omission.
     expect(backup, isNot(contains('<include domain="sharedpref"')));
+    expect(
+      RegExp(r'<include\s+domain="([^"]+)"\s+path="([^"]+)"').allMatches(backup),
+      everyElement(
+        predicate<RegExpMatch>((m) {
+          return m.group(1) == 'database' &&
+              m.group(2)!.startsWith('user_data.db');
+        }),
+      ),
+    );
+    // Excludes are only valid for paths inside the included set; with the
+    // allowlist covering everything needed there should be none at all.
+    expect(backup, isNot(contains(RegExp(r'<exclude\s'))));
   });
 
   test('Android 12 rules apply the same policy to backup and transfer', () {
@@ -52,11 +61,18 @@ void main() {
           contains('<include domain="database" path="user_data.db$suffix"'),
         );
       }
-      expect(
-        block,
-        contains('<exclude domain="sharedpref" path="FlutterSharedPreferences.xml"'),
-      );
+      // Allowlist mode excludes FlutterSharedPreferences.xml by omission.
       expect(block, isNot(contains('<include domain="sharedpref"')));
+      expect(
+        RegExp(r'<include\s+domain="([^"]+)"\s+path="([^"]+)"').allMatches(block),
+        everyElement(
+          predicate<RegExpMatch>((m) {
+            return m.group(1) == 'database' &&
+                m.group(2)!.startsWith('user_data.db');
+          }),
+        ),
+      );
+      expect(block, isNot(contains(RegExp(r'<exclude\s'))));
     }
   });
 
