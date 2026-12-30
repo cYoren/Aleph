@@ -1,18 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 12 and later (cloud backup and device transfer). -->
 <data-extraction-rules>
+    <!-- Once any <include> rule is present, cloud backup and device transfer
+         are allowlist-only: every path not listed below is excluded by
+         omission. FlutterSharedPreferences.xml (consent switches, analytics
+         identifiers, AI counters and settings) is therefore left out, while
+         user_data.db's reader_progress table restores learning progress.
+         Never add an <exclude> for a path outside the included set because
+         FullBackupContent lint rejects it as a fatal error. -->
     <cloud-backup>
         <include domain="database" path="user_data.db" />
         <include domain="database" path="user_data.db-journal" />
         <include domain="database" path="user_data.db-wal" />
         <include domain="database" path="user_data.db-shm" />
-        <exclude domain="sharedpref" path="FlutterSharedPreferences.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="user_data.db" />
         <include domain="database" path="user_data.db-journal" />
         <include domain="database" path="user_data.db-wal" />
         <include domain="database" path="user_data.db-shm" />
-        <exclude domain="sharedpref" path="FlutterSharedPreferences.xml" />
     </device-transfer>
 </data-extraction-rules>
