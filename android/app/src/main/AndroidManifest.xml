@@ -41,6 +41,14 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Keep HCPP off: its Android 14+ SurfaceControl/AHB swapchain aborts
+             in the Mali driver when a present-completion callback outlives
+             engine teardown (flutter/flutter#187140, #197004), and the engine
+             fix (#197325) is not in Flutter 3.50.x. Aleph has no Android
+             platform views, so nothing uses HCPP. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableHcpp"
+            android:value="false" />
         <!-- Daily review reminder (flutter_local_notifications). -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
